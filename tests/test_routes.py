@@ -8,6 +8,7 @@ def test_health(client: TestClient) -> None:
     assert res.status_code == 200
     assert res.json()["status"] == "ok"
     assert res.json()["specsLoaded"] == 1
+    assert res.json()["cacheReady"] is True
 
 
 def test_spec_returns_public_fields_only(client: TestClient) -> None:

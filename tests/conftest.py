@@ -45,8 +45,12 @@ def registry(specs_dir: Path) -> SpecRegistry:
 
 
 @pytest.fixture
-def settings() -> Settings:
-    return Settings(ip_hash_salt="test-salt-1234", _env_file=None)  # type: ignore[call-arg]
+def settings(tmp_path: Path) -> Settings:
+    return Settings(
+        ip_hash_salt="test-salt-1234",
+        sqlite_db_path=str(tmp_path / "db" / "test.db"),
+        _env_file=None,
+    )  # type: ignore[call-arg]
 
 
 @pytest.fixture
