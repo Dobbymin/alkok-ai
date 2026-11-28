@@ -16,7 +16,7 @@ from scripts.career_catalog import CATALOG
 SPECS_DIR = Path(__file__).resolve().parents[1] / "specs"
 SECTIONS = ["[역할 지정]", "[입력 조건]", "[진행 방식]", "[출력·평가 기준]"]
 OUT_OF_SCOPE = "[OUT_OF_SCOPE]"
-SPEC_VERSION = "1.0.0"
+SPEC_VERSION = "1.1.0"
 PRIMARY_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 FALLBACK_MODEL = "minimaxai/minimax-m3.1-flash"
 
