@@ -16,12 +16,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          enable-cache: true
-          python-version: "3.12"
-
       - name: Check project initialization
         id: init
         run: |
@@ -31,6 +25,13 @@ jobs:
             echo "pyproject.toml not initialized yet — skipping Python checks"
             echo "initialized=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Install uv
+        if: steps.init.outputs.initialized == 'true'
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: ${{ hashFiles('uv.lock') != '' }}
+          python-version: "3.12"
 
       - name: Install dependencies
         if: steps.init.outputs.initialized == 'true'
