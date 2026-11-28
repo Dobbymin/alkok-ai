@@ -18,7 +18,7 @@ async def health(request: Request) -> dict[str, Any]:
     return {
         "status": "ok",
         "specsLoaded": len(_registry(request)),
-        "cacheReady": False,
+        "cacheReady": request.app.state.store.ready(),
     }
 
 

@@ -1,16 +1,24 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.cache.sqlite_store import SqliteStore
 from app.config import Settings, get_settings
+from app.rate_limit.limiter import RateLimiter
 from app.routes import skills
 from app.specs.loader import SpecRegistry
 
 
-def create_app(settings: Settings | None = None, registry: SpecRegistry | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    registry: SpecRegistry | None = None,
+    store: SqliteStore | None = None,
+) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(title="alkok-ai")
     app.state.settings = settings
     app.state.registry = registry if registry is not None else SpecRegistry.load()
+    app.state.store = store if store is not None else SqliteStore(settings.sqlite_db_path)
+    app.state.limiter = RateLimiter()
 
     app.add_middleware(
         CORSMiddleware,
