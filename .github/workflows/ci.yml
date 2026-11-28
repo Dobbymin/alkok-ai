@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Check project initialization
+        id: init
+        run: |
+          if [ -f pyproject.toml ]; then
+            echo "initialized=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pyproject.toml not initialized yet — skipping Python checks"
+            echo "initialized=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        if: steps.init.outputs.initialized == 'true'
+        run: |
+          if [ -f uv.lock ]; then
+            uv sync --frozen --dev
+          else
+            uv sync --dev
+          fi
+
+      - name: Ruff check
+        if: steps.init.outputs.initialized == 'true'
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        if: steps.init.outputs.initialized == 'true'
+        run: uv run ruff format --check .
+
+      - name: Mypy typecheck
+        if: steps.init.outputs.initialized == 'true'
+        run: uv run mypy app
+
+      - name: Pytest
+        if: steps.init.outputs.initialized == 'true'
+        run: uv run pytest
