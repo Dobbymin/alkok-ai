@@ -7,7 +7,7 @@
 - **Runtime:** Python 3.12+ / `uv`
 - **Web / Streaming:** FastAPI + `httpx` (Async SSE)
 - **Storage:** SQLite (WAL 모드, 정규화 SHA-256 해시 캐시 및 요청 로그)
-- **Upstream LLM:** NVIDIA NIM OpenAI 호환 API (2단계 모델 폴백 + 1-Pass 16바이트 가드레일)
+- **Upstream LLM:** OpenAI 호환 추론 API (2단계 모델 폴백 + 1-Pass 16바이트 가드레일)
 
 ## 설계 문서
 
