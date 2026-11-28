@@ -140,5 +140,8 @@ class SpecRegistry:
     def get(self, slug: str) -> SkillSpec | None:
         return self._specs.get(slug)
 
+    def all(self) -> list[SkillSpec]:
+        return list(self._specs.values())
+
     def __len__(self) -> int:
         return len(self._specs)

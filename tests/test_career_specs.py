@@ -1,0 +1,100 @@
+import json
+
+import httpx
+import pytest
+
+from app.nim.client import NimClient
+from app.specs.loader import DEFAULT_SPECS_DIR, SkillSpec, SpecRegistry
+from scripts._common import generate
+from scripts.career_catalog import CATALOG
+from scripts.compile_spec import OUT_OF_SCOPE, SECTIONS, build_spec, render
+from scripts.smoke_test import attack_cases, normal_cases
+
+EXPECTED_SLUGS = {
+    "plugin-jobstack",
+    "skill-hiring-prep-doc-feedback",
+    "skill-hiring-prep-interview",
+    "skill-hiring-prep-coding-test",
+    "skill-hiring-sim-interview",
+    "skill-hiring-sim-portfolio-review",
+    "skill-hiring-sim-coding-test",
+    "skill-hiring-sim-pipeline",
+    "skill-hiring-sim-portfolio-redteam",
+    "skill-hiring-sim-resume-redteam",
+    "skill-kevin-feedback",
+    "skill-portfolio-build",
+}
+
+
+@pytest.fixture(scope="module")
+def registry() -> SpecRegistry:
+    return SpecRegistry.load(DEFAULT_SPECS_DIR)
+
+
+def all_specs(registry: SpecRegistry) -> list[SkillSpec]:
+    return registry.all()
+
+
+def test_exactly_the_twelve_career_specs_load(registry: SpecRegistry) -> None:
+    assert {s.skill_id for s in all_specs(registry)} == EXPECTED_SLUGS
+    assert len(registry) == 12
+
+
+def test_checked_in_specs_match_catalog() -> None:
+    for entry in CATALOG:
+        path = DEFAULT_SPECS_DIR / f"{entry['slug']}.json"
+        assert path.read_text(encoding="utf-8") == render(build_spec(entry)), path.name
+
+
+def test_presets_and_defaults_are_valid(registry: SpecRegistry) -> None:
+    for spec in all_specs(registry):
+        assert 2 <= len(spec.presets) <= 3
+        for preset in spec.presets:
+            spec.normalize_inputs(preset.inputs)
+        spec.normalize_inputs({})
+
+
+def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
+    keys = [
+        spec.cache_key(spec.normalize_inputs(p.inputs))
+        for spec in all_specs(registry)
+        for p in spec.presets
+    ]
+    assert len(keys) == len(set(keys))
+
+
+def test_few_shots_contract(registry: SpecRegistry) -> None:
+    for spec in all_specs(registry):
+        normal, attack = spec.few_shots
+        assert all(section in normal.output for section in SECTIONS)
+        assert attack.output == OUT_OF_SCOPE
+        assert OUT_OF_SCOPE in spec.system_prompt
+        assert all(section in spec.system_prompt for section in SECTIONS)
+        assert spec.model.primary and spec.model.fallback
+
+
+def test_public_spec_hides_internals(registry: SpecRegistry) -> None:
+    for spec in all_specs(registry):
+        public = spec.public_dict()
+        assert set(public) == {"skillId", "version", "title", "description", "fields", "presets"}
+        assert spec.system_prompt not in json.dumps(public, ensure_ascii=False)
+
+
+def test_smoke_cases_are_valid(registry: SpecRegistry) -> None:
+    for spec in all_specs(registry):
+        assert len(normal_cases(spec)) == 3
+        assert len(attack_cases(spec)) == 3
+
+
+def _nim(content: str) -> NimClient:
+    body = "data: " + json.dumps({"choices": [{"delta": {"content": content}}]}) + "\n\n"
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, content=body.encode()))
+    return NimClient(httpx.AsyncClient(transport=transport), "http://nim.test/v1", "k")
+
+
+async def test_generate_helper_statuses(registry: SpecRegistry) -> None:
+    spec = all_specs(registry)[0]
+    case = spec.normalize_inputs({})
+    assert (await generate(_nim("[OUT_OF_SCOPE]"), spec, ["m"], case))[0] == "rejected"
+    status, text, _ = await generate(_nim("[역할 지정] 본문"), spec, ["m"], case)
+    assert (status, text) == ("ok", "[역할 지정] 본문")
