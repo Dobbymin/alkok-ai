@@ -18,7 +18,7 @@ github:
   create_draft_pr: false
   auto_merge_on_ci_pass: true
   merge_method: squash
-  require_issue_approval: true
+  require_issue_approval: false
   require_release_approval: true
 
 quality:
