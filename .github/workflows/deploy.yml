@@ -57,11 +57,11 @@ jobs:
   deploy:
     name: Deploy to Raspberry Pi
     needs: build
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     env:
       RPI_HOST: ${{ secrets.RPI_HOST }}
       RPI_USER: ${{ secrets.RPI_USER }}
-      RPI_PORT: ${{ secrets.RPI_PORT }}
+      RPI_PORT: ${{ secrets.RPI_PORT || '22' }}
       IMAGE_TAG: ${{ needs.build.outputs.tag }}
     steps:
       - name: Setup SSH
