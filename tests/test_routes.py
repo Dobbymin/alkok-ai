@@ -1,0 +1,40 @@
+from fastapi.testclient import TestClient
+
+HIDDEN = ("systemPrompt", "fewShots", "model")
+
+
+def test_health(client: TestClient) -> None:
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.json()["status"] == "ok"
+    assert res.json()["specsLoaded"] == 1
+
+
+def test_spec_returns_public_fields_only(client: TestClient) -> None:
+    res = client.get("/v1/skills/skill-demo/spec")
+    assert res.status_code == 200
+    body = res.json()
+    assert set(body) == {"skillId", "version", "title", "description", "fields", "presets"}
+    for key in HIDDEN:
+        assert key not in body
+    assert "SECRET" not in res.text
+    assert body["fields"][1]["maxLength"] == 10
+
+
+def test_unknown_slug_404(client: TestClient) -> None:
+    res = client.get("/v1/skills/nope/spec")
+    assert res.status_code == 404
+    assert res.json()["code"] == "SPEC_NOT_FOUND"
+
+
+def test_cors_preflight(client: TestClient) -> None:
+    res = client.options(
+        "/v1/skills/skill-demo/spec",
+        headers={
+            "Origin": "https://alkok.dobbymin.cloud",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert res.status_code == 200
+    assert res.headers["access-control-allow-origin"] == "https://alkok.dobbymin.cloud"
+    assert res.headers["access-control-max-age"] == "86400"

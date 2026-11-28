@@ -1,0 +1,54 @@
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import create_app
+from app.specs.loader import SpecRegistry
+
+SPEC = {
+    "skillId": "skill-demo",
+    "version": "1.0.0",
+    "title": "데모",
+    "description": "데모 스킬",
+    "model": {"primary": "p", "fallback": "f", "temperature": 0.2, "maxTokens": 700},
+    "fields": [
+        {
+            "key": "role",
+            "label": "직무",
+            "type": "select",
+            "required": True,
+            "default": "백엔드",
+            "options": ["백엔드", "프론트엔드"],
+        },
+        {"key": "note", "label": "메모", "type": "text", "required": False, "maxLength": 10},
+    ],
+    "presets": [{"label": "기본", "inputs": {"role": "백엔드"}}],
+    "systemPrompt": "SECRET-SYSTEM-PROMPT",
+    "fewShots": [{"input": "SECRET-INPUT", "output": "SECRET-OUTPUT"}],
+}
+
+
+@pytest.fixture
+def specs_dir(tmp_path: Path) -> Path:
+    (tmp_path / "skill-demo.json").write_text(
+        json.dumps(SPEC, ensure_ascii=False), encoding="utf-8"
+    )
+    return tmp_path
+
+
+@pytest.fixture
+def registry(specs_dir: Path) -> SpecRegistry:
+    return SpecRegistry.load(specs_dir)
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(ip_hash_salt="test-salt-1234", _env_file=None)  # type: ignore[call-arg]
+
+
+@pytest.fixture
+def client(settings: Settings, registry: SpecRegistry) -> TestClient:
+    return TestClient(create_app(settings, registry))
