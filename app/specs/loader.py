@@ -1,0 +1,124 @@
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+DEFAULT_SPECS_DIR = Path(__file__).resolve().parents[2] / "specs"
+
+_WHITESPACE = re.compile(r"\s+")
+
+
+class InvalidInputError(ValueError):
+    """방문자 입력이 스펙(필드·옵션·길이)을 위반했을 때 발생."""
+
+
+class _CamelModel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+
+
+class ModelConfig(_CamelModel):
+    primary: str | None = None
+    fallback: str | None = None
+    temperature: float = 0.2
+    max_tokens: int = 700
+
+
+class FieldSpec(_CamelModel):
+    key: str
+    label: str
+    type: Literal["select", "text"]
+    required: bool = False
+    default: str | None = None
+    options: list[str] | None = None
+    max_length: int | None = None
+    placeholder: str | None = None
+
+
+class Preset(_CamelModel):
+    label: str
+    inputs: dict[str, str]
+
+
+class FewShot(_CamelModel):
+    input: str
+    output: str
+
+
+class SkillSpec(_CamelModel):
+    skill_id: str
+    version: str
+    title: str
+    description: str
+    model: ModelConfig = Field(default_factory=ModelConfig)
+    fields: list[FieldSpec]
+    presets: list[Preset] = Field(default_factory=list)
+    system_prompt: str
+    few_shots: list[FewShot] = Field(default_factory=list)
+
+    def public_dict(self) -> dict[str, Any]:
+        """클라이언트에 노출 가능한 필드만 반환한다. systemPrompt/fewShots/model 은 제외."""
+        return self.model_dump(
+            mode="json",
+            by_alias=True,
+            exclude_none=True,
+            include={"skill_id", "version", "title", "description", "fields", "presets"},
+        )
+
+    def normalize_inputs(self, raw: dict[str, Any]) -> dict[str, str]:
+        known = {field.key for field in self.fields}
+        unknown = sorted(set(raw) - known)
+        if unknown:
+            raise InvalidInputError(f"알 수 없는 입력 필드: {', '.join(unknown)}")
+
+        normalized: dict[str, str] = {}
+        for field in self.fields:
+            value = _clean(raw.get(field.key))
+            if not value and field.default is not None:
+                value = field.default
+            if not value:
+                if field.required:
+                    raise InvalidInputError(f"필수 입력 누락: {field.key}")
+                continue
+            if field.type == "select" and value not in (field.options or []):
+                raise InvalidInputError(f"허용되지 않은 옵션: {field.key}")
+            if field.max_length is not None and len(value) > field.max_length:
+                raise InvalidInputError(f"입력 길이 초과: {field.key} (최대 {field.max_length}자)")
+            normalized[field.key] = value
+        return dict(sorted(normalized.items()))
+
+    def cache_key(self, normalized: dict[str, str]) -> str:
+        payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True)
+        raw = f"{self.skill_id}:{self.version}:{payload}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _clean(value: Any) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise InvalidInputError("입력 값은 문자열이어야 합니다.")
+    return _WHITESPACE.sub(" ", value).strip()
+
+
+class SpecRegistry:
+    def __init__(self, specs: dict[str, SkillSpec]) -> None:
+        self._specs = specs
+
+    @classmethod
+    def load(cls, specs_dir: Path = DEFAULT_SPECS_DIR) -> "SpecRegistry":
+        specs: dict[str, SkillSpec] = {}
+        if specs_dir.is_dir():
+            for path in sorted(specs_dir.glob("*.json")):
+                spec = SkillSpec.model_validate_json(path.read_text(encoding="utf-8"))
+                specs[spec.skill_id] = spec
+        return cls(specs)
+
+    def get(self, slug: str) -> SkillSpec | None:
+        return self._specs.get(slug)
+
+    def __len__(self) -> int:
+        return len(self._specs)
