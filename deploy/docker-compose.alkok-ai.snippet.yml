@@ -1,0 +1,19 @@
+# docker-compose.prod.yml 의 services 아래에 추가하는 스니펫
+  alkok-ai:
+    image: ghcr.io/dobbymin/alkok-ai:${AI_IMAGE_TAG:-latest}
+    container_name: alkok-ai
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18104:8000"
+    environment:
+      PORT: "8000"
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY}
+      IP_HASH_SALT: ${IP_HASH_SALT}
+      CORS_ORIGINS: "https://alkok.dobbymin.cloud,http://localhost:3000"
+      SQLITE_DB_PATH: "/app/data/alkok_ai.db"
+      NIM_PRIMARY_MODEL: "nvidia/nemotron-3.5-lightning-30b-a3b"
+      NIM_FALLBACK_MODEL: "minimaxai/minimax-m3.1-flash"
+    volumes:
+      - ./data/alkok-ai:/app/data
+    networks:
+      - alkok-net
