@@ -1,16 +1,49 @@
+import json
+import time
+from collections.abc import AsyncIterator
+from contextlib import aclosing
 from typing import Any
 
 from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel
 
-from app.specs.loader import SpecRegistry
+from app.cache.sqlite_store import CACHE_TTL_SECONDS, SqliteStore
+from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
+from app.nim.client import NimClient, UpstreamUnavailableError
+from app.rate_limit.limiter import RateLimitedError, RateLimiter, extract_client_ip, hash_ip
+from app.specs.loader import InvalidInputError, SpecRegistry
 
 router = APIRouter()
+
+SSE_HEADERS = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
+REJECTED_MESSAGE = "선택한 스킬의 맞춤 프롬프트 생성 요청만 입력할 수 있습니다."
+UNAVAILABLE_MESSAGE = "일시적으로 프롬프트를 생성할 수 없습니다. 잠시 후 다시 시도해 주세요."
+
+
+class GeneratePromptRequest(BaseModel):
+    inputs: dict[str, Any]
 
 
 def _registry(request: Request) -> SpecRegistry:
     registry: SpecRegistry = request.app.state.registry
     return registry
+
+
+def _not_found() -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"code": "SPEC_NOT_FOUND", "message": "등록되지 않은 스킬입니다."},
+    )
+
+
+def sse_event(event: str, payload: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+UNAVAILABLE_EVENT = sse_event(
+    "error", {"code": "UPSTREAM_UNAVAILABLE", "message": UNAVAILABLE_MESSAGE}
+)
 
 
 @router.get("/health")
@@ -26,8 +59,139 @@ async def health(request: Request) -> dict[str, Any]:
 async def get_spec(slug: str, request: Request) -> dict[str, Any] | JSONResponse:
     spec = _registry(request).get(slug)
     if spec is None:
-        return JSONResponse(
-            status_code=404,
-            content={"code": "SPEC_NOT_FOUND", "message": "등록되지 않은 스킬입니다."},
-        )
+        return _not_found()
     return spec.public_dict()
+
+
+@router.post("/v1/skills/{slug}/generate-prompt", response_model=None)
+async def generate_prompt(
+    slug: str, body: GeneratePromptRequest, request: Request
+) -> StreamingResponse | JSONResponse:
+    state = request.app.state
+    store: SqliteStore = state.store
+    limiter: RateLimiter = state.limiter
+    nim: NimClient = state.nim
+
+    spec = _registry(request).get(slug)
+    if spec is None:
+        return _not_found()
+    try:
+        normalized = spec.normalize_inputs(body.inputs)
+    except InvalidInputError as exc:
+        return JSONResponse(status_code=400, content={"code": "INVALID_INPUT", "message": str(exc)})
+
+    client_ip = extract_client_ip(request.headers, request.client.host if request.client else None)
+    ip_hash = hash_ip(client_ip, state.settings.ip_hash_salt)
+
+    async def log(status: str, model: str | None, latency_ms: int) -> None:
+        await store.log(slug, spec.version, status, model, latency_ms, ip_hash, normalized)
+
+    cache_key = spec.cache_key(normalized)
+
+    # 캐시 히트는 Rate Limit 을 차감하지 않는다.
+    cached = await store.get(cache_key)
+    if cached is not None:
+        await log("cache_hit", cached.model, 1)
+
+        async def cached_stream() -> AsyncIterator[str]:
+            yield sse_event(
+                "complete",
+                {
+                    "prompt": cached.prompt_text,
+                    "cached": True,
+                    "model": cached.model,
+                    "latencyMs": 1,
+                },
+            )
+
+        return StreamingResponse(
+            cached_stream(), media_type="text/event-stream", headers=SSE_HEADERS
+        )
+
+    try:
+        limiter.check_and_consume(ip_hash)
+    except RateLimitedError as exc:
+        return JSONResponse(
+            status_code=429,
+            headers={"Retry-After": str(exc.retry_after_sec)},
+            content={
+                "code": exc.code,
+                "retryAfterSec": exc.retry_after_sec,
+                "message": "요청이 많습니다. 잠시 후 다시 시도해 주세요.",
+            },
+        )
+
+    settings = state.settings
+    models = [
+        spec.model.primary or settings.nim_primary_model,
+        spec.model.fallback or settings.nim_fallback_model,
+    ]
+    messages = spec.build_messages(normalized)
+
+    async def event_stream() -> AsyncIterator[str]:
+        started = time.monotonic()
+
+        def elapsed_ms() -> int:
+            return int((time.monotonic() - started) * 1000)
+
+        guard = PrefixGuardrail()
+        passed = False
+        parts: list[str] = []
+        used_model = models[0]
+        try:
+            async with limiter.upstream_slot():
+                stream = nim.stream_with_fallback(
+                    models, messages, spec.model.temperature, spec.model.max_tokens
+                )
+                async with aclosing(stream):
+                    async for used_model, delta in stream:
+                        verdict, release = guard.feed(delta)
+                        if verdict is Verdict.REJECTED:
+                            # aclosing 이 업스트림 스트림을 즉시 닫는다.
+                            await store.log(
+                                slug,
+                                spec.version,
+                                "rejected",
+                                used_model,
+                                elapsed_ms(),
+                                ip_hash,
+                                normalized,
+                            )
+                            yield sse_event(
+                                "rejected", {"code": "OUT_OF_SCOPE", "message": REJECTED_MESSAGE}
+                            )
+                            return
+                        if verdict is Verdict.PASSED:
+                            passed = True
+                            parts.append(release)
+                            yield sse_event("chunk", {"text": release})
+
+            if not passed and guard.finish() is Verdict.REJECTED:
+                await log("rejected", used_model, elapsed_ms())
+                yield sse_event("rejected", {"code": "OUT_OF_SCOPE", "message": REJECTED_MESSAGE})
+                return
+
+            final_text = "".join(parts).strip()
+            if not final_text:
+                await log("error", used_model, elapsed_ms())
+                yield sse_event(
+                    "error", {"code": "UPSTREAM_UNAVAILABLE", "message": UNAVAILABLE_MESSAGE}
+                )
+                return
+
+            latency = elapsed_ms()
+            await store.set(
+                cache_key, slug, spec.version, final_text, used_model, CACHE_TTL_SECONDS
+            )
+            await log("generated", used_model, latency)
+            yield sse_event(
+                "complete",
+                {"prompt": final_text, "cached": False, "model": used_model, "latencyMs": latency},
+            )
+        except UpstreamUnavailableError:
+            await log("error", used_model, elapsed_ms())
+            yield sse_event(
+                "error", {"code": "UPSTREAM_UNAVAILABLE", "message": UNAVAILABLE_MESSAGE}
+            )
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream", headers=SSE_HEADERS)
