@@ -90,10 +90,30 @@ class SkillSpec(_CamelModel):
             normalized[field.key] = value
         return dict(sorted(normalized.items()))
 
+    def build_messages(self, normalized: dict[str, str]) -> list[dict[str, str]]:
+        """고정 프리픽스(system + fewShots) 뒤에, 방문자 입력을 <user_data> 안에 격리해 붙인다."""
+        messages = [{"role": "system", "content": self.system_prompt}]
+        for shot in self.few_shots:
+            messages.append({"role": "user", "content": shot.input})
+            messages.append({"role": "assistant", "content": shot.output})
+        pairs = [
+            f"{field.key}={_strip_angle(normalized[field.key])}"
+            for field in self.fields
+            if field.key in normalized
+        ]
+        messages.append(
+            {"role": "user", "content": "<user_data>\n" + " | ".join(pairs) + "\n</user_data>"}
+        )
+        return messages
+
     def cache_key(self, normalized: dict[str, str]) -> str:
         payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True)
         raw = f"{self.skill_id}:{self.version}:{payload}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _strip_angle(value: str) -> str:
+    return value.replace("<", "").replace(">", "")
 
 
 def _clean(value: Any) -> str:

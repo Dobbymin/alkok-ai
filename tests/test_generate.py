@@ -1,0 +1,208 @@
+import asyncio
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app.cache.sqlite_store import SqliteStore
+from app.config import Settings
+from app.main import create_app
+from app.nim.client import NimClient
+from app.specs.loader import SpecRegistry
+
+URL = "/v1/skills/skill-demo/generate-prompt"
+BODY = {"inputs": {"role": "백엔드", "note": "45분"}}
+
+
+def sse_line(delta: str) -> bytes:
+    payload = json.dumps({"choices": [{"delta": {"content": delta}}]}, ensure_ascii=False)
+    return f"data: {payload}\n\n".encode()
+
+
+def sse_body(deltas: list[str]) -> bytes:
+    lines = [
+        "data: " + json.dumps({"choices": [{"delta": {"content": d}}]}, ensure_ascii=False)
+        for d in deltas
+    ]
+    return ("\n\n".join([*lines, "data: [DONE]"]) + "\n\n").encode()
+
+
+def parse_sse(text: str) -> list[tuple[str, dict[str, object]]]:
+    events = []
+    for block in text.strip().split("\n\n"):
+        event, data = block.split("\n", 1)
+        events.append((event.removeprefix("event: "), json.loads(data.removeprefix("data: "))))
+    return events
+
+
+class TrackedStream(httpx.AsyncByteStream):
+    def __init__(self, chunks: list[bytes]) -> None:
+        self.chunks = chunks
+        self.sent = 0
+        self.closed = False
+
+    async def __aiter__(self):  # type: ignore[no-untyped-def]
+        for chunk in self.chunks:
+            self.sent += 1
+            yield chunk
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+class Env:
+    def __init__(self, tmp_path: Path, registry: SpecRegistry, handler: Callable) -> None:  # type: ignore[type-arg]
+        self.calls: list[str] = []
+
+        async def wrapped(request: httpx.Request) -> httpx.Response:
+            model = json.loads(request.content)["model"]
+            self.calls.append(model)
+            result = handler(model, request)
+            if asyncio.iscoroutine(result):
+                result = await result
+            return result  # type: ignore[no-any-return]
+
+        http = httpx.AsyncClient(transport=httpx.MockTransport(wrapped))
+        settings = Settings(
+            ip_hash_salt="test-salt-1234",
+            sqlite_db_path=str(tmp_path / "t.db"),
+            _env_file=None,  # type: ignore[call-arg]
+        )
+        self.store = SqliteStore(settings.sqlite_db_path)
+        nim = NimClient(http, "http://nim.test/v1", "key", ttft_timeout=0.1)
+        self.client = TestClient(create_app(settings, registry, self.store, nim))
+
+
+@pytest.fixture
+def make_env(tmp_path: Path, registry: SpecRegistry) -> Callable[[Callable], Env]:  # type: ignore[type-arg]
+    return lambda handler: Env(tmp_path, registry, handler)
+
+
+def ok(deltas: list[str]) -> httpx.Response:
+    return httpx.Response(200, content=sse_body(deltas))
+
+
+def test_streams_chunks_complete_and_caches(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok(["[역할", " 지정]\n본문"]))
+    res = env.client.post(URL, json=BODY)
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/event-stream")
+    assert res.headers["cache-control"] == "no-cache, no-transform"
+    assert res.headers["x-accel-buffering"] == "no"
+    events = parse_sse(res.text)
+    assert [e for e, _ in events] == ["chunk", "chunk", "complete"]
+    assert events[-1][1]["prompt"] == "[역할 지정]\n본문"
+    assert events[-1][1]["cached"] is False
+
+    again = parse_sse(env.client.post(URL, json=BODY).text)
+    assert again == [
+        (
+            "complete",
+            {"prompt": "[역할 지정]\n본문", "cached": True, "model": "p", "latencyMs": 1},
+        )
+    ]
+    assert len(env.calls) == 1
+    assert [s for s, _, _ in env.store.query_logs()] == ["generated", "cache_hit"]
+
+
+def test_user_data_is_isolated_in_last_message(make_env) -> None:  # type: ignore[no-untyped-def]
+    seen: list[list[dict[str, str]]] = []
+
+    def handler(model: str, req: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(req.content)["messages"])
+        return ok(["결과"])
+
+    env = make_env(handler)
+    env.client.post(URL, json={"inputs": {"role": "백엔드", "note": "<b>x</b>"}})
+    msgs = seen[0]
+    assert msgs[0]["role"] == "system"
+    assert msgs[-1]["content"] == "<user_data>\nrole=백엔드 | note=bx/b\n</user_data>"
+
+
+def test_rejected_closes_upstream_and_not_cached(make_env, registry) -> None:  # type: ignore[no-untyped-def]
+    stream = TrackedStream([sse_line("[OUT_OF_SCOPE]")] + [sse_line(f"x{i}") for i in range(50)])
+    env = make_env(lambda model, req: httpx.Response(200, stream=stream))
+    res = env.client.post(URL, json=BODY)
+    events = parse_sse(res.text)
+    assert [e for e, _ in events] == ["rejected"]
+    assert events[0][1]["code"] == "OUT_OF_SCOPE"
+    assert stream.closed
+    assert stream.sent < len(stream.chunks)
+    spec = registry.get("skill-demo")
+    assert spec is not None
+    key = spec.cache_key(spec.normalize_inputs(BODY["inputs"]))
+    assert env.store._get(key) is None  # noqa: SLF001
+    assert [s for s, _, _ in env.store.query_logs()] == ["rejected"]
+    # 동일 입력 재요청 시 캐시 미스 → 다시 업스트림 호출
+    env.client.post(URL, json=BODY)
+    assert len(env.calls) == 2
+
+
+@pytest.mark.parametrize("failure", ["429", "slow"])
+def test_fallback_on_429_or_slow_ttft(make_env, failure: str) -> None:  # type: ignore[no-untyped-def]
+    async def handler(model: str, req: httpx.Request) -> httpx.Response:
+        if model == "p":
+            if failure == "429":
+                return httpx.Response(429)
+            await asyncio.sleep(0.5)
+        return ok(["fallback 응답"])
+
+    env = make_env(handler)
+    events = parse_sse(env.client.post(URL, json=BODY).text)
+    assert events[-1][0] == "complete"
+    assert events[-1][1]["model"] == "f"
+    assert env.calls == ["p", "f"]
+
+
+def test_all_models_fail_returns_upstream_unavailable(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: httpx.Response(500))
+    events = parse_sse(env.client.post(URL, json=BODY).text)
+    assert events == [
+        (
+            "error",
+            {
+                "code": "UPSTREAM_UNAVAILABLE",
+                "message": "일시적으로 프롬프트를 생성할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+            },
+        )
+    ]
+    assert [s for s, _, _ in env.store.query_logs()] == ["error"]
+
+
+def test_cache_hit_works_during_outage(make_env) -> None:  # type: ignore[no-untyped-def]
+    state = {"fail": False}
+
+    def handler(model: str, req: httpx.Request) -> httpx.Response:
+        return httpx.Response(500) if state["fail"] else ok(["정상"])
+
+    env = make_env(handler)
+    env.client.post(URL, json=BODY)
+    state["fail"] = True
+    events = parse_sse(env.client.post(URL, json=BODY).text)
+    assert events[0][0] == "complete" and events[0][1]["cached"] is True
+
+
+def test_validation_and_unknown_slug(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok(["x"]))
+    bad = env.client.post(URL, json={"inputs": {"role": "해커"}})
+    assert bad.status_code == 400 and bad.json()["code"] == "INVALID_INPUT"
+    missing = env.client.post("/v1/skills/nope/generate-prompt", json=BODY)
+    assert missing.status_code == 404 and missing.json()["code"] == "SPEC_NOT_FOUND"
+    assert env.calls == []
+
+
+def test_rate_limited_after_five_misses_but_hits_still_served(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok(["결과"]))
+    env.client.post(URL, json=BODY)
+    for i in range(4):
+        env.client.post(URL, json={"inputs": {"role": "백엔드", "note": f"n{i}"}})
+    limited = env.client.post(URL, json={"inputs": {"role": "백엔드", "note": "extra"}})
+    assert limited.status_code == 429
+    body = limited.json()
+    assert body["code"] == "RATE_LIMITED" and body["retryAfterSec"] >= 1
+    assert limited.headers["retry-after"] == str(body["retryAfterSec"])
+    hit = parse_sse(env.client.post(URL, json=BODY).text)
+    assert hit[0][1]["cached"] is True
