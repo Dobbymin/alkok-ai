@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     sqlite_db_path: str = "./data/alkok_ai.db"
     ip_hash_salt: str = Field(min_length=8)
+    cache_purge_interval_seconds: float = Field(default=3600.0, gt=0)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

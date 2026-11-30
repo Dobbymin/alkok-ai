@@ -30,6 +30,9 @@ class NimClient:
         self._headers = {"Authorization": f"Bearer {api_key}", "Accept": "text/event-stream"}
         self._ttft_timeout = ttft_timeout
 
+    async def aclose(self) -> None:
+        await self._http.aclose()
+
     async def stream_with_fallback(
         self,
         models: list[str],
