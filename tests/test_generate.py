@@ -85,8 +85,11 @@ def ok(deltas: list[str]) -> httpx.Response:
     return httpx.Response(200, content=sse_body(deltas))
 
 
+PROMPT = "[역할 지정]\na\n\n[입력 조건]\nb\n\n[진행 방식]\nc\n\n[출력·평가 기준]\nd"
+
+
 def test_streams_chunks_complete_and_caches(make_env) -> None:  # type: ignore[no-untyped-def]
-    env = make_env(lambda model, req: ok(["[역할", " 지정]\n본문"]))
+    env = make_env(lambda model, req: ok([PROMPT[:4], PROMPT[4:]]))
     res = env.client.post(URL, json=BODY)
     assert res.status_code == 200
     assert res.headers["content-type"].startswith("text/event-stream")
@@ -94,14 +97,14 @@ def test_streams_chunks_complete_and_caches(make_env) -> None:  # type: ignore[n
     assert res.headers["x-accel-buffering"] == "no"
     events = parse_sse(res.text)
     assert [e for e, _ in events] == ["chunk", "chunk", "complete"]
-    assert events[-1][1]["prompt"] == "[역할 지정]\n본문"
+    assert events[-1][1]["prompt"] == PROMPT
     assert events[-1][1]["cached"] is False
 
     again = parse_sse(env.client.post(URL, json=BODY).text)
     assert again == [
         (
             "complete",
-            {"prompt": "[역할 지정]\n본문", "cached": True, "model": "p", "latencyMs": 1},
+            {"prompt": PROMPT, "cached": True, "model": "p", "latencyMs": 1},
         )
     ]
     assert len(env.calls) == 1
@@ -113,7 +116,7 @@ def test_user_data_is_isolated_in_last_message(make_env) -> None:  # type: ignor
 
     def handler(model: str, req: httpx.Request) -> httpx.Response:
         seen.append(json.loads(req.content)["messages"])
-        return ok(["결과"])
+        return ok([PROMPT])
 
     env = make_env(handler)
     env.client.post(URL, json={"inputs": {"role": "백엔드", "note": "<b>x</b>"}})
@@ -148,7 +151,7 @@ def test_fallback_on_429_or_slow_ttft(make_env, failure: str) -> None:  # type: 
             if failure == "429":
                 return httpx.Response(429)
             await asyncio.sleep(0.5)
-        return ok(["fallback 응답"])
+        return ok([PROMPT])
 
     env = make_env(handler)
     events = parse_sse(env.client.post(URL, json=BODY).text)
@@ -176,7 +179,7 @@ def test_cache_hit_works_during_outage(make_env) -> None:  # type: ignore[no-unt
     state = {"fail": False}
 
     def handler(model: str, req: httpx.Request) -> httpx.Response:
-        return httpx.Response(500) if state["fail"] else ok(["정상"])
+        return httpx.Response(500) if state["fail"] else ok([PROMPT])
 
     env = make_env(handler)
     env.client.post(URL, json=BODY)
@@ -195,7 +198,7 @@ def test_validation_and_unknown_slug(make_env) -> None:  # type: ignore[no-untyp
 
 
 def test_rate_limited_after_five_misses_but_hits_still_served(make_env) -> None:  # type: ignore[no-untyped-def]
-    env = make_env(lambda model, req: ok(["결과"]))
+    env = make_env(lambda model, req: ok([PROMPT]))
     env.client.post(URL, json=BODY)
     for i in range(4):
         env.client.post(URL, json={"inputs": {"role": "백엔드", "note": f"n{i}"}})
@@ -206,3 +209,30 @@ def test_rate_limited_after_five_misses_but_hits_still_served(make_env) -> None:
     assert limited.headers["retry-after"] == str(body["retryAfterSec"])
     hit = parse_sse(env.client.post(URL, json=BODY).text)
     assert hit[0][1]["cached"] is True
+
+
+def cached_prompts(env: Env) -> int:
+    return int(env.store._conn.execute("SELECT COUNT(*) FROM prompt_cache").fetchone()[0])  # noqa: SLF001
+
+
+def test_leaked_tail_is_trimmed_from_final_event_and_cache(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok([PROMPT, "\n\n**면접 시작**\n질문"]))
+    assert parse_sse(env.client.post(URL, json=BODY).text)[-1][1]["prompt"] == PROMPT
+    hit = parse_sse(env.client.post(URL, json=BODY).text)
+    assert hit[0][1]["prompt"] == PROMPT and hit[0][1]["cached"] is True
+
+
+def test_missing_section_is_error_and_not_cached(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok(["[역할 지정]\n본문"]))
+    assert parse_sse(env.client.post(URL, json=BODY).text)[-1][0] == "error"
+    assert cached_prompts(env) == 0
+    assert [s for s, _, _ in env.store.query_logs()] == ["error"]
+
+
+@pytest.mark.parametrize("separate", [True, False])
+def test_length_truncated_output_is_served_but_not_cached(make_env, separate: bool) -> None:  # type: ignore[no-untyped-def]
+    last = {"delta": {} if separate else {"content": " 끝"}, "finish_reason": "length"}
+    body = sse_line(PROMPT) + f"data: {json.dumps({'choices': [last]})}\n\n".encode()
+    env = make_env(lambda model, req: httpx.Response(200, content=body))
+    assert parse_sse(env.client.post(URL, json=BODY).text)[-1][0] == "complete"
+    assert cached_prompts(env) == 0
