@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-prep-coding-test",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": "코딩테스트 준비 프롬프트",
   "description": "플랫폼·유형·약점에 맞춘 코딩테스트 학습 플랜과 문제 선별 프롬프트를 생성합니다.",
   "model": {
@@ -32,8 +32,13 @@
       "options": [
         "Python",
         "Java",
+        "JavaScript",
         "TypeScript",
-        "C++"
+        "Kotlin",
+        "C++",
+        "C#",
+        "Go",
+        "Swift"
       ]
     },
     {
@@ -57,7 +62,8 @@
       "options": [
         "신입/인턴",
         "주니어(1~3년)",
-        "시니어"
+        "미들(4~7년)",
+        "시니어(8년+)"
       ]
     },
     {

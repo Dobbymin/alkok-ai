@@ -108,6 +108,18 @@ def test_free_text_role_accepts_non_dev_and_rejects_blank(registry: SpecRegistry
             spec.normalize_inputs({"role": bad})
 
 
+def test_level_and_lang_options_cover_mid_career_and_major_languages(
+    registry: SpecRegistry,
+) -> None:
+    for slug in ("skill-hiring-prep-coding-test", "skill-hiring-sim-coding-test"):
+        spec = registry.get(slug)
+        assert spec is not None
+        for lang in ("JavaScript", "Kotlin", "C#", "Go", "Swift"):
+            inputs = {"role": "백엔드", "lang": lang, "level": "미들(4~7년)"}
+            assert spec.normalize_inputs(inputs)["lang"] == lang
+        assert spec.normalize_inputs({"role": "백엔드"})["lang"] == "Python"
+
+
 def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
     keys = [
         spec.cache_key(spec.normalize_inputs(p.inputs))

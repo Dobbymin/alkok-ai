@@ -6,7 +6,8 @@ SKILL.md 원문(절차·루브릭)을 요약한 값이므로 SKILL.md 가 바뀌
 from typing import Any
 
 ROLES = ["백엔드", "프론트엔드", "AI/데이터", "풀스택"]
-LEVELS = ["신입/인턴", "주니어(1~3년)", "시니어"]
+LEVELS = ["신입/인턴", "주니어(1~3년)", "미들(4~7년)", "시니어(8년+)"]
+LANGS = ["Python", "Java", "JavaScript", "TypeScript", "Kotlin", "C++", "C#", "Go", "Swift"]
 
 
 def sel(key: str, label: str, options: list[str], default: str) -> dict[str, Any]:
@@ -51,7 +52,7 @@ def note_field(placeholder: str) -> dict[str, Any]:
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "plugin-jobstack",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "jobstack 취업·이직 통합 코칭 프롬프트",
         "description": "기업분석·이력서/자소서 첨삭·모의면접·지원 추적까지 jobstack 워크플로우에 맞춘 한국 취업·이직 코칭 프롬프트를 생성합니다.",
         "task": "한국 취업·이직 통합 코칭(jobstack 워크플로우)",
@@ -115,6 +116,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-doc-feedback",
+        "version": "1.1.1",
         "title": "취업 서류 피드백 프롬프트",
         "description": "이력서·자기소개서·포트폴리오를 구조화해 피드백받는 맞춤 프롬프트를 생성합니다.",
         "task": "취업 서류 피드백",
@@ -158,6 +160,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-interview",
+        "version": "1.1.1",
         "title": "면접 대비 예상 질문 프롬프트",
         "description": "직무·면접 유형에 맞는 예상 질문과 답변 가이드, 역질문을 만드는 프롬프트를 생성합니다.",
         "task": "면접 대비 예상 질문 문서 생성",
@@ -203,6 +206,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-coding-test",
+        "version": "1.1.1",
         "title": "코딩테스트 준비 프롬프트",
         "description": "플랫폼·유형·약점에 맞춘 코딩테스트 학습 플랜과 문제 선별 프롬프트를 생성합니다.",
         "task": "코딩테스트 준비 문서 생성",
@@ -216,7 +220,7 @@ CATALOG: list[dict[str, Any]] = [
         "criteria": "문제는 직접 풀이하지 않고 선별 기준·학습 순서·점검 방법만 제시합니다.",
         "fields": [
             role_field(ROLES),
-            sel("lang", "주력 언어", ["Python", "Java", "TypeScript", "C++"], "Python"),
+            sel("lang", "주력 언어", LANGS, "Python"),
             sel("platform", "연습 플랫폼", ["프로그래머스", "리트코드", "백준"], "프로그래머스"),
             level_field(),
             txt("weakness", "약한 유형", 80, "예: 그래프/BFS, DP, 구현"),
@@ -247,6 +251,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-interview",
+        "version": "1.1.1",
         "title": "모의 면접 시뮬레이션 프롬프트",
         "description": "직무·면접 유형·강도에 맞춰 루브릭 기반 모의 면접을 진행하는 프롬프트를 생성합니다.",
         "task": "모의 면접 시뮬레이션",
@@ -291,6 +296,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-portfolio-review",
+        "version": "1.1.1",
         "title": "포트폴리오 리뷰 프롬프트",
         "description": "프로젝트 품질·기술적 의사결정·수치 정합성을 실전 기준으로 평가하는 프롬프트를 생성합니다.",
         "task": "포트폴리오 평가",
@@ -342,6 +348,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-coding-test",
+        "version": "1.1.1",
         "title": "모의 코딩테스트 맞춤 프롬프트",
         "description": "지원 직무·언어·난이도에 맞는 실전 코딩테스트 출제·채점 프롬프트를 생성합니다.",
         "task": "코딩테스트 시뮬레이션",
@@ -355,7 +362,7 @@ CATALOG: list[dict[str, Any]] = [
         "criteria": "각 항목 1~4점(평균 2.5점 이상 PASS)으로 채점하고 개선 포인트를 알려주며, 구두 라이브 진행 없이 코드 제출 기반으로만 진행합니다.",
         "fields": [
             role_field(ROLES),
-            sel("lang", "주력 언어", ["Python", "Java", "TypeScript", "C++"], "Python"),
+            sel("lang", "주력 언어", LANGS, "Python"),
             sel("level", "난이도", LEVELS, LEVELS[0]),
             sel("mode", "출제 유형", ["알고리즘", "SQL", "실무 코딩", "사전 과제"], "알고리즘"),
             txt("weakness", "집중 유형", 80, "예: 그래프/BFS, SQL 윈도우 함수, 동시성 제어"),
@@ -388,6 +395,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-pipeline",
+        "version": "1.1.1",
         "title": "통합 채용 파이프라인 시뮬레이션 프롬프트",
         "description": "서류부터 면접까지 채용 전 과정을 단계별로 시뮬레이션하는 프롬프트를 생성합니다.",
         "task": "채용 프로세스 시뮬레이션",
@@ -432,6 +440,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-portfolio-redteam",
+        "version": "1.1.1",
         "title": "포트폴리오 레드팀 리뷰 프롬프트",
         "description": "면접관이 파고들 포트폴리오 감점 포인트를 방법적 회의로 적발하는 프롬프트를 생성합니다.",
         "task": "포트폴리오 레드팀 리뷰",
@@ -467,6 +476,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-resume-redteam",
+        "version": "1.1.1",
         "title": "이력서 레드팀 리뷰 프롬프트",
         "description": "이력서 수치의 현실성과 링크 근거, 직군 역량 공백까지 감점 포인트로 적발하는 프롬프트를 생성합니다.",
         "task": "이력서 레드팀 리뷰",
@@ -503,6 +513,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-kevin-feedback",
+        "version": "1.1.1",
         "title": "Kevin 스타일 이력서 피드백 프롬프트",
         "description": "Kevin의 말투로 이력서를 섹션별로 피드백받는 프롬프트를 생성합니다.",
         "task": "Kevin 말투 이력서 피드백",
@@ -538,6 +549,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-portfolio-build",
+        "version": "1.1.1",
         "title": "개발자 포트폴리오 제작 프롬프트",
         "description": "보유 자료와 디자인 무드에 맞춰 슬라이드형 개발자 포트폴리오를 제작하는 프롬프트를 생성합니다.",
         "task": "개발자 슬라이드 포트폴리오 제작",
@@ -585,6 +597,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-salary-negotiation-prep",
+        "version": "1.1.1",
         "title": "연봉 협상 준비 프롬프트",
         "description": "받은 오퍼와 목표 조건을 바탕으로 협상 전략과 카운터오퍼 스크립트를 준비하는 프롬프트를 생성합니다.",
         "task": "연봉 협상 준비",
@@ -645,6 +658,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-offer-comparison-analyzer",
+        "version": "1.1.1",
         "title": "복수 오퍼 비교 분석 프롬프트",
         "description": "여러 오퍼의 총보상과 성장·워라밸·안정성을 우선순위 가중치로 비교하는 프롬프트를 생성합니다.",
         "task": "복수 채용 오퍼 비교 분석",
@@ -689,7 +703,7 @@ CATALOG: list[dict[str, Any]] = [
                 "프론트엔드 시니어 · 잔류 vs 이직",
                 {
                     "role": "프론트엔드",
-                    "level": "시니어",
+                    "level": "시니어(8년+)",
                     "count": "현재 회사와 새 오퍼",
                     "priority": "총보상",
                 },
@@ -740,6 +754,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-linkedin-profile-optimizer",
+        "version": "1.1.1",
         "title": "링크드인 프로필 최적화 프롬프트",
         "description": "외국계·IT 헤드헌팅을 겨냥해 링크드인 헤드라인·About·경력을 검색에 잘 걸리게 다듬는 프롬프트를 생성합니다.",
         "task": "링크드인 프로필 최적화",
@@ -785,7 +800,7 @@ CATALOG: list[dict[str, Any]] = [
                 "프론트엔드 시니어 · 헤드헌팅 헤드라인",
                 {
                     "role": "프론트엔드",
-                    "level": "시니어",
+                    "level": "시니어(8년+)",
                     "section": "헤드라인",
                     "language": "국·영문 병기",
                     "goal": "국내 IT 헤드헌팅",
@@ -795,6 +810,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-interview-coach",
+        "version": "1.1.1",
         "title": "interview-coach 면접 코칭 프롬프트",
         "description": "coaching_state.md로 세션을 이어 가며 스토리뱅크·녹취 분석·모의면접·진척 추적을 하는 코칭 프롬프트를 생성합니다.",
         "task": "interview-coach 면접 코칭 세션",
@@ -859,6 +875,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-technical-job-search",
+        "version": "1.1.1",
         "title": "개발자 구직 실무 프롬프트",
         "description": "채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
         "task": "개발자 구직 실무(공고 분석·서류·오퍼 평가·팔로업)",
@@ -872,7 +889,7 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "선택한 작업의 산출물만 간결하게 내고, 공고·이력에 없는 사실은 만들지 않으며, 추론은 추론이라고 표시합니다.",
         "fields": [
-            role_field(),
+            role_field(ROLES),
             level_field(),
             sel(
                 "job_task",
