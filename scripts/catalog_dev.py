@@ -43,7 +43,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-vercel-react-best-practices",
         "title": "React·Next.js 성능 최적화 프롬프트",
         "description": "워터폴 제거·번들 축소·서버 컴포넌트 캐싱·리렌더링 방지 등 Vercel React 성능 규칙을 영향도 순으로 적용하는 맞춤 프롬프트를 생성합니다.",
-        "task": "React·Next.js 성능 진단·최적화",
+        "task": "React(Vite 포함)·Next.js 성능 진단·리팩토링",
         "forbidden": "React·Next.js 성능 개선과 무관한 작업 수행",
         "persona": "Vercel 엔지니어링 팀의 React·Next.js 성능 규칙을 적용하는 프론트엔드 성능 엔지니어",
         "procedure": [
@@ -329,7 +329,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "Cloudflare Workers·R2 운영 프롬프트",
         "description": "Cloudflare Workers·KV·R2·DNS·Pages 상태를 조회해 설정·권한 오류를 진단하고 Wrangler 설정을 안전하게 반영하는 맞춤 프롬프트를 생성합니다.",
         "task": "Cloudflare 리소스 진단·설정",
-        "forbidden": "Cloudflare 플랫폼 운영과 무관한 작업 수행",
+        "forbidden": "Cloudflare 리소스 진단·설정과 무관한 요청(일상 질문·잡담 등) 처리",
         "persona": "Cloudflare Workers·R2·Pages를 운영하며 최신 API 스펙을 확인해 설정하는 엣지 플랫폼 엔지니어",
         "procedure": [
             "Cloudflare 계정 토큰 또는 OAuth 연결을 확인합니다(토큰 값은 출력하지 않음).",
