@@ -33,6 +33,19 @@ EXPECTED_SLUGS = {
     "skill-anthropic-docx",
     "skill-anthropic-doc-coauthoring",
     "skill-hiring-sim-resume-review",
+    # MCP·리서치·에이전트 도구 (#27)
+    "mcp-context7-docs",
+    "mcp-notion-official",
+    "mcp-github-official",
+    "mcp-playwright-official",
+    "mcp-sequential-thinking",
+    "mcp-prompts-chat",
+    "plugin-claude-code-templates",
+    "plugin-skills-cli",
+    "skill-k-dart",
+    "skill-korean-law-search",
+    "skill-real-estate-search",
+    "skill-naver-news-search",
 }
 
 

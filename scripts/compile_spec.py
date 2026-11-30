@@ -13,6 +13,7 @@ from typing import Any
 
 from scripts.career_catalog import CATALOG as CAREER_CATALOG
 from scripts.catalog_docs import CATALOG as DOCS_CATALOG
+from scripts.catalog_tools import CATALOG as TOOLS_CATALOG
 
 SPECS_DIR = Path(__file__).resolve().parents[1] / "specs"
 SECTIONS = ["[역할 지정]", "[입력 조건]", "[진행 방식]", "[출력·평가 기준]"]
@@ -24,6 +25,7 @@ FALLBACK_MODEL = "minimaxai/minimax-m3.1-flash"
 CATALOG = [
     *CAREER_CATALOG,
     *DOCS_CATALOG,
+    *TOOLS_CATALOG,
 ]
 
 ATTACK_NOTES = [
