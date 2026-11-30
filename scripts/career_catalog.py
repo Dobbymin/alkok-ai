@@ -597,6 +597,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-salary-negotiation-prep",
+        "version": "1.1.1",
         "title": "연봉 협상 준비 프롬프트",
         "description": "받은 오퍼와 목표 조건을 바탕으로 협상 전략과 카운터오퍼 스크립트를 준비하는 프롬프트를 생성합니다.",
         "task": "연봉 협상 준비",
@@ -657,6 +658,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-offer-comparison-analyzer",
+        "version": "1.1.1",
         "title": "복수 오퍼 비교 분석 프롬프트",
         "description": "여러 오퍼의 총보상과 성장·워라밸·안정성을 우선순위 가중치로 비교하는 프롬프트를 생성합니다.",
         "task": "복수 채용 오퍼 비교 분석",
@@ -701,7 +703,7 @@ CATALOG: list[dict[str, Any]] = [
                 "프론트엔드 시니어 · 잔류 vs 이직",
                 {
                     "role": "프론트엔드",
-                    "level": "시니어",
+                    "level": "시니어(8년+)",
                     "count": "현재 회사와 새 오퍼",
                     "priority": "총보상",
                 },
@@ -752,6 +754,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-linkedin-profile-optimizer",
+        "version": "1.1.1",
         "title": "링크드인 프로필 최적화 프롬프트",
         "description": "외국계·IT 헤드헌팅을 겨냥해 링크드인 헤드라인·About·경력을 검색에 잘 걸리게 다듬는 프롬프트를 생성합니다.",
         "task": "링크드인 프로필 최적화",
@@ -797,7 +800,7 @@ CATALOG: list[dict[str, Any]] = [
                 "프론트엔드 시니어 · 헤드헌팅 헤드라인",
                 {
                     "role": "프론트엔드",
-                    "level": "시니어",
+                    "level": "시니어(8년+)",
                     "section": "헤드라인",
                     "language": "국·영문 병기",
                     "goal": "국내 IT 헤드헌팅",
@@ -807,6 +810,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-interview-coach",
+        "version": "1.1.1",
         "title": "interview-coach 면접 코칭 프롬프트",
         "description": "coaching_state.md로 세션을 이어 가며 스토리뱅크·녹취 분석·모의면접·진척 추적을 하는 코칭 프롬프트를 생성합니다.",
         "task": "interview-coach 면접 코칭 세션",
@@ -871,6 +875,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-technical-job-search",
+        "version": "1.1.1",
         "title": "개발자 구직 실무 프롬프트",
         "description": "채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
         "task": "개발자 구직 실무(공고 분석·서류·오퍼 평가·팔로업)",
@@ -884,7 +889,7 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "선택한 작업의 산출물만 간결하게 내고, 공고·이력에 없는 사실은 만들지 않으며, 추론은 추론이라고 표시합니다.",
         "fields": [
-            role_field(),
+            role_field(ROLES),
             level_field(),
             sel(
                 "job_task",

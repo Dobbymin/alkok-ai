@@ -1,6 +1,6 @@
 {
   "skillId": "skill-offer-comparison-analyzer",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": "복수 오퍼 비교 분석 프롬프트",
   "description": "여러 오퍼의 총보상과 성장·워라밸·안정성을 우선순위 가중치로 비교하는 프롬프트를 생성합니다.",
   "model": {
@@ -13,15 +13,10 @@
     {
       "key": "role",
       "label": "지원 직무",
-      "type": "select",
+      "type": "text",
       "required": true,
-      "default": "백엔드",
-      "options": [
-        "백엔드",
-        "프론트엔드",
-        "AI/데이터",
-        "풀스택"
-      ]
+      "maxLength": 30,
+      "placeholder": "예: 백엔드 개발자, 마케팅, 영업관리, 공기업 사무직"
     },
     {
       "key": "level",
@@ -32,7 +27,8 @@
       "options": [
         "신입/인턴",
         "주니어(1~3년)",
-        "시니어"
+        "미들(4~7년)",
+        "시니어(8년+)"
       ]
     },
     {
@@ -92,7 +88,7 @@
       "label": "프론트엔드 시니어 · 잔류 vs 이직",
       "inputs": {
         "role": "프론트엔드",
-        "level": "시니어",
+        "level": "시니어(8년+)",
         "count": "현재 회사와 새 오퍼",
         "priority": "총보상"
       }
