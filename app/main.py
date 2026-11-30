@@ -12,6 +12,7 @@ from app.config import Settings, get_settings
 from app.nim.client import NimClient
 from app.rate_limit.limiter import RateLimiter
 from app.routes import skills
+from app.specs.auto import SpecResolver
 from app.specs.loader import SpecRegistry
 
 logger = logging.getLogger(__name__)
@@ -41,7 +42,12 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         except asyncio.CancelledError:
             pass
         await app.state.nim.aclose()
+        await app.state.resolver.aclose()
         app.state.store.close()
+
+
+def _alkok_be_http() -> httpx.AsyncClient:
+    return httpx.AsyncClient(timeout=httpx.Timeout(3.0, connect=2.0))
 
 
 def create_app(
@@ -54,6 +60,12 @@ def create_app(
     app = FastAPI(title="alkok-ai", lifespan=_lifespan)
     app.state.settings = settings
     app.state.registry = registry if registry is not None else SpecRegistry.load()
+    app.state.resolver = SpecResolver(
+        app.state.registry,
+        _alkok_be_http(),
+        settings.alkok_be_base_url,
+        settings.auto_spec_ttl_seconds,
+    )
     app.state.store = store if store is not None else SqliteStore(settings.sqlite_db_path)
     app.state.limiter = RateLimiter()
     app.state.nim = (
