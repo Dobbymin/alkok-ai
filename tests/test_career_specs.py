@@ -6,8 +6,7 @@ import pytest
 from app.nim.client import NimClient
 from app.specs.loader import DEFAULT_SPECS_DIR, SkillSpec, SpecRegistry
 from scripts._common import generate
-from scripts.career_catalog import CATALOG
-from scripts.compile_spec import OUT_OF_SCOPE, SECTIONS, build_spec, render
+from scripts.compile_spec import CATALOG, OUT_OF_SCOPE, SECTIONS, build_spec, render
 from scripts.smoke_test import attack_cases, normal_cases
 
 EXPECTED_SLUGS = {
@@ -23,6 +22,17 @@ EXPECTED_SLUGS = {
     "skill-hiring-sim-resume-redteam",
     "skill-kevin-feedback",
     "skill-portfolio-build",
+    # 문서·글쓰기 (#25)
+    "skill-humanize-korean",
+    "skill-korean-spell-check",
+    "skill-hwp-document-parser",
+    "skill-korean-style-guide",
+    "skill-anthropic-pptx",
+    "skill-anthropic-xlsx",
+    "skill-anthropic-pdf",
+    "skill-anthropic-docx",
+    "skill-anthropic-doc-coauthoring",
+    "skill-hiring-sim-resume-review",
 }
 
 
@@ -35,9 +45,9 @@ def all_specs(registry: SpecRegistry) -> list[SkillSpec]:
     return registry.all()
 
 
-def test_exactly_the_twelve_career_specs_load(registry: SpecRegistry) -> None:
+def test_exactly_the_expected_specs_load(registry: SpecRegistry) -> None:
     assert {s.skill_id for s in all_specs(registry)} == EXPECTED_SLUGS
-    assert len(registry) == 12
+    assert len(registry) == len(EXPECTED_SLUGS)
 
 
 def test_checked_in_specs_match_catalog() -> None:
