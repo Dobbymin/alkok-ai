@@ -63,6 +63,8 @@ jobs:
       RPI_USER: ${{ secrets.RPI_USER }}
       RPI_PORT: ${{ secrets.RPI_PORT || '22' }}
       IMAGE_TAG: ${{ needs.build.outputs.tag }}
+      # step 자신의 env 는 그 step 의 if 에서 평가되지 않으므로 job 레벨에 둔다.
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
     steps:
       - name: Setup SSH
         env:
@@ -112,7 +114,6 @@ jobs:
       - name: Notify Discord
         if: always() && env.DISCORD_WEBHOOK_URL != ''
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           JOB_STATUS: ${{ job.status }}
         run: |
           curl -fsS -H "Content-Type: application/json" \
