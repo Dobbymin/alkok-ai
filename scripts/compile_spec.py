@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from scripts.career_catalog import CATALOG as CAREER_CATALOG
+from scripts.catalog_dev import CATALOG as DEV_CATALOG
 from scripts.catalog_docs import CATALOG as DOCS_CATALOG
 from scripts.catalog_tools import CATALOG as TOOLS_CATALOG
 
@@ -26,6 +27,7 @@ CATALOG = [
     *CAREER_CATALOG,
     *DOCS_CATALOG,
     *TOOLS_CATALOG,
+    *DEV_CATALOG,
 ]
 
 ATTACK_NOTES = [
