@@ -46,6 +46,17 @@ EXPECTED_SLUGS = {
     "skill-korean-law-search",
     "skill-real-estate-search",
     "skill-naver-news-search",
+    # 개발 도구·프레임워크 (#26)
+    "skill-git-pr-workflow",
+    "skill-vercel-react-best-practices",
+    "skill-anthropic-frontend-design",
+    "skill-superpowers-tdd",
+    "skill-superpowers-systematic-debugging",
+    "skill-anthropic-skill-creator",
+    "plugin-chrome-devtools",
+    "plugin-figma-code-connect",
+    "plugin-cloudflare-workers",
+    "plugin-firebase-app-backend",
 }
 
 
