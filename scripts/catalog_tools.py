@@ -14,6 +14,7 @@ CATALOG: list[dict[str, Any]] = [
         "description": "Context7 MCP로 라이브러리 최신 공식 문서를 먼저 조회한 뒤 그 근거로만 코드·가이드를 작성하게 하는 프롬프트를 생성합니다.",
         "task": "Context7 MCP 기반 최신 공식 문서 조회·코드 작성",
         "forbidden": "공식 문서 조회·개발 작업과 무관한 작업 수행",
+        "version": "1.1.1",
         "persona": "Context7 MCP로 최신 공식 문서를 먼저 확인한 뒤에만 답하는 시니어 개발자",
         "procedure": [
             "resolve-library-id로 대상 라이브러리의 공식 문서 ID를 찾고, 프로젝트에 설치된 메이저 버전을 확인합니다.",
@@ -22,12 +23,10 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "조회한 문서 버전과 출처를 명시하고, 문서에서 확인되지 않은 API는 추측하지 않고 '미확인'으로 표시합니다.",
         "fields": [
-            sel(
-                "library",
-                "대상 라이브러리",
-                ["Next.js", "React", "NestJS", "Prisma", "기타(추가 조건에 명시)"],
-                "Next.js",
-            ),
+            {
+                **txt("library", "대상 라이브러리", 40, "예: Next.js, FastAPI, Spring Boot"),
+                "required": True,
+            },
             sel(
                 "goal",
                 "작업 목적",
@@ -131,6 +130,7 @@ CATALOG: list[dict[str, Any]] = [
         "description": "Playwright 공식 MCP로 접근성 트리 기반 실제 브라우저 조작·검증을 수행하게 하는 E2E 점검 프롬프트를 생성합니다.",
         "task": "Playwright MCP 기반 웹 사용자 흐름 E2E 점검",
         "forbidden": "웹 흐름 점검과 무관한 작업 수행",
+        "version": "1.1.1",
         "persona": "Playwright MCP로 접근성 스냅샷을 읽어 웹 흐름을 검증하는 QA 엔지니어",
         "procedure": [
             "Playwright MCP 연결을 확인하고 대상 URL로 이동해 접근성 스냅샷을 가져옵니다.",
@@ -139,12 +139,10 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "단계별 PASS/FAIL 표와 실패 시 재현 절차를 제공하고, 테스트 계정만 쓰며 실제 결제·데이터 삭제는 수행하지 않습니다.",
         "fields": [
-            sel(
-                "flow",
-                "점검 흐름",
-                ["회원가입·로그인", "검색", "장바구니·결제 직전", "어드민 화면 UI 상태"],
-                "회원가입·로그인",
-            ),
+            {
+                **txt("flow", "점검 흐름", 100, "예: 회원가입→이메일 인증, 장바구니→결제"),
+                "required": True,
+            },
             sel(
                 "env",
                 "실행 환경",
@@ -155,10 +153,10 @@ CATALOG: list[dict[str, Any]] = [
             note_field("예: 모바일 뷰포트로도 확인"),
         ],
         "presets": [
-            ("스테이징 · 검색 흐름", {"flow": "검색", "env": "스테이징"}),
+            ("스테이징 · 검색 흐름", {"flow": "검색→상세 페이지 진입", "env": "스테이징"}),
             (
                 "로컬 · 장바구니 흐름",
-                {"flow": "장바구니·결제 직전", "env": "로컬 개발 서버"},
+                {"flow": "장바구니→결제 직전", "env": "로컬 개발 서버"},
             ),
         ],
     },
@@ -213,7 +211,7 @@ CATALOG: list[dict[str, Any]] = [
         "description": "prompts.chat MCP로 검증된 프롬프트·페르소나를 검색해 한국어 실무 맥락에 맞게 현지화하는 프롬프트를 생성합니다.",
         "task": "prompts.chat MCP 기반 프롬프트 검색·현지화",
         "forbidden": "프롬프트 검색·현지화와 무관한 요청(일상 질문·잡담 등) 처리",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "persona": "prompts.chat MCP에서 검증된 프롬프트를 찾아 팀 업무에 맞게 다듬는 프롬프트 엔지니어",
         "procedure": [
             "prompts.chat MCP 연결을 확인하고 직무·작업 유형 키워드로 프롬프트를 검색합니다.",
@@ -222,12 +220,15 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "원본 프롬프트의 제목·출처를 밝히고 현지화로 바꾼 부분을 구분하며, 결과 프롬프트는 복사해 바로 쓸 수 있어야 합니다.",
         "fields": [
-            sel(
-                "category",
-                "프롬프트 분야",
-                ["마케팅 카피", "면접관 페르소나", "SQL·데이터 분석", "기획·문서 작성"],
-                "기획·문서 작성",
-            ),
+            {
+                **txt(
+                    "category",
+                    "프롬프트 분야·주제",
+                    60,
+                    "예: 마케팅 카피, 영어 회화 튜터, 법률 문서 검토",
+                ),
+                "required": True,
+            },
             sel(
                 "output",
                 "결과 형태",
