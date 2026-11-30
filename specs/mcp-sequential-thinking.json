@@ -1,6 +1,6 @@
 {
   "skillId": "mcp-sequential-thinking",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": "Sequential Thinking 단계별 의사결정 프롬프트",
   "description": "Sequential Thinking MCP로 가설·수정·분기를 기록하며 복잡한 설계·선택 문제를 단계별로 추론하는 프롬프트를 생성합니다.",
   "model": {
@@ -20,7 +20,9 @@
         "아키텍처 설계",
         "DB 마이그레이션 전략",
         "기술 선택지 비교",
-        "트러블슈팅 원인 분석"
+        "트러블슈팅 원인 분석",
+        "일반 의사결정",
+        "기타"
       ]
     },
     {
