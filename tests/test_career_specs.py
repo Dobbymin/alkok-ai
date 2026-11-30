@@ -22,6 +22,13 @@ EXPECTED_SLUGS = {
     "skill-hiring-sim-resume-redteam",
     "skill-kevin-feedback",
     "skill-portfolio-build",
+    # 취업·이직 2차 (#41)
+    "skill-salary-negotiation-prep",
+    "skill-offer-comparison-analyzer",
+    "skill-career-changer-translator",
+    "skill-linkedin-profile-optimizer",
+    "skill-interview-coach",
+    "skill-technical-job-search",
     # 문서·글쓰기 (#25)
     "skill-humanize-korean",
     "skill-korean-spell-check",
