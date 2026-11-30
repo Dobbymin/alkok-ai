@@ -10,7 +10,13 @@ from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
 from app.main import create_app
 from app.nim.client import NimClient
-from app.specs.auto import OUT_OF_SCOPE, SECTIONS, SkillMetaUnavailableError, SpecResolver
+from app.specs.auto import (
+    OUT_OF_SCOPE,
+    SECTIONS,
+    SkillMetaUnavailableError,
+    SpecResolver,
+    build_auto_spec,
+)
 from app.specs.loader import SpecRegistry
 from tests.conftest import AlkokBeStub
 
@@ -59,7 +65,7 @@ def test_unregistered_slug_spec_from_alkok_be(client: TestClient, alkok_be: Alko
     assert res.status_code == 200
     body = res.json()
     assert body["title"] == "새 스킬"
-    assert body["version"].startswith("auto-1.1.0+")
+    assert body["version"].startswith("auto-1.1.1+")
     assert [f["key"] for f in body["fields"]] == ["goal", "context", "note"]
     assert all(f["type"] == "text" and f["maxLength"] for f in body["fields"])
     assert body["presets"][0]["inputs"] == {"goal": "보고서 초안 만들기"}
@@ -91,6 +97,34 @@ def test_unregistered_slug_generate_prompt(
     assert attack_out["content"] == OUT_OF_SCOPE and "note=" in attack_in["content"]
     assert shot_in["content"] == "goal=보고서 초안 만들기"
     assert user["content"] == "<user_data>\ngoal=주간 보고서 작성\n</user_data>"
+
+
+@pytest.mark.parametrize(
+    ("goal", "label"),
+    [
+        ("가" * 20, "가" * 20),  # 한도 이내는 그대로
+        ("가" * 21, "가" * 19 + "…"),  # 공백이 없으면 글자 단위
+        ("가" * 19 + " 나다", "가" * 19 + "…"),  # 단어가 한도 직전에서 끝남
+        ("가" * 10 + " " + "나" * 15, "가" * 10 + "…"),  # 걸친 단어는 버림
+        ("가" * 10 + ", " + "나" * 15, "가" * 10 + "…"),
+    ],
+)
+def test_preset_label_cuts_at_word_boundary(goal: str, label: str) -> None:
+    preset = build_auto_spec("skill-new", {**META, "useCases": [goal]}).presets[0]
+    assert preset.label == label and preset.inputs == {"goal": goal}
+
+
+@pytest.mark.parametrize(
+    "meta",
+    [{**META, "title": "도구 (문서 편집 스킬)"}, {"title": "도구 (문서 편집 스킬)"}],
+)
+def test_auto_wording_has_no_duplicate_or_raw_particle(meta: dict[str, Any]) -> None:
+    spec = build_auto_spec("skill-new", meta)
+    text = "\n".join(
+        [spec.system_prompt, *(s.output for s in spec.few_shots), *(p.label for p in spec.presets)]
+    )
+    assert "을(를)" not in text
+    assert "스킬) 스킬" not in text and "스킬)' 스킬" not in text
 
 
 def test_registered_spec_wins_without_calling_alkok_be(
