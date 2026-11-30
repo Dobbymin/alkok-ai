@@ -8,6 +8,9 @@ from app.specs.loader import DEFAULT_SPECS_DIR, InvalidInputError, SpecRegistry
     [
         ("skill-superpowers-tdd", "language", ["Rust + cargo test", "기타"]),
         ("skill-superpowers-systematic-debugging", "symptom", ["빌드 실패", "크래시", "기타"]),
+        ("skill-superpowers-systematic-debugging", "env", ["스테이징"]),
+        ("plugin-firebase-app-backend", "platform", ["웹+모바일"]),
+        ("plugin-chrome-devtools", "theme", ["해당 없음"]),
         ("skill-anthropic-frontend-design", "stack", ["Vue", "Svelte", "기타"]),
         ("plugin-figma-code-connect", "framework", ["Flutter", "SwiftUI", "기타"]),
         ("plugin-figma-code-connect", "styling", ["순수 CSS", "기타"]),
