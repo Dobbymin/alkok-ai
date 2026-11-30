@@ -1,6 +1,6 @@
 {
   "skillId": "skill-offer-comparison-analyzer",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "복수 오퍼 비교 분석 프롬프트",
   "description": "여러 오퍼의 총보상과 성장·워라밸·안정성을 우선순위 가중치로 비교하는 프롬프트를 생성합니다.",
   "model": {
@@ -63,7 +63,7 @@
       "type": "text",
       "required": false,
       "maxLength": 200,
-      "placeholder": "예: A 기본 6,000·성과급 10% / B 기본 5,500·스톡옵션"
+      "placeholder": "예: A 기본 6,000·성과급 10% / B 기본 5,500·스톡옵션 (선택)"
     },
     {
       "key": "note",
@@ -71,7 +71,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 3년 뒤 이직까지 고려"
+      "placeholder": "예: 3년 뒤 이직까지 고려 (선택)"
     }
   ],
   "presets": [

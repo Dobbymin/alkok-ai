@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-prep-doc-feedback",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": "취업 서류 피드백 프롬프트",
   "description": "이력서·자기소개서·포트폴리오를 구조화해 피드백받는 맞춤 프롬프트를 생성합니다.",
   "model": {
@@ -71,7 +71,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 프로젝트 경험 위주로 봐줘"
+      "placeholder": "예: 프로젝트 경험 위주로 봐줘 (선택)"
     }
   ],
   "presets": [

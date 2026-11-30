@@ -124,6 +124,8 @@ def test_level_and_lang_options_cover_mid_career_and_major_languages(
     ("slug", "key", "values"),
     [
         ("skill-hiring-prep-doc-feedback", "doc", ["경력기술서", "기타"]),
+        ("skill-hiring-prep-coding-test", "platform", ["코드트리", "SWEA", "기타"]),
+        ("plugin-jobstack", "employer", ["외국계"]),
         (
             "skill-hiring-sim-portfolio-review",
             "project_type",

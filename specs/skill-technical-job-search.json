@@ -1,6 +1,6 @@
 {
   "skillId": "skill-technical-job-search",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "개발자 구직 실무 프롬프트",
   "description": "채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
   "model": {
@@ -75,7 +75,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 공고 원문은 아래에 붙여 넣을게"
+      "placeholder": "예: 공고 원문은 아래에 붙여 넣을게 (선택)"
     }
   ],
   "presets": [

@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-prep-coding-test",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "코딩테스트 준비 프롬프트",
   "description": "플랫폼·유형·약점에 맞춘 코딩테스트 학습 플랜과 문제 선별 프롬프트를 생성합니다.",
   "model": {
@@ -50,7 +50,10 @@
       "options": [
         "프로그래머스",
         "리트코드",
-        "백준"
+        "백준",
+        "코드트리",
+        "SWEA",
+        "기타"
       ]
     },
     {
@@ -72,7 +75,7 @@
       "type": "text",
       "required": false,
       "maxLength": 80,
-      "placeholder": "예: 그래프/BFS, DP, 구현"
+      "placeholder": "예: 그래프/BFS, DP, 구현 (선택)"
     },
     {
       "key": "note",
@@ -80,7 +83,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 시험까지 3주"
+      "placeholder": "예: 시험까지 3주 (선택)"
     }
   ],
   "presets": [
