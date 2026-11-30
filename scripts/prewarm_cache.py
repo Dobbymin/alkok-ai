@@ -8,6 +8,7 @@ import asyncio
 import sys
 
 from app.cache.sqlite_store import CACHE_TTL_SECONDS, SqliteStore
+from app.guardrail.output_tail import trim_output
 from scripts._common import (
     DEFAULT_INTERVAL_SECONDS,
     generate,
@@ -35,9 +36,11 @@ async def run(slug: str | None, interval: float) -> int:
                     skipped += 1
                     continue
                 status, text, model = await generate(nim, spec, models, normalized)
-                if status == "ok":
+                body = trim_output(text) if status == "ok" else None
+                if body is not None:
+                    prompt = spec.invocation_prefix(normalized) + body
                     await store.set(
-                        key, spec.skill_id, spec.version, text, model, CACHE_TTL_SECONDS
+                        key, spec.skill_id, spec.version, prompt, model, CACHE_TTL_SECONDS
                     )
                     warmed += 1
                 else:

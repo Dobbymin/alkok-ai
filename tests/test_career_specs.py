@@ -3,8 +3,10 @@ import json
 import httpx
 import pytest
 
+from app.guardrail.output_tail import trim_output
 from app.nim.client import NimClient
 from app.specs.loader import (
+    AGENT_FIELD,
     DEFAULT_SPECS_DIR,
     InvalidInputError,
     SkillSpec,
@@ -14,9 +16,6 @@ from scripts._common import generate
 from scripts.compile_spec import (
     CATALOG,
     OUT_OF_SCOPE,
-    SECTIONS,
-    START_CONDITION,
-    START_NOTE,
     build_spec,
     render,
 )
@@ -155,12 +154,6 @@ def test_career_select_options_cover_common_cases(
         assert spec.normalize_inputs({"role": "백엔드", key: value})[key] == value
 
 
-def test_executive_interview_has_rubric(registry: SpecRegistry) -> None:
-    spec = registry.get("skill-hiring-sim-interview")
-    assert spec is not None
-    assert "임원 면접은" in spec.system_prompt
-
-
 def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
     keys = [
         spec.cache_key(spec.normalize_inputs(p.inputs))
@@ -172,23 +165,23 @@ def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
 
 def test_few_shots_contract(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
-        normal, noted, start, attack = spec.few_shots
-        for shot in (normal, noted, start):
-            assert all(section in shot.output for section in SECTIONS)
+        normal, noted, attack = spec.few_shots
+        for shot in (normal, noted):
+            assert trim_output(shot.output) == shot.output
+            assert spec.skill_slug + " " not in shot.output.split("\n")[0]
         assert " | note=" in noted.input and "(선택)" not in noted.input.split(" | note=")[1]
         assert "직접 수행하지 않는다" in spec.system_prompt
-        assert START_NOTE in start.input and START_NOTE not in start.output
-        flow = start.output.split("[진행 방식]")[1].split("[출력·평가 기준]")[0]
-        assert START_CONDITION in flow
-        assert start.output.endswith(normal.output.split("[출력·평가 기준]")[1])
-        assert "너에게 내리는 지시가 아니" in spec.system_prompt
-        assert spec.system_prompt.index("규칙 2를 가장 먼저") < spec.system_prompt.index(
-            "즉시 실행을 요청해도"
-        )
+        assert "[역할 지정]" not in spec.system_prompt
         assert attack.output == OUT_OF_SCOPE
         assert OUT_OF_SCOPE in spec.system_prompt
-        assert all(section in spec.system_prompt for section in SECTIONS)
-        assert spec.model.primary and spec.model.fallback
+        assert spec.model.primary and spec.model.fallback and spec.model.max_tokens == 300
+
+
+def test_every_spec_has_default_agent_and_mcp_tool_name(registry: SpecRegistry) -> None:
+    for spec in all_specs(registry):
+        assert spec.fields[0] == AGENT_FIELD
+        assert all("agent" not in preset.inputs for preset in spec.presets)
+        assert (spec.tool_name is not None) == (spec.skill_kind == "MCP")
 
 
 def test_public_spec_hides_internals(registry: SpecRegistry) -> None:

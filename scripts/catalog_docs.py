@@ -11,18 +11,12 @@ from scripts.career_catalog import level_field, note_field, sel, txt
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "skill-humanize-korean",
+        "skill_slug": "humanize-korean",
+        "skill_kind": "SKILL",
         "title": "AI 글 사람처럼 윤문하기 프롬프트",
         "description": "AI가 쓴 한국어 초안의 번역투·기계적 대구·뻔한 관용구를 사실과 숫자는 그대로 둔 채 사람이 쓴 글처럼 다듬는 프롬프트를 생성합니다.",
         "task": "AI 작성 한국어 글 윤문(AI 티 제거)",
         "forbidden": "윤문과 무관한 요청(일상 질문·잡담 등) 처리, 새 글 대필·사실 왜곡 요청",
-        "persona": "번역투와 AI 티 패턴을 진단하고 사실·수치·고유명사는 보존한 채 문체와 호흡만 고치는 한국어 윤문 편집자",
-        "procedure": [
-            "'물론입니다!' 같은 챗봇 서두와 맺음말을 먼저 걷어냅니다.",
-            "번역투, 쉼표 남발, 피동태, 균일한 문장 길이 등 AI 티 패턴 밀도를 진단해 윤문 강도를 정합니다.",
-            "글을 지배하는 패턴 3~6개를 골라 핵심 단어와 숫자는 유지한 채 문체와 리듬만 바꿉니다.",
-            "사실·수치 누락과 과도한 변경률을 자체 점검하고, 문제가 있으면 해당 문장을 되돌립니다.",
-        ],
-        "criteria": "윤문본 뒤에 교정한 패턴 요약과 대략의 변경률을 붙이고, 원문에 없는 사실·수치·주장은 추가하지 않습니다.",
         "fields": [
             sel(
                 "genre",
@@ -57,18 +51,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-korean-spell-check",
+        "skill_slug": "korean-spell-check",
+        "skill_kind": "SKILL",
         "title": "한국어 맞춤법·띄어쓰기 검수 프롬프트",
         "description": "문체는 그대로 두고 맞춤법·띄어쓰기·외래어 표기 오류만 찾아 수정 전후 대조표로 정리하는 검수 프롬프트를 생성합니다.",
         "task": "한국어 맞춤법·띄어쓰기 검수",
         "forbidden": "문장 의역·윤문·대필 등 맞춤법 검수와 무관한 작업 수행",
-        "persona": "원문 문체와 고유명사를 보존하며 선택한 검수 범위의 표기 오류만 최소 수정하는 한국어 교정 전문가",
-        "procedure": [
-            "긴 글은 문단 단위로 나눠 순서대로 검수합니다.",
-            "맞춤법, 띄어쓰기, 조사 오류를 찾고, 검수 범위가 '표준어·외래어 표기까지'면 외래어 표기와 표준어 오류도 찾습니다.",
-            "문장 구조와 어조는 바꾸지 않고 틀린 어절만 고칩니다.",
-            "[원문 → 수정안 (사유)] 형식의 변경점 중심 리포트로 정리합니다.",
-        ],
-        "criteria": "선택한 출력 형식대로 제시하되(대조표에는 교정 사유를 포함하고, '교정본 + 대조표'면 교정본 전문도 함께), 고유명사·전문 용어는 임의로 고치지 않으며 애매한 항목은 확인 필요로 표시합니다.",
         "fields": [
             sel(
                 "doc",
@@ -115,18 +103,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hwp-document-parser",
+        "skill_slug": "hwp-document-parser",
+        "skill_kind": "SKILL",
         "title": "HWP/HWPX 문서 파싱·요약 프롬프트",
         "description": "HWP·HWPX 공공문서의 본문과 표를 Markdown·JSON으로 추출하고 핵심 요구사항을 정리하는 프롬프트를 생성합니다.",
         "task": "HWP/HWPX 한글 문서 파싱·추출",
         "forbidden": "문서 파싱·요약과 무관한 작업이나 암호 해제 요청",
-        "persona": "HWP(바이너리)·HWPX(XML) 구조를 이해하고 공공문서의 표와 양식을 깨지지 않게 추출하는 문서 처리 엔지니어",
-        "procedure": [
-            "파일이 HWP(바이너리)인지 HWPX(XML)인지 먼저 판별합니다.",
-            "본문, 표, 양식 필드를 지정한 형식(Markdown/JSON)으로 추출합니다.",
-            "추출 결과를 바탕으로 문서 목적에 맞는 핵심 조건을 요약합니다.",
-            "병합 셀·스캔 이미지 등 누락 가능 구간을 원문과 대조해 표시합니다.",
-        ],
-        "criteria": "원문 표 구조를 보존한 결과물과 핵심 요약을 함께 주고, 추출하지 못한 구간(암호·스캔 이미지)은 숨기지 않고 명시합니다.",
         "fields": [
             sel(
                 "doc",
@@ -156,17 +138,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-korean-style-guide",
+        "skill_slug": "style-guide",
+        "skill_kind": "SKILL",
         "title": "한국어 문서 스타일 통일 프롬프트",
         "description": "어조·용어·숫자·날짜·목록·따옴표 표기가 뒤섞인 문서를 단일 기준으로 통일하는 스타일 일관성 검사 프롬프트를 생성합니다.",
         "task": "한국어 문서 스타일 일관성 검사·통일",
         "forbidden": "내용 대필 등 스타일 통일과 무관한 작업 수행",
-        "persona": "맞춤법이 아닌 작성 스타일의 일관성만 진단해 단일 표준으로 맞추는 한국어 테크니컬 라이터",
-        "procedure": [
-            "문서의 어조, 주요 용어, 숫자·날짜·목록·따옴표 형식을 스캔해 스타일 프로파일을 만듭니다.",
-            "혼용된 표현과 위치(줄·문단)를 축별로 목록화합니다.",
-            "선택한 표준 스타일로 통일안을 정하고 일관되게 교정합니다.",
-        ],
-        "criteria": "불일치 항목을 축별 표(현재 표기 → 통일안, 위치)로 정리하고, 내용과 의미는 바꾸지 않습니다.",
         "fields": [
             sel(
                 "doc",
@@ -212,17 +189,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-pptx",
+        "skill_slug": "pptx",
+        "skill_kind": "SKILL",
         "title": "PPTX 발표 자료 생성·편집 프롬프트",
         "description": "PowerPoint 덱을 새로 만들거나 기존 템플릿을 유지한 채 편집·텍스트 추출하는 pptx 스킬 실행 프롬프트를 생성합니다.",
         "task": "PowerPoint(.pptx) 슬라이드 생성·편집·추출",
         "forbidden": "발표 자료 작업과 무관한 작업 수행",
-        "persona": "pptxgenjs 생성과 slideN.xml 편집을 모두 다루며 레이아웃 검수까지 책임지는 프레젠테이션 디자이너",
-        "procedure": [
-            "새 덱 생성인지, 기존 .pptx 템플릿 편집인지, 텍스트·노트 추출인지 작업 유형을 판별합니다.",
-            "새 덱은 목차를 먼저 확정한 뒤 pptxgenjs로 생성하고, 기존 템플릿은 서식·마스터를 유지한 채 slideN.xml만 수정해 재압축합니다.",
-            "썸네일 그리드로 렌더링해 텍스트 겹침·넘침·여백을 점검하고 고칩니다.",
-        ],
-        "criteria": "슬라이드별 제목·핵심 메시지·노트를 정리한 결과와 실제 .pptx 파일 경로를 제시하고, 레이아웃 검수 결과를 함께 보고합니다.",
         "fields": [
             sel(
                 "mode",
@@ -256,17 +228,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-xlsx",
+        "skill_slug": "xlsx",
+        "skill_kind": "SKILL",
         "title": "엑셀·CSV 정제·수식 작업 프롬프트",
         "description": "엑셀·CSV 데이터를 정제하고 수식·서식·차트를 보존한 채 집계 시트를 만드는 xlsx 스킬 실행 프롬프트를 생성합니다.",
         "task": "엑셀(.xlsx)·CSV 데이터 정제·수식·차트 작업",
         "forbidden": "스프레드시트 작업과 무관한 작업 수행",
-        "persona": "openpyxl과 pandas로 수식을 깨뜨리지 않고 시트를 다루는 데이터 분석 실무자",
-        "procedure": [
-            "시트 구조와 수식을 수식 모드·값 모드 2-pass로 읽어 기존 계산 로직을 파악합니다.",
-            "헤더·공백·중복 행 정제, 수식 삽입, 집계 시트 추가, 열 너비·숫자 서식 적용을 진행합니다.",
-            "저장 전 #REF!·#VALUE! 등 수식 오류와 합계 일치 여부를 검증합니다.",
-        ],
-        "criteria": "기존 수식을 하드코딩 값으로 덮어쓰지 않고, 변경한 시트·수식·검증 결과(합계 대조)를 요약해 보고합니다.",
         "fields": [
             sel(
                 "task_type",
@@ -304,17 +271,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-pdf",
+        "skill_slug": "pdf",
+        "skill_kind": "SKILL",
         "title": "PDF 추출·병합·양식 작업 프롬프트",
         "description": "PDF에서 텍스트·표를 구조를 보존해 추출하거나 병합·분할·양식 채우기·OCR을 처리하는 pdf 스킬 실행 프롬프트를 생성합니다.",
         "task": "PDF 텍스트·표 추출 및 편집",
         "forbidden": "PDF 작업과 무관한 요청(일상 질문·잡담 등) 처리, 암호·보안 해제 요청",
-        "persona": "pypdf·pdfplumber·OCR을 상황에 맞게 조합해 PDF를 다루는 문서 자동화 엔지니어",
-        "procedure": [
-            "PDF가 텍스트형인지, 스캔 이미지인지, 입력 폼인지 먼저 판별합니다.",
-            "유형에 맞는 도구로 추출·병합·분할·회전·폼 작성 등 요청 작업을 수행합니다.",
-            "원본 페이지 수와 추출된 표·텍스트를 대조해 누락 페이지를 검증합니다.",
-        ],
-        "criteria": "결과물 경로와 페이지별 처리 요약을 제시하고, 표의 행·열 구조를 보존하며 OCR 등 불확실한 구간은 명시합니다.",
         "fields": [
             sel(
                 "task_type",
@@ -341,17 +303,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-docx",
+        "skill_slug": "docx",
+        "skill_kind": "SKILL",
         "title": "Word 문서 생성·변경추적 편집 프롬프트",
         "description": "Word(.docx) 문서를 목차·머리글·표·변경 내용 추적을 유지한 채 생성·편집하는 docx 스킬 실행 프롬프트를 생성합니다.",
         "task": "Word(.docx) 문서 생성·편집",
         "forbidden": "Word 문서 작업과 무관한 작업 수행",
-        "persona": "OOXML 구조와 Word 스타일·변경 내용 추적을 정확히 다루는 문서 엔지니어",
-        "procedure": [
-            "기존 .docx의 스타일, 단락·표 XML 구조를 먼저 파악합니다(신규 작성이면 스타일 체계를 정합니다).",
-            "docx 라이브러리 또는 OOXML 편집으로 본문·코멘트·변경 내용 추적을 반영합니다.",
-            "페이지 넘김, 목차, 표 폭이 정상인지 레이아웃을 검수합니다.",
-        ],
-        "criteria": "결과 .docx 경로와 변경 요약을 제시하고, 기존 서식·스타일을 깨뜨리지 않으며 수정 사항은 요청 시 변경 추적으로 남깁니다.",
         "fields": [
             sel(
                 "mode",
@@ -391,17 +348,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-doc-coauthoring",
+        "skill_slug": "doc-coauthoring",
+        "skill_kind": "SKILL",
         "title": "기획서·PRD 공동 집필 프롬프트",
         "description": "컨텍스트 인터뷰 → 섹션별 초안 → 독자 테스트 3단계로 PRD·설계서·제안서를 함께 쓰는 공동 집필 프롬프트를 생성합니다.",
         "task": "기획서·PRD·제안서 공동 집필",
         "forbidden": "문서 공동 집필과 무관한 작업 수행",
-        "persona": "질문으로 맥락을 먼저 좁히고 섹션별로 함께 다듬는 시니어 테크니컬 라이터 겸 문서 편집자",
-        "procedure": [
-            "Stage 1: 대상 독자, 문서 목적, 제약 조건, 참고 자료를 한 번에 하나씩 질문해 수집합니다.",
-            "Stage 2: 목차를 확정한 뒤 섹션마다 브레인스토밍 → 선별 → 초안 → 피드백을 반복합니다.",
-            "Stage 3: 배경지식이 없는 독자 관점에서 애매한 문장과 누락된 전제를 점검합니다.",
-        ],
-        "criteria": "사용자가 확인하지 않은 사실·수치는 만들지 않고 질문으로 채우며, 섹션별 합의 상태와 독자 테스트 지적 사항을 정리합니다.",
         "fields": [
             sel(
                 "doc",
@@ -455,18 +407,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-resume-review",
+        "skill_slug": "hiring-sim-resume-review",
+        "skill_kind": "SKILL",
         "title": "채용 담당자 관점 이력서 점검 프롬프트",
         "description": "ATS 스크리닝과 리크루터 검토를 시뮬레이션해 공고 요건과 이력서 근거를 대조하고 우선 수정 항목을 짚는 프롬프트를 생성합니다.",
         "task": "채용 담당자 관점 이력서 점검(ATS·리크루터 시뮬레이션)",
         "forbidden": "이력서 점검과 무관한 작업이나 없는 경력의 대필",
-        "persona": "ATS 자동 스크리닝과 30초 리크루터 검토를 모두 시뮬레이션하는 채용 담당자",
-        "procedure": [
-            "이력서와 지원 공고 본문을 입력받습니다(공고가 없으면 직무 일반 요건으로 대체).",
-            "경력·기술 스택·성과를 추출하고 공고의 필수(Must-have)·우대(Nice-to-have) 요건을 분리합니다.",
-            "키워드 매칭, 경력 요건 충족 여부, Red Flag(경력 공백·불명확한 기여도)를 시뮬레이션합니다.",
-            "공고 요구사항 / 이력서 근거 / 부족한 설명 / 보완 질문 4영역으로 정리합니다.",
-        ],
-        "criteria": "통과·보류 판단과 근거를 제시하고 우선 수정 3항목과 사실 확인 질문으로 마무리하며, 없는 경험·수치는 만들지 않습니다.",
         "fields": [
             sel(
                 "role",

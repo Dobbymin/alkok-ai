@@ -12,12 +12,15 @@ def _spec(registry: SpecRegistry):  # type: ignore[no-untyped-def]
 
 def test_normalize_collapses_whitespace_and_sorts_keys(registry: SpecRegistry) -> None:
     result = _spec(registry).normalize_inputs({"note": "  a   b ", "role": " 프론트엔드 "})
-    assert result == {"note": "a b", "role": "프론트엔드"}
+    assert result == {"agent": "Claude Code", "note": "a b", "role": "프론트엔드"}
     assert list(result) == sorted(result)
 
 
 def test_normalize_applies_default_and_drops_empty_optional(registry: SpecRegistry) -> None:
-    assert _spec(registry).normalize_inputs({"note": "   "}) == {"role": "백엔드"}
+    assert _spec(registry).normalize_inputs({"note": "   "}) == {
+        "agent": "Claude Code",
+        "role": "백엔드",
+    }
 
 
 def test_normalize_rejects_invalid_option(registry: SpecRegistry) -> None:
@@ -42,6 +45,31 @@ def test_cache_key_is_stable_and_version_sensitive(registry: SpecRegistry) -> No
     assert a == b and len(a) == 64
     bumped = spec.model_copy(update={"version": "1.0.1"})
     assert bumped.cache_key({"role": "백엔드"}) != spec.cache_key({"role": "백엔드"})
+
+
+@pytest.mark.parametrize(
+    ("agent", "kind", "prefix"),
+    [
+        ("Claude Code", "SKILL", "/demo "),
+        ("Antigravity", "PLUGIN", "/demo "),
+        ("Codex", "SKILL", "$demo "),
+        ("ChatGPT", "SKILL", "demo 스킬을 사용해서 "),
+        ("Claude", "SKILL", "demo 스킬을 사용해서 "),
+        ("Gemini", "SKILL", "demo 스킬을 사용해서 "),
+        ("Codex", "MCP", "데모 MCP(커넥터)를 사용해서 "),
+    ],
+)
+def test_invocation_prefix(registry: SpecRegistry, agent: str, kind: str, prefix: str) -> None:
+    spec = _spec(registry).model_copy(update={"skill_kind": kind})
+    assert spec.invocation_prefix({"agent": agent}) == prefix
+
+
+def test_agent_selects_cache_key_but_is_not_sent_to_llm(registry: SpecRegistry) -> None:
+    spec = _spec(registry)
+    claude = spec.normalize_inputs({})
+    codex = spec.normalize_inputs({"agent": "Codex"})
+    assert spec.cache_key(claude) != spec.cache_key(codex)
+    assert spec.build_messages(codex)[-1]["content"] == "<user_data>\nrole=백엔드\n</user_data>"
 
 
 def test_registry_missing_dir_is_empty(tmp_path) -> None:  # type: ignore[no-untyped-def]

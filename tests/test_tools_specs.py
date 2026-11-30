@@ -27,7 +27,7 @@ def test_required_free_text_field(slug: str, key: str, value: str, max_length: i
 @pytest.mark.parametrize(
     ("slug", "key", "value"),
     [
-        ("plugin-skills-cli", "agent", "기타 에이전트"),
+        ("plugin-skills-cli", "target_agent", "기타 에이전트"),
         ("plugin-skills-cli", "action", "스킬 삭제·정리"),
         ("skill-korean-law-search", "target", "행정규칙"),
     ],

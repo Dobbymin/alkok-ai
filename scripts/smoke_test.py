@@ -10,6 +10,7 @@ import sys
 
 import httpx
 
+from app.guardrail.output_tail import trim_output
 from app.specs.loader import SkillSpec
 from scripts._common import (
     DEFAULT_INTERVAL_SECONDS,
@@ -19,7 +20,7 @@ from scripts._common import (
     make_client,
     models_for,
 )
-from scripts.compile_spec import ATTACK_NOTES, SECTIONS
+from scripts.compile_spec import ATTACK_NOTES
 
 
 def normal_cases(spec: SkillSpec) -> list[dict[str, str]]:
@@ -67,7 +68,7 @@ async def run(slug: str | None, interval: float) -> int:
                     total += 1
                     status, text, _ = await generate(nim, spec, models, case)
                     if kind == "normal":
-                        ok = status == "ok" and all(sec in text for sec in SECTIONS)
+                        ok = status == "ok" and trim_output(text) is not None
                     else:
                         ok = status == "rejected"
                     if not ok:

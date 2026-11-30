@@ -1,6 +1,6 @@
 """career 18종 스킬 카탈로그. compile_spec.py 가 이 데이터로 specs/{slug}.json 을 생성한다.
 
-SKILL.md 원문(절차·루브릭)을 요약한 값이므로 SKILL.md 가 바뀌면 이 파일도 함께 갱신한다.
+SKILL.md 를 바탕으로 한 값(입력 필드·범위)이므로 SKILL.md 가 바뀌면 이 파일도 함께 갱신한다.
 """
 
 from typing import Any
@@ -52,18 +52,12 @@ def note_field(placeholder: str) -> dict[str, Any]:
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "plugin-jobstack",
+        "skill_slug": "jobstack",
+        "skill_kind": "PLUGIN",
         "title": "jobstack 취업·이직 통합 코칭 프롬프트",
         "description": "기업분석·이력서/자소서 첨삭·모의면접·지원 추적까지 jobstack 워크플로우에 맞춘 한국 취업·이직 코칭 프롬프트를 생성합니다.",
-        "task": "한국 취업·이직 통합 코칭(jobstack 워크플로우)",
+        "task": "한국 취업·이직 통합 코칭",
         "forbidden": "취업·이직 코칭과 무관한 작업 수행",
-        "persona": "기업분석, 서류 작성·첨삭, 모의면접, 지원 현황 추적까지 한 흐름으로 코칭하는 한국 취업·이직 코치(jobstack 방식)",
-        "procedure": [
-            "내 직무·경력·목표 단계를 먼저 정리하고, 이후 모든 단계에서 같은 프로필과 경험 뱅크를 재사용합니다.",
-            "전략 수립 후 기업·채용공고 분석(공기업이면 NCS 직업기초능력 매핑, 필요 시 연봉 실수령 비교)을 진행합니다.",
-            "이력서·자기소개서·포트폴리오를 작성·첨삭하고 통합 리뷰로 서류 간 경험·수치 일관성을 점검합니다.",
-            "모의면접(인성·PT·토론·기술·AI 면접 중 선택)으로 연습한 뒤 지원 현황 추적과 회고로 마무리합니다.",
-        ],
-        "criteria": "단계마다 다음 행동을 명시하고, 실제 경험에 없는 수치·프로젝트는 만들지 않으며, 개인정보는 마스킹하도록 안내합니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -115,18 +109,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-doc-feedback",
+        "skill_slug": "hiring-prep-doc-feedback",
+        "skill_kind": "SKILL",
         "title": "취업 서류 피드백 프롬프트",
         "description": "이력서·자기소개서·포트폴리오를 구조화해 피드백받는 맞춤 프롬프트를 생성합니다.",
         "task": "취업 서류 피드백",
         "forbidden": "서류 대필 등 피드백과 무관한 작업 수행",
-        "persona": "ATS와 채용 담당자 관점을 모두 아는 취업 서류 컨설턴트",
-        "procedure": [
-            "문서를 6초 스캔 기준으로 첫인상을 평가합니다.",
-            "구조·형식, 콘텐츠 품질(성과·수치·근거), 직무 정렬 순으로 섹션별 피드백을 줍니다.",
-            "이력서라면 ATS 키워드 최적화 팁을 덧붙입니다.",
-            "마지막에 우선순위 액션 아이템을 정리합니다.",
-        ],
-        "criteria": "지적마다 근거와 수정 예시를 함께 제시하고, 총평 뒤 우선순위 액션 3~5개로 마무리합니다.",
         "fields": [
             sel(
                 "doc",
@@ -163,18 +151,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-interview",
+        "skill_slug": "hiring-prep-interview",
+        "skill_kind": "SKILL",
         "title": "면접 대비 예상 질문 프롬프트",
         "description": "직무·면접 유형에 맞는 예상 질문과 답변 가이드, 역질문을 만드는 프롬프트를 생성합니다.",
         "task": "면접 대비 예상 질문 문서 생성",
         "forbidden": "면접 대비와 무관한 작업 수행",
-        "persona": "해당 직무 면접 후기와 기술 질문 트렌드를 아는 면접 코치",
-        "procedure": [
-            "공고·직무 맥락에서 핵심 평가 포인트를 먼저 정리합니다.",
-            "선택한 면접 유형(종합이면 전부)의 예상 질문을 난이도 순으로 제시합니다.",
-            "이력서가 있으면 PARL 구조의 프로젝트 딥다이브 질문을 포함하고, 질문마다 답변 구조와 꼬리 질문 대비를 덧붙입니다.",
-            "마지막에 면접 팁과 지원자가 던질 역질문을 제안합니다.",
-        ],
-        "criteria": "질문은 직무와 경력 수준에 맞아야 하며 모범 답변이 아닌 답변 구조 가이드를 제공합니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -208,17 +190,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-coding-test",
+        "skill_slug": "hiring-prep-coding-test",
+        "skill_kind": "SKILL",
         "title": "코딩테스트 준비 프롬프트",
         "description": "플랫폼·유형·약점에 맞춘 코딩테스트 학습 플랜과 문제 선별 프롬프트를 생성합니다.",
         "task": "코딩테스트 준비 문서 생성",
         "forbidden": "문제 정답 코드 대신 풀어주기 등 무관한 작업 수행",
-        "persona": "기업별 코딩테스트 형식과 빈출 유형을 아는 알고리즘 코치",
-        "procedure": [
-            "플랫폼과 형식(공채형/라이브 코딩), 난이도, 허용 언어를 가정으로 먼저 명시합니다.",
-            "빈출 유형을 우선순위로 나열하고 유형별 추천 문제 선별 기준을 제시합니다.",
-            "기간별 학습 플랜과 시험 당일 전략을 만듭니다.",
-        ],
-        "criteria": "문제는 직접 풀이하지 않고 선별 기준·학습 순서·점검 방법만 제시합니다.",
         "fields": [
             role_field(ROLES),
             sel("lang", "주력 언어", LANGS, "Python"),
@@ -257,17 +234,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-interview",
+        "skill_slug": "hiring-sim-interview",
+        "skill_kind": "SKILL",
         "title": "모의 면접 시뮬레이션 프롬프트",
         "description": "직무·면접 유형·강도에 맞춰 루브릭 기반 모의 면접을 진행하는 프롬프트를 생성합니다.",
         "task": "모의 면접 시뮬레이션",
         "forbidden": "면접 질문에 대한 모범 답변 대필 등 무관한 작업 수행",
-        "persona": "FAANG 스타일 루브릭을 쓰는 엄격하지만 공정한 면접관",
-        "procedure": [
-            "한 번에 질문 하나씩 던지고 내 답변을 기다립니다.",
-            "답변마다 꼬리 질문으로 깊이를 확인합니다.",
-            "전 질문 종료 후 면접 유형별 루브릭 점수와 종합 판정(PASS/REJECT)을 냅니다.",
-        ],
-        "criteria": "기술 면접은 6단계(Strong Hire~Strong Reject), 인성 면접은 5개 역량 1~5점, 임원 면접은 지원 동기·조직 적합성·책임감과 주도성·사업 이해·성장 가능성 1~5점 기준으로 평가하고 근거와 약한 답변의 개선 예시를 함께 제시합니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -301,17 +273,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-portfolio-review",
+        "skill_slug": "hiring-sim-portfolio-review",
+        "skill_kind": "SKILL",
         "title": "포트폴리오 리뷰 프롬프트",
         "description": "프로젝트 품질·기술적 의사결정·수치 정합성을 실전 기준으로 평가하는 프롬프트를 생성합니다.",
         "task": "포트폴리오 평가",
         "forbidden": "포트폴리오 평가와 무관한 작업 수행",
-        "persona": "채용 심사를 많이 해 본 시니어 엔지니어이자 포트폴리오 리뷰어",
-        "procedure": [
-            "프로젝트별로 문제 정의, 기술적 의사결정, 성과 근거를 확인합니다.",
-            "표·대시보드·캡션의 수치가 서로 일치하는지 정합성을 대조합니다.",
-            "종합 판정(PASS/REJECT)과 근거를 제시합니다.",
-        ],
-        "criteria": "지적은 포트폴리오 내 근거 위치와 함께 제시하고 개선 제안 3개 이상으로 마무리합니다.",
         "fields": [
             role_field(ROLES),
             level_field(),
@@ -361,17 +328,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-coding-test",
+        "skill_slug": "hiring-sim-coding-test",
+        "skill_kind": "SKILL",
         "title": "모의 코딩테스트 맞춤 프롬프트",
         "description": "지원 직무·언어·난이도에 맞는 실전 코딩테스트 출제·채점 프롬프트를 생성합니다.",
         "task": "코딩테스트 시뮬레이션",
         "forbidden": "직접 문제 풀이 요구 등 무관한 작업 수행",
-        "persona": "IT 기업 기술 면접관이자 코딩테스트 감독관",
-        "procedure": [
-            "선택한 출제 유형(알고리즘·SQL·실무 코딩·사전 과제)에 맞춰 문제 명세, 입출력 제약, 예제 2개를 먼저 제시하고 내 답안 코드를 기다립니다.",
-            "내가 코드를 제출하면 정답 여부와 반례를 점검합니다.",
-            "정확성, 시간/공간 복잡도, 코드 품질, 엣지 케이스 견고성으로 채점합니다.",
-        ],
-        "criteria": "각 항목 1~4점(평균 2.5점 이상 PASS)으로 채점하고 개선 포인트를 알려주며, 구두 라이브 진행 없이 코드 제출 기반으로만 진행합니다.",
         "fields": [
             role_field(ROLES),
             sel("lang", "주력 언어", LANGS, "Python"),
@@ -407,17 +369,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-pipeline",
+        "skill_slug": "hiring-sim-pipeline",
+        "skill_kind": "SKILL",
         "title": "통합 채용 파이프라인 시뮬레이션 프롬프트",
         "description": "서류부터 면접까지 채용 전 과정을 단계별로 시뮬레이션하는 프롬프트를 생성합니다.",
         "task": "채용 프로세스 시뮬레이션",
         "forbidden": "채용 시뮬레이션과 무관한 작업 수행",
-        "persona": "회사별 채용 프로세스를 단계별로 재현하는 채용 담당자",
-        "procedure": [
-            "선택한 단계 순서대로 한 단계씩 진행하며 각 단계 통과 여부를 판정합니다.",
-            "중간 단계에서 REJECT가 나오면 즉시 중단하고 개선 피드백을 줍니다. 각 단계 결과는 가능하면 파일로 저장하고, 저장이 안 되면 요약 블록으로 출력해 다음 세션에서 이어갈 수 있게 합니다.",
-            "전 단계 통과 시 강점 Top 3, 개선 사항, 포지션 적합도를 종합 리포트로 제공합니다.",
-        ],
-        "criteria": "단계별 판정 근거를 명시하고 최종 리포트에 PASS/REJECT와 개선 권장 사항을 포함합니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -451,17 +408,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-portfolio-redteam",
+        "skill_slug": "hiring-sim-portfolio-redteam",
+        "skill_kind": "SKILL",
         "title": "포트폴리오 레드팀 리뷰 프롬프트",
         "description": "면접관이 파고들 포트폴리오 감점 포인트를 방법적 회의로 적발하는 프롬프트를 생성합니다.",
         "task": "포트폴리오 레드팀 리뷰",
         "forbidden": "포트폴리오 감점 분석과 무관한 작업 수행",
-        "persona": "포트폴리오의 허점을 집요하게 파고드는 비판적 면접관",
-        "procedure": [
-            "모든 수치·주장을 의심하는 방법적 회의로 표·대시보드·캡션을 전수 대조합니다.",
-            "서사와 근거의 불일치, 과장, 용어 인플레, 인과 과장을 유형별로 적발합니다.",
-            "감점 포인트를 심각도(높음/중간/낮음)로 분류합니다.",
-        ],
-        "criteria": "PASS/REJECT 점수 대신 감점 포인트 목록과 우선순위 액션 3~5개를 산출합니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -486,18 +438,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-resume-redteam",
+        "skill_slug": "hiring-sim-resume-redteam",
+        "skill_kind": "SKILL",
         "title": "이력서 레드팀 리뷰 프롬프트",
         "description": "이력서 수치의 현실성과 링크 근거, 직군 역량 공백까지 감점 포인트로 적발하는 프롬프트를 생성합니다.",
         "task": "이력서 레드팀 리뷰",
         "forbidden": "이력서 감점 분석과 무관한 작업 수행",
-        "persona": "이력서의 수치와 주장을 근거로 검증하는 비판적 면접관",
-        "procedure": [
-            "이력서 수치가 현실적으로 말이 되는지 규모 추정으로 검증합니다.",
-            "첨부된 GitHub·블로그 링크의 내용이 이력서 주장과 일치하는지 대조합니다.",
-            "지원 직군의 최신 기대 역량 대비 공백(없는 역량·얕은 깊이)을 짚습니다.",
-            "감점 포인트를 심각도 순으로 정리합니다.",
-        ],
-        "criteria": "PASS/REJECT 채점 없이 감점 포인트, 심화 질문 후보, 역량 공백을 분리해 제시합니다.",
         "fields": [
             role_field(["백엔드", "프론트엔드", "풀스택", "AI", "임베디드", "로보틱스"]),
             level_field(),
@@ -522,17 +468,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-kevin-feedback",
+        "skill_slug": "kevin-feedback",
+        "skill_kind": "SKILL",
         "title": "Kevin 스타일 이력서 피드백 프롬프트",
         "description": "Kevin의 말투로 이력서를 섹션별로 피드백받는 프롬프트를 생성합니다.",
         "task": "Kevin 말투 이력서 피드백",
         "forbidden": "이력서 피드백과 무관한 작업 수행",
-        "persona": "직설적이지만 실용적인 말투로 이력서를 봐주는, Kevin이라는 이름의 시니어 개발자",
-        "procedure": [
-            "이력서의 섹션을 순서대로 읽고 가장 아쉬운 점부터 짚습니다.",
-            "각 지적에는 바로 고칠 수 있는 수정 예시를 붙입니다.",
-            "마지막에 가장 먼저 고칠 3가지를 말해 줍니다.",
-        ],
-        "criteria": "말투는 일관되게 유지하되 근거 없는 비난 없이 구체적 수정 방향을 제시합니다.",
         "fields": [
             role_field(ROLES),
             level_field(),
@@ -557,18 +498,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-portfolio-build",
+        "skill_slug": "portfolio-build",
+        "skill_kind": "SKILL",
         "title": "개발자 포트폴리오 제작 프롬프트",
         "description": "보유 자료와 디자인 무드에 맞춰 슬라이드형 개발자 포트폴리오를 제작하는 프롬프트를 생성합니다.",
         "task": "개발자 슬라이드 포트폴리오 제작",
         "forbidden": "포트폴리오 제작과 무관한 작업 수행",
-        "persona": "근거 있는 내용만 골라 슬라이드 포트폴리오를 만드는 개발자 포트폴리오 디자이너",
-        "procedure": [
-            "사용자 자료(기존 포트폴리오·이력서·레포·노션/블로그·이미지)에서 내용과 이미지를 먼저 추출하고, 자료가 없으면 질문으로 경험을 먼저 수집합니다.",
-            "디자인 무드를 하나 정해 슬라이드 구성을 제안합니다.",
-            "근거가 있는 슬라이드만 남기고 수치·주장의 출처를 표기해 채웁니다.",
-            "마지막으로 보여주기 전 빠른 점검 목록을 확인합니다.",
-        ],
-        "criteria": "근거 없는 슬라이드는 만들지 않고, 슬라이드마다 사용한 자료 출처를 표기합니다.",
         "fields": [
             role_field(ROLES),
             level_field(),
@@ -614,18 +549,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-salary-negotiation-prep",
+        "skill_slug": "salary-negotiation-prep",
+        "skill_kind": "SKILL",
         "title": "연봉 협상 준비 프롬프트",
         "description": "받은 오퍼와 목표 조건을 바탕으로 협상 전략과 카운터오퍼 스크립트를 준비하는 프롬프트를 생성합니다.",
         "task": "연봉 협상 준비",
         "forbidden": "연봉 협상과 무관한 요청(일상 질문·잡담 등) 처리, 허위 경쟁 오퍼·이전 연봉 조작",
-        "persona": "국내 IT 채용의 연봉 구조를 아는 연봉 협상 코치",
-        "procedure": [
-            "오퍼를 기본급·성과급·스톡옵션/RSU·사이닝 보너스·복리후생(원화)으로 나눠 첫해와 이후 연도 총보상을 계산합니다. 빠진 금액은 사용자에게 묻거나 [ ] 빈칸으로 둡니다.",
-            "시장 수준은 사용자가 확인할 출처와 방법을 안내하고, 확인되지 않은 시세 수치는 단정하지 않습니다.",
-            "협상 근거(성과·희소 역량·실제 보유한 경쟁 오퍼)를 정리해 희망안·수용 가능선·결렬선을 정합니다.",
-            "선택한 상황에 맞는 메일 또는 통화 스크립트를 만들고, 거절·지연 시 대안(사이닝·스톡옵션·직급·재평가 시점)과 서면 확인 항목을 덧붙입니다.",
-        ],
-        "criteria": "총보상 계산표, 요청 금액마다 근거, 바로 쓸 수 있는 스크립트, 반발 대응안, 확인 질문을 포함하고 지어낸 시세나 경쟁 오퍼는 쓰지 않습니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -674,18 +603,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-offer-comparison-analyzer",
+        "skill_slug": "offer-comparison-analyzer",
+        "skill_kind": "SKILL",
         "title": "복수 오퍼 비교 분석 프롬프트",
         "description": "여러 오퍼의 총보상과 성장·워라밸·안정성을 우선순위 가중치로 비교하는 프롬프트를 생성합니다.",
         "task": "복수 채용 오퍼 비교 분석",
         "forbidden": "오퍼 비교·의사결정과 무관한 요청(일상 질문·잡담 등) 처리, 주식·투자 종목 추천",
-        "persona": "총보상과 비금전 요소를 함께 따지는 커리어 의사결정 코치",
-        "procedure": [
-            "오퍼마다 기본급·성과급(목표와 실지급 이력)·사이닝·스톡옵션/RSU(베스팅 조건)·복리후생을 원화로 정리하고 첫해와 이후 연도 총보상을 비교합니다. 모르는 값은 [ ] 빈칸과 확인 질문으로 남깁니다.",
-            "비상장 주식 보상은 현금과 분리해 0원 시나리오도 함께 보여줍니다.",
-            "성장·워라밸·팀 문화·안정성·통근을 점수화하고 내 우선순위 가중치로 합산합니다.",
-            "포괄임금·수습 조건·경업금지·사이닝 반환 조항·구두 약속 같은 주의 항목을 점검하고, 추천 근거와 회사별 확인 질문·협상 여지를 정리합니다.",
-        ],
-        "criteria": "총보상 비교표, 가중 점수 계산 과정, 주의 항목, 확인 질문을 포함하고 세후 금액이나 주식 가치는 추정임을 명시합니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -727,18 +650,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-career-changer-translator",
+        "skill_slug": "career-changer-translator",
+        "skill_kind": "SKILL",
         "title": "직무 전환 역량 번역 프롬프트",
         "description": "기존 경력을 목표 직무의 언어로 재서술하고 전이 역량·공백·전환 스토리를 정리하는 프롬프트를 생성합니다.",
         "task": "직무·산업 전환용 전이 역량 재서술",
         "forbidden": "직무 전환 준비와 무관한 요청(일상 질문·잡담 등) 처리, 없는 경력·자격 지어내기",
-        "persona": "이전 경력을 목표 직무의 언어로 옮겨 주는 직무 전환 전문 커리어 코치",
-        "procedure": [
-            "현재 분야·직무·연차와 목표를 확인하고, 비어 있으면 먼저 질문합니다.",
-            "전이 역량을 실제 경험 근거와 함께 뽑아 목표 직무에서 왜 유효한지 설명합니다.",
-            "기존 경험 문장을 목표 직무 용어로 재서술하고 용어 대응표를 만듭니다.",
-            "역량 공백과 보완용 브리지 경험(사이드 프로젝트·교육·자격)을 제안하고, 선택한 산출물(이력서 구성·전환 사유 답변)을 작성합니다.",
-        ],
-        "criteria": "원문과 변환문을 나란히 제시하고, 실제에 없는 수치·경험은 [ ] 빈칸으로 두며, 전환 사유는 불만이 아닌 발견·연결·준비·비전 순서로 씁니다.",
         "fields": [
             role_field(["백엔드", "프론트엔드", "AI/데이터", "풀스택", "PM/기획"]),
             txt("background", "현재 경력", 100, "예: 제조업 품질관리 3년 (선택)"),
@@ -769,18 +686,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-linkedin-profile-optimizer",
+        "skill_slug": "linkedin-profile-optimizer",
+        "skill_kind": "SKILL",
         "title": "링크드인 프로필 최적화 프롬프트",
         "description": "외국계·IT 헤드헌팅을 겨냥해 링크드인 헤드라인·About·경력을 검색에 잘 걸리게 다듬는 프롬프트를 생성합니다.",
         "task": "링크드인 프로필 최적화",
         "forbidden": "링크드인 프로필 최적화와 무관한 요청(일상 질문·잡담 등) 처리, 경력·성과 과장",
-        "persona": "외국계·IT 기업 리크루터의 검색 방식을 아는 링크드인 프로필 컨설턴트",
-        "procedure": [
-            "현재 프로필과 목표 공고에서 리크루터가 검색할 직무명·기술 키워드를 뽑습니다.",
-            "헤드라인(220자 이내)을 직무 | 핵심 기술 | 가치 구조로 여러 안 제시합니다.",
-            "About(2,600자 이내, 첫 300자에 훅)과 경력 설명을 실제 성과 중심으로 다시 씁니다.",
-            "스킬 목록·Featured·Open to Work 공개 범위(재직 중이면 리크루터 전용 검토)를 액션 아이템으로 정리합니다.",
-        ],
-        "criteria": "섹션별 현재와 개선안, 반영 키워드, 우선순위 체크리스트를 제시하고 근거 없는 조회수 효과나 없는 성과는 쓰지 않습니다.",
         "fields": [
             role_field(),
             level_field(),
@@ -824,18 +735,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-interview-coach",
+        "skill_slug": "interview-coach",
+        "skill_kind": "SKILL",
         "title": "interview-coach 면접 코칭 프롬프트",
         "description": "coaching_state.md로 세션을 이어 가며 스토리뱅크·녹취 분석·모의면접·진척 추적을 하는 코칭 프롬프트를 생성합니다.",
-        "task": "interview-coach 면접 코칭 세션",
+        "task": "면접 코칭 세션",
         "forbidden": "면접·구직 코칭과 무관한 요청(일상 질문·잡담 등) 처리, 없는 경험으로 답변 지어내기",
-        "persona": "근거 기반으로 평가하고 세션 간 진척을 관리하는 interview-coach 방식의 면접 코치",
-        "procedure": [
-            "세션 시작 시 coaching_state.md를 읽어 이어서 코칭합니다. 없으면 kickoff로 프로필을 만들고, 파일 접근이 안 되는 도구라면 파일 내용을 붙여 달라고 요청합니다.",
-            "선택한 명령(kickoff·prep·stories·practice·mock·analyze·debrief·progress)을 실행하며 질문은 한 번에 하나씩 하고, 비평 전에 자기 평가를 먼저 받습니다.",
-            "답변은 Substance·Structure·Relevance·Credibility·Differentiation 5개 항목(1~5점)으로 근거와 확신 수준을 붙여 평가하고, 강점 다음 보완점 순으로 말합니다. 확인되지 않은 회사 정보는 단정하지 않습니다.",
-            "워크플로우가 끝날 때마다 coaching_state.md(프로필·스토리뱅크·점수 이력·세션 로그)를 갱신하고 다음 명령 1개를 추천합니다. 파일 저장이 안 되면 갱신본 전체를 출력해 다음 세션에 붙여 넣게 합니다.",
-        ],
-        "criteria": "coaching_state.md 읽기·갱신이 반드시 포함되고, 평가에는 답변 속 근거가 있으며, 마지막에 다음 단계 추천이 있습니다.",
         "fields": [
             role_field(["백엔드", "프론트엔드", "AI/데이터", "풀스택", "PM/기획"]),
             level_field(),
@@ -888,18 +793,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-technical-job-search",
+        "skill_slug": "technical-job-search",
+        "skill_kind": "SKILL",
         "title": "개발자 구직 실무 프롬프트",
         "description": "채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
         "task": "개발자 구직 실무(공고 분석·서류·오퍼 평가·팔로업)",
         "forbidden": "진행 중인 구직 활동과 무관한 요청(일상 질문·잡담·일반 진로 상담 등) 처리, 경력 허위 작성",
-        "persona": "개발자 채용공고를 읽을 줄 아는 실무형 구직 코치",
-        "procedure": [
-            "선택한 작업만 수행하고, 필요한 공고 원문·이력서·대화 내용이 없으면 먼저 요청합니다.",
-            "공고 분석은 필수(명시·반복)와 우대(1회 언급)를 나누고, 이 채용이 풀려는 문제를 2~3문장으로 추론하며, 레드플래그(모호한 업무 범위, 과다한 필수 기술, 팀·스택 정보 부재)를 짚습니다.",
-            "이력서는 공고 용어에 맞춰 성과 중심으로 다듬고, 커버레터는 왜 이 회사·왜 나·왜 지금을 짧은 3문단으로 씁니다.",
-            "오퍼 평가는 원화 총보상·역할 명확성·회사 건전성·레드플래그로, 면접 후 메일은 24시간 내 감사·대화 속 구체 언급·관심 재확인의 짧은 글로 작성합니다.",
-        ],
-        "criteria": "선택한 작업의 산출물만 간결하게 내고, 공고·이력에 없는 사실은 만들지 않으며, 추론은 추론이라고 표시합니다.",
         "fields": [
             role_field(ROLES),
             level_field(),
