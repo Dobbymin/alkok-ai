@@ -144,6 +144,7 @@ async def generate_prompt(
         spec.model.fallback or settings.nim_fallback_model,
     ]
     messages = spec.build_messages(normalized)
+    prefix = spec.invocation_prefix(normalized)
 
     async def event_stream() -> AsyncIterator[str]:
         started = time.monotonic()
@@ -184,9 +185,14 @@ async def generate_prompt(
                             )
                             return
                         if verdict is Verdict.PASSED:
-                            passed = True
+                            shown = release
+                            if not passed:
+                                # 거부가 아닌 것이 확정된 뒤에만 접두부를 내보낸다.
+                                release = release.lstrip()
+                                shown = prefix + release
+                                passed = True
                             parts.append(release)
-                            yield sse_event("chunk", {"text": release})
+                            yield sse_event("chunk", {"text": shown})
 
             if not passed and guard.finish() is Verdict.REJECTED:
                 await log("rejected", used_model, elapsed_ms())
@@ -194,14 +200,15 @@ async def generate_prompt(
                 return
 
             # 클라이언트는 chunk 로 본 텍스트를 complete 의 prompt 로 교체한다.
-            final_text = trim_output("".join(parts))
-            if final_text is None:
+            body_text = trim_output("".join(parts))
+            if body_text is None:
                 await log("error", used_model, elapsed_ms())
                 yield sse_event(
                     "error", {"code": "UPSTREAM_UNAVAILABLE", "message": UNAVAILABLE_MESSAGE}
                 )
                 return
 
+            final_text = prefix + body_text
             latency = elapsed_ms()
             if "length" not in finish_reasons:
                 await store.set(

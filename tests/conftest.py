@@ -15,8 +15,18 @@ SPEC = {
     "version": "1.0.0",
     "title": "데모",
     "description": "데모 스킬",
+    "skillSlug": "demo",
+    "skillKind": "SKILL",
     "model": {"primary": "p", "fallback": "f", "temperature": 0.2, "maxTokens": 700},
     "fields": [
+        {
+            "key": "agent",
+            "label": "사용 환경",
+            "type": "select",
+            "required": True,
+            "default": "Claude Code",
+            "options": ["Claude Code", "Codex", "ChatGPT"],
+        },
         {
             "key": "role",
             "label": "직무",

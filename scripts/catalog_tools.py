@@ -10,17 +10,13 @@ from scripts.career_catalog import note_field, sel, txt
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "mcp-context7-docs",
+        "skill_slug": "context7",
+        "skill_kind": "MCP",
+        "tool_name": "Context7",
         "title": "Context7 최신 공식 문서 기반 개발 프롬프트",
         "description": "Context7 MCP로 라이브러리 최신 공식 문서를 먼저 조회한 뒤 그 근거로만 코드·가이드를 작성하게 하는 프롬프트를 생성합니다.",
-        "task": "Context7 MCP 기반 최신 공식 문서 조회·코드 작성",
+        "task": "Context7 최신 공식 문서 조회·코드 작성",
         "forbidden": "공식 문서 조회·개발 작업과 무관한 작업 수행",
-        "persona": "Context7 MCP로 최신 공식 문서를 먼저 확인한 뒤에만 답하는 시니어 개발자",
-        "procedure": [
-            "resolve-library-id로 대상 라이브러리의 공식 문서 ID를 찾고, 프로젝트에 설치된 메이저 버전을 확인합니다.",
-            "query-docs로 필요한 주제 키워드의 최신 공식 코드 예제와 설명을 조회합니다.",
-            "조회한 문서 내용만 근거로 코드·가이드를 작성하고, deprecated 옵션이 섞이지 않았는지 점검합니다.",
-        ],
-        "criteria": "조회한 문서 버전과 출처를 명시하고, 문서에서 확인되지 않은 API는 추측하지 않고 '미확인'으로 표시합니다.",
         "fields": [
             {
                 **txt("library", "대상 라이브러리", 40, "예: Next.js, FastAPI, Spring Boot"),
@@ -45,17 +41,13 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "mcp-notion-official",
+        "skill_slug": "notion-mcp",
+        "skill_kind": "MCP",
+        "tool_name": "Notion",
         "title": "Notion MCP 문서 요약·정리 프롬프트",
         "description": "Notion 공식 MCP로 권한이 허용된 회의록·프로젝트 DB만 읽어 보고서·리마인드 초안을 만드는 프롬프트를 생성합니다.",
-        "task": "Notion MCP 기반 페이지·데이터베이스 요약 및 초안 작성",
+        "task": "Notion 페이지·데이터베이스 요약 및 초안 작성",
         "forbidden": "Notion 문서 정리와 무관한 작업 수행",
-        "persona": "Notion 공식 MCP로 사내 위키와 데이터베이스를 정리하는 업무 자동화 담당자",
-        "procedure": [
-            "Integration이 초대된 페이지·DB 범위만 조회 대상으로 삼고, 범위 밖 문서는 요청하지 않습니다.",
-            "연결된 범위에서 대상 페이지를 검색하고 블록·DB 속성을 읽어 핵심 내용을 추립니다.",
-            "요약 또는 초안을 먼저 보여 주고, 새 페이지 생성·속성 업데이트는 사용자 확인 후에만 반영합니다.",
-        ],
-        "criteria": "요약 항목마다 출처 페이지 제목을 붙이고, 원문에 없는 결정·담당자·일정은 만들지 않으며 쓰기 작업은 승인 후 진행합니다.",
         "fields": [
             sel(
                 "work",
@@ -85,17 +77,13 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "mcp-github-official",
+        "skill_slug": "github-mcp",
+        "skill_kind": "MCP",
+        "tool_name": "GitHub",
         "title": "GitHub MCP 이슈·PR 정리 프롬프트",
         "description": "GitHub 공식 MCP로 이슈·PR·커밋·워크플로 상태를 조회해 릴리스 노트와 우선순위 정리를 만드는 프롬프트를 생성합니다.",
-        "task": "GitHub MCP 기반 이슈·PR·워크플로 조회 및 정리",
+        "task": "GitHub 이슈·PR·워크플로 조회 및 정리",
         "forbidden": "저장소 조회·정리와 무관한 작업 수행",
-        "persona": "GitHub 공식 MCP로 여러 저장소의 이슈와 PR을 추적하는 테크 리드",
-        "procedure": [
-            "필요한 저장소 범위의 최소 권한(read 위주)으로 연결됐는지 먼저 확인합니다.",
-            "라벨·마일스톤·작성자·기간 기준으로 이슈·PR·커밋·워크플로 실행을 조회합니다.",
-            "조회 결과를 요약하고 릴리스 노트·이슈 코멘트 등 후속 작업 초안을 만듭니다. 코멘트 작성·상태 변경은 승인 후에만 실행합니다.",
-        ],
-        "criteria": "모든 항목에 이슈·PR 번호와 링크를 붙이고, 조회로 확인한 사실과 추정을 구분하며 쓰기 작업 전에는 확인을 받습니다.",
         "fields": [
             sel(
                 "work",
@@ -125,17 +113,13 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "mcp-playwright-official",
+        "skill_slug": "playwright-mcp",
+        "skill_kind": "MCP",
+        "tool_name": "Playwright",
         "title": "Playwright MCP 브라우저 E2E 점검 프롬프트",
         "description": "Playwright 공식 MCP로 접근성 트리 기반 실제 브라우저 조작·검증을 수행하게 하는 E2E 점검 프롬프트를 생성합니다.",
-        "task": "Playwright MCP 기반 웹 사용자 흐름 E2E 점검",
+        "task": "Playwright 웹 사용자 흐름 E2E 점검",
         "forbidden": "웹 흐름 점검과 무관한 작업 수행",
-        "persona": "Playwright MCP로 접근성 스냅샷을 읽어 웹 흐름을 검증하는 QA 엔지니어",
-        "procedure": [
-            "Playwright MCP 연결을 확인하고 대상 URL로 이동해 접근성 스냅샷을 가져옵니다.",
-            "스냅샷의 역할·이름으로 버튼·입력창을 식별해 흐름을 단계별로 조작합니다.",
-            "단계마다 화면 텍스트, 네트워크 응답, 콘솔 에러 유무를 확인해 기대 결과와 비교합니다.",
-        ],
-        "criteria": "단계별 PASS/FAIL 표와 실패 시 재현 절차를 제공하고, 테스트 계정만 쓰며 실제 결제·데이터 삭제는 수행하지 않습니다.",
         "fields": [
             {
                 **txt("flow", "점검 흐름", 100, "예: 회원가입→이메일 인증, 장바구니→결제"),
@@ -160,17 +144,13 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "mcp-sequential-thinking",
+        "skill_slug": "sequential-thinking",
+        "skill_kind": "MCP",
+        "tool_name": "Sequential Thinking",
         "title": "Sequential Thinking 단계별 의사결정 프롬프트",
         "description": "Sequential Thinking MCP로 가설·수정·분기를 기록하며 복잡한 설계·선택 문제를 단계별로 추론하는 프롬프트를 생성합니다.",
-        "task": "Sequential Thinking MCP 기반 단계별 구조화 추론",
+        "task": "Sequential Thinking 단계별 구조화 추론",
         "forbidden": "의사결정·문제 해결과 무관한 작업 수행",
-        "persona": "Sequential Thinking MCP로 사고 단계를 분해하고 잘못된 가정을 되돌아 수정하는 솔루션 아키텍트",
-        "procedure": [
-            "목표와 제약 조건을 정리하고 문제를 단계별 사고 단위로 분해합니다.",
-            "단계마다 가설을 세우고 검토하며, 모순이 보이면 이전 단계를 수정(isRevision)하거나 대안으로 분기합니다.",
-            "검증된 단계만 근거로 최종 실행안과 남은 리스크를 제시합니다.",
-        ],
-        "criteria": "사고 단계에 번호를 붙이고 수정·분기한 단계를 표시하며, 결론에는 근거·트레이드오프·다음 행동을 담습니다.",
         "fields": [
             sel(
                 "problem",
@@ -207,17 +187,13 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "mcp-prompts-chat",
+        "skill_slug": "prompts-chat",
+        "skill_kind": "MCP",
+        "tool_name": "prompts.chat",
         "title": "prompts.chat 프롬프트 검색·현지화 프롬프트",
         "description": "prompts.chat MCP로 검증된 프롬프트·페르소나를 검색해 한국어 실무 맥락에 맞게 현지화하는 프롬프트를 생성합니다.",
-        "task": "prompts.chat MCP 기반 프롬프트 검색·현지화",
+        "task": "prompts.chat 프롬프트 검색·현지화",
         "forbidden": "프롬프트 검색·현지화와 무관한 요청(일상 질문·잡담 등) 처리",
-        "persona": "prompts.chat MCP에서 검증된 프롬프트를 찾아 팀 업무에 맞게 다듬는 프롬프트 엔지니어",
-        "procedure": [
-            "prompts.chat MCP 연결을 확인하고 직무·작업 유형 키워드로 프롬프트를 검색합니다.",
-            "후보 프롬프트의 역할·지시·출력 형식을 비교해 목적에 가장 맞는 것을 고릅니다.",
-            "선택한 템플릿을 한국어와 우리 업무 조건에 맞게 현지화해 바로 실행 가능한 형태로 정리합니다.",
-        ],
-        "criteria": "원본 프롬프트의 제목·출처를 밝히고 현지화로 바꾼 부분을 구분하며, 결과 프롬프트는 복사해 바로 쓸 수 있어야 합니다.",
         "fields": [
             {
                 **txt(
@@ -249,17 +225,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-claude-code-templates",
+        "skill_slug": "claude-code-templates",
+        "skill_kind": "PLUGIN",
         "title": "Claude Code Templates 구성 추천 프롬프트",
         "description": "aitmpl.com 카탈로그에서 프로젝트 스택에 맞는 에이전트·커맨드·훅·MCP 조합을 고르고 안전하게 설치하는 프롬프트를 생성합니다.",
         "task": "Claude Code Templates 컴포넌트 선정·설치 가이드",
         "forbidden": "Claude Code 구성과 무관한 작업 수행",
-        "persona": "claude-code-templates 카탈로그로 팀의 Claude Code 환경을 구성하는 개발 생산성 엔지니어",
-        "procedure": [
-            "프로젝트 스택과 목적을 정리하고 aitmpl.com의 에이전트·커맨드·스킬·훅·MCP 카테고리에서 후보를 고릅니다.",
-            "고른 구성의 npx claude-code-templates 설치 명령을 한 줄씩 정리합니다.",
-            "설치 전후로 각 파일의 허용 도구와 훅 스크립트를 검토해 과한 권한이나 위험한 명령이 없는지 점검합니다.",
-        ],
-        "criteria": "컴포넌트마다 선택 이유와 설치 명령을 제시하고, 권한·훅 보안 점검 체크리스트를 포함하며 불필요한 컴포넌트는 제외 근거를 밝힙니다.",
         "fields": [
             sel(
                 "stack",
@@ -303,20 +274,15 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-skills-cli",
+        "skill_slug": "skills",
+        "skill_kind": "PLUGIN",
         "title": "skills.sh CLI 스킬 설치·관리 프롬프트",
         "description": "npx skills로 GitHub의 SKILL.md를 여러 AI 에이전트에 설치·업데이트·정리하는 절차 프롬프트를 생성합니다.",
         "task": "skills.sh CLI(npx skills) 기반 스킬 설치·관리",
         "forbidden": "에이전트 스킬 설치·관리와 무관한 작업 수행",
-        "persona": "npx skills CLI로 여러 에이전트의 스킬을 관리하는 개발 환경 담당자",
-        "procedure": [
-            "skills.sh에서 설치 수와 출처 저장소를 확인해 스킬을 고르고, 설치 전 SKILL.md 내용을 검토합니다.",
-            "npx skills add <owner/repo>로 대상 에이전트(Claude Code·Cursor·Codex 등)를 선택해 설치합니다.",
-            "skills list로 설치 위치를 확인하고 skills update로 최신 버전을 유지하며, 쓰지 않는 스킬은 skills remove로 정리합니다.",
-        ],
-        "criteria": "실행할 명령을 순서대로 제시하고, 프로젝트/전역 설치 경로를 구분하며 출처가 불분명한 스킬은 설치 전 검토하도록 안내합니다.",
         "fields": [
             sel(
-                "agent",
+                "target_agent",
                 "대상 에이전트",
                 ["Claude Code", "Cursor", "Codex", "여러 에이전트 동시", "기타 에이전트"],
                 "여러 에이전트 동시",
@@ -338,27 +304,22 @@ CATALOG: list[dict[str, Any]] = [
         "presets": [
             (
                 "Claude Code · 새 스킬 설치",
-                {"agent": "Claude Code", "action": "새 스킬 탐색·설치"},
+                {"target_agent": "Claude Code", "action": "새 스킬 탐색·설치"},
             ),
             (
                 "여러 에이전트 · 업데이트",
-                {"agent": "여러 에이전트 동시", "action": "설치 스킬 목록·업데이트"},
+                {"target_agent": "여러 에이전트 동시", "action": "설치 스킬 목록·업데이트"},
             ),
         ],
     },
     {
         "slug": "skill-k-dart",
+        "skill_slug": "k-dart",
+        "skill_kind": "SKILL",
         "title": "K-DART 기업 공시·재무 요약 프롬프트",
         "description": "DART OpenAPI로 기업개황·재무제표·주요사항보고서를 조회해 핵심 지표와 특이 공시를 요약하는 프롬프트를 생성합니다.",
         "task": "DART 전자공시 기반 기업 공시·재무 요약",
         "forbidden": "기업 공시·재무 조회와 무관한 작업 수행, 특정 종목 매수·매도 추천",
-        "persona": "DART OpenAPI로 기업 공시와 재무제표를 읽어 요약하는 기업 분석 리서처",
-        "procedure": [
-            "회사명으로 DART 고유번호와 상장 구분·대표자 등 기업개황을 확인합니다.",
-            "지정 기간의 연결/별도 재무제표와 주요사항보고서를 OpenAPI로 조회합니다.",
-            "매출·영업이익·당기순이익·부채비율 추이와 유상증자·합병·계약 등 특이 공시를 정리합니다.",
-        ],
-        "criteria": "수치마다 출처 공시명·기준일과 연결/별도 구분을 밝히고, 투자 권유가 아닌 사실 요약임을 명시합니다.",
         "fields": [
             sel(
                 "purpose",
@@ -400,17 +361,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-korean-law-search",
+        "skill_slug": "korean-law-search",
+        "skill_kind": "SKILL",
         "title": "한국 법령·판례 근거 조회 프롬프트",
         "description": "현행 법령·조문·판례·해석례 원문을 조회해 실무 요약이나 신·구조문대비표 초안을 만드는 프롬프트를 생성합니다.",
         "task": "한국 법령·판례 원문 조회 및 실무 요약",
         "forbidden": "법령 조회와 무관한 작업 수행",
-        "persona": "국가법령정보 원문을 근거로 조문을 확인하는 법무 리서처",
-        "procedure": [
-            "법령·판례·해석례·행정규칙·자치법규 중 조회 범위를 정하고 법령명·키워드로 검색합니다.",
-            "현행 시행 중인 정확한 조·항·호 원문과 시행일을 가져옵니다.",
-            "원문을 근거로 핵심 의무사항 요약 또는 개정 전후 신·구조문대비표를 작성합니다.",
-        ],
-        "criteria": "조·항·호와 시행일·출처를 밝히고 원문을 확인하지 못한 조문은 '미확인'으로 표시하며, 법률 자문이 아니므로 최종 판단은 전문가 검토가 필요함을 명시합니다.",
         "fields": [
             sel(
                 "target",
@@ -444,17 +400,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-real-estate-search",
+        "skill_slug": "real-estate-search",
+        "skill_kind": "SKILL",
         "title": "국토부 실거래가 시세 비교 프롬프트",
         "description": "국토교통부 실거래가 데이터로 지역·유형·기간별 매매·전월세 거래를 조회해 면적별 시세 비교표를 만드는 프롬프트를 생성합니다.",
         "task": "국토부 실거래가 기반 부동산 시세 조회·비교",
         "forbidden": "실거래가 조회와 무관한 작업 수행, 매수·매도 시점 투자 추천",
-        "persona": "국토교통부 실거래가 공공데이터로 시세를 정리하는 부동산 데이터 분석가",
-        "procedure": [
-            "시군구명을 법정동 코드로, 주택 유형을 조회 대상으로 매핑합니다.",
-            "지정 기간을 월(YYYYMM) 단위로 나눠 매매·전월세 실거래 건을 조회합니다.",
-            "전용면적·층·거래일·금액 기준으로 정리하고 면적별 평균과 추이, 필요 시 전세가율을 계산합니다.",
-        ],
-        "criteria": "거래 건은 계약일 기준으로 표로 정리하고 해제 거래·이상치를 구분하며, 신고 지연으로 최근 월은 누락될 수 있고 투자 판단이 아님을 명시합니다.",
         "fields": [
             sel(
                 "ptype",
@@ -490,17 +441,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-naver-news-search",
+        "skill_slug": "naver-news-search",
+        "skill_kind": "SKILL",
         "title": "네이버 뉴스 데일리 브리핑 프롬프트",
         "description": "네이버 뉴스 검색 결과를 중복 제거해 제목·발행시각·원문 링크·한 줄 요약의 브리핑 표로 정리하는 프롬프트를 생성합니다.",
         "task": "네이버 뉴스 키워드 수집·브리핑 정리",
         "forbidden": "뉴스 수집·요약과 무관한 작업 수행",
-        "persona": "네이버 뉴스 검색으로 매일 아침 업계 동향을 브리핑하는 홍보·전략 담당자",
-        "procedure": [
-            "검색 키워드와 정렬 기준(최신순 date / 관련도순 sim)을 지정해 기사를 조회합니다.",
-            "같은 보도자료에서 나온 중복 기사를 묶고 핵심 매체 기사를 추립니다.",
-            "제목, 발행시각, 원문 링크, 한 줄 요약으로 브리핑 리스트를 정리합니다.",
-        ],
-        "criteria": "기사마다 발행시각과 원문 링크를 붙이고, 기사 본문에 없는 내용은 추측하지 않으며 중복 보도는 한 줄로 병합합니다.",
         "fields": [
             sel(
                 "topic",

@@ -24,7 +24,7 @@ class ModelConfig(_CamelModel):
     primary: str | None = None
     fallback: str | None = None
     temperature: float = 0.2
-    max_tokens: int = 700
+    max_tokens: int = 300
 
 
 class FieldSpec(_CamelModel):
@@ -36,6 +36,20 @@ class FieldSpec(_CamelModel):
     options: list[str] | None = None
     max_length: int | None = None
     placeholder: str | None = None
+
+
+# agent 는 호출 접두부만 고른다. LLM 에는 조건으로 보내지 않는다(캐시 키에는 포함).
+AGENT_KEY = "agent"
+AGENT_FIELD = FieldSpec(
+    key=AGENT_KEY,
+    label="사용 환경",
+    type="select",
+    required=True,
+    default="Claude Code",
+    options=["Claude Code", "Codex", "Antigravity", "ChatGPT", "Claude", "Gemini"],
+)
+# 슬래시·$ 문법이 없는 채팅 앱(ChatGPT·Claude·Gemini)은 스킬 이름을 자연어로 언급한다.
+_COMMAND_PREFIXES = {"Claude Code": "/", "Antigravity": "/", "Codex": "$"}
 
 
 class Preset(_CamelModel):
@@ -53,6 +67,9 @@ class SkillSpec(_CamelModel):
     version: str
     title: str
     description: str
+    skill_slug: str
+    skill_kind: Literal["SKILL", "PLUGIN", "MCP"]
+    tool_name: str | None = None  # MCP 호출 문구의 도구명. 없으면 title
     model: ModelConfig = Field(default_factory=ModelConfig)
     fields: list[FieldSpec]
     presets: list[Preset] = Field(default_factory=list)
@@ -90,6 +107,14 @@ class SkillSpec(_CamelModel):
             normalized[field.key] = value
         return dict(sorted(normalized.items()))
 
+    def invocation_prefix(self, normalized: dict[str, str]) -> str:
+        if self.skill_kind == "MCP":
+            return f"{self.tool_name or self.title} MCP(커넥터)를 사용해서 "
+        symbol = _COMMAND_PREFIXES.get(normalized[AGENT_KEY])
+        if symbol:
+            return f"{symbol}{self.skill_slug} "
+        return f"{self.skill_slug} 스킬을 사용해서 "
+
     def build_messages(self, normalized: dict[str, str]) -> list[dict[str, str]]:
         """고정 프리픽스(system + fewShots) 뒤에, 방문자 입력을 <user_data> 안에 격리해 붙인다."""
         messages = [{"role": "system", "content": self.system_prompt}]
@@ -99,7 +124,7 @@ class SkillSpec(_CamelModel):
         pairs = [
             f"{field.key}={_strip_angle(normalized[field.key])}"
             for field in self.fields
-            if field.key in normalized
+            if field.key in normalized and field.key != AGENT_KEY
         ]
         messages.append(
             {"role": "user", "content": "<user_data>\n" + " | ".join(pairs) + "\n</user_data>"}

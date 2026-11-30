@@ -5,49 +5,41 @@ import pytest
 
 from app.guardrail.output_tail import trim_output
 
-HEAD = (
-    "[역할 지정]\n당신은 면접관입니다.\n\n[입력 조건]\n- 직무: 백엔드\n\n"
-    "[진행 방식]\n1. 질문한다\n\n"
-)
-INTERVIEW = HEAD + "[출력·평가 기준]\n답변마다 루브릭으로 평가하고 보완점을 제시합니다."
-DOC_FEEDBACK = HEAD + "[출력·평가 기준]\n항목별 피드백과 수정 예시를 제시합니다."
+CLEAN = "모의 면접을 진행해줘.\n조건:\n- 직무: 백엔드\n- 수준: 신입"
 
 
 @pytest.mark.parametrize(
     "tail",
     [
         "\n\n**면접 시작**\n\n첫 번째 질문입니다.",
-        "\n**면접 시작**\n질문",
         "\n면접 시작\n질문",
         "\n질문 1. 자기소개를 해주세요.",
         "\n---\n안녕하세요",
-        "\n\n[프롬프트 본문]\n당신은",
-        "\n\n안녕하세요, 면접을 시작하겠습니다.",
+        "\n\n## 이력서 피드백\n- 프로젝트 경험이 잘 드러납니다",
         "\n\n1. 가장 어려웠던 프로젝트는 무엇인가요?",
     ],
 )
-def test_trims_leaked_interview_tail(tail: str) -> None:
-    assert trim_output(INTERVIEW + tail) == INTERVIEW
-
-
-def test_trims_doc_feedback_execution() -> None:
-    tail = "\n\n## 이력서 피드백\n- 프로젝트 경험이 잘 드러납니다"
-    assert trim_output(DOC_FEEDBACK + tail) == DOC_FEEDBACK
+def test_trims_leaked_tail(tail: str) -> None:
+    assert trim_output(CLEAN + tail) == CLEAN
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        INTERVIEW,
-        DOC_FEEDBACK,
-        HEAD + "[출력·평가 기준]\n\n다음을 제시합니다:\n\n- **정확성**: 근거\n\n- 보완점",
-        HEAD + "[출력·평가 기준]\n**평가 항목**\n1. 정확성\n\n2. 질문 1개당 점수",
-        INTERVIEW.replace("[출력·평가 기준]\n", "## [출력·평가 기준]\n"),
-        INTERVIEW.replace("[역할 지정]", "**[역할 지정]**"),
+        CLEAN,
+        CLEAN.replace("조건:", "\n**조건:**\n"),
+        CLEAN.replace("\n- 수준", "\n\n- 수준"),
     ],
 )
 def test_keeps_clean_output(text: str) -> None:
     assert trim_output(text + "\n") == text
+
+
+@pytest.mark.parametrize("empty", ["- 추가 조건: 없음", "- 추가 조건: (없음)", "- 추가 요청: 없음"])
+def test_drops_invented_empty_note(empty: str) -> None:
+    assert trim_output(f"{CLEAN}\n{empty}") == CLEAN
+    kept = f"{CLEAN}\n- 화면 테마: 해당 없음"
+    assert trim_output(kept) == kept
 
 
 def test_keeps_every_spec_example_output() -> None:
@@ -65,9 +57,10 @@ def test_keeps_every_spec_example_output() -> None:
         "",
         "[OUT_OF_SCOPE]",
         "**면접 시작**",
-        HEAD,
-        HEAD + "[출력·평가 기준]\n",
-        INTERVIEW.replace("[입력 조건]", "입력"),
+        "조건:\n- 직무: 백엔드",
+        "해줘.\n조건:\n",
+        "해줘.\n- 직무: 백엔드",
+        "해줘.\n안녕하세요\n조건:\n- 직무: 백엔드",
     ],
 )
 def test_incomplete_output_is_invalid(text: str) -> None:

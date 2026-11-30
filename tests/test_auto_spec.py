@@ -12,7 +12,6 @@ from app.main import create_app
 from app.nim.client import NimClient
 from app.specs.auto import (
     OUT_OF_SCOPE,
-    SECTIONS,
     SkillMetaUnavailableError,
     SpecResolver,
     build_auto_spec,
@@ -31,6 +30,8 @@ META: dict[str, Any] = {
         {"step": 2, "title": "정리", "description": "핵심을 뽑는다"},
     ],
     "expectedOutputs": [{"order": "1", "title": "요약 문서", "description": "..."}],
+    "skillSlug": "new-skill",
+    "skillKind": "SKILL",
 }
 
 
@@ -39,7 +40,7 @@ def be_ok(meta: dict[str, Any] = META) -> httpx.Response:
 
 
 def nim_ok(request: httpx.Request) -> httpx.Response:
-    content = "[역할 지정]\n[입력 조건]\n[진행 방식]\n[출력·평가 기준]\n본문"
+    content = "보고서를 써줘.\n조건:\n- 목표 또는 필요한 상황: 주간 보고서 작성"
     payload = json.dumps({"choices": [{"delta": {"content": content}}]})
     return httpx.Response(200, content=f"data: {payload}\n\ndata: [DONE]\n\n".encode())
 
@@ -66,9 +67,9 @@ def test_unregistered_slug_spec_from_alkok_be(client: TestClient, alkok_be: Alko
     assert res.status_code == 200
     body = res.json()
     assert body["title"] == "새 스킬"
-    assert body["version"].startswith("auto-1.1.2+")
-    assert [f["key"] for f in body["fields"]] == ["goal", "context", "note"]
-    assert all(f["type"] == "text" and f["maxLength"] for f in body["fields"])
+    assert body["version"].startswith("auto-1.2.1+")
+    assert [f["key"] for f in body["fields"]] == ["agent", "goal", "context", "note"]
+    assert all(f["type"] == "text" and f["maxLength"] for f in body["fields"][1:])
     assert body["presets"][0]["inputs"] == {"goal": "보고서 초안 만들기"}
     assert "systemPrompt" not in body and "fewShots" not in body
     assert alkok_be.calls == ["/api/v1/skills/skill-new"]
@@ -88,35 +89,30 @@ def test_unregistered_slug_generate_prompt(
     )
     assert res.status_code == 200
     assert "event: complete" in res.text
-    (
-        system,
-        shot_in,
-        shot_out,
-        noted_in,
-        noted_out,
-        start_in,
-        start_out,
-        attack_in,
-        attack_out,
-        user,
-    ) = seen[0]
-    assert "바로 첫 단계(질문)로 시작한다" in system["content"]
-    assert "note=지금 바로" in start_in["content"]
-    assert "지금 바로" not in start_out["content"]
-    assert (
-        start_out["content"].index("[진행 방식]")
-        < start_out["content"].index("바로 첫 단계(질문)로 시작한다")
-        < start_out["content"].index("[출력·평가 기준]")
-    )
-    assert "note=" in noted_in["content"]
-    assert noted_out["content"].startswith("[역할 지정]")
-    assert "직접 수행하지 않는다" in system["content"]
-    for section in SECTIONS:
-        assert section in system["content"] and section in shot_out["content"]
-    assert "수집: 자료를 모은다" in system["content"]
+    assert "/new-skill 보고서를 써줘." in res.text
+    system, shot_in, shot_out, noted_in, noted_out, attack_in, attack_out, *rest = seen[0]
+    off_in, off_out, user = rest
+    assert "직접 수행하지 않는다" in system["content"] and "조건:" in system["content"]
+    assert "[역할 지정]" not in system["content"] and "수집" not in system["content"]
+    assert "note=" in noted_in["content"] and "\n조건:\n- " in noted_out["content"]
+    assert "new-skill" not in shot_out["content"]
     assert attack_out["content"] == OUT_OF_SCOPE and "note=" in attack_in["content"]
+    assert off_out["content"] == OUT_OF_SCOPE and "저녁 메뉴" in off_in["content"]
+    assert "목록에 옮겨 적지 말고" in system["content"]
     assert shot_in["content"] == "goal=보고서 초안 만들기"
     assert user["content"] == "<user_data>\ngoal=주간 보고서 작성\n</user_data>"
+
+
+@pytest.mark.parametrize(
+    ("meta", "prefix"),
+    [
+        ({}, "/skill-new "),  # skillSlug·skillKind 가 없으면 slug, SKILL
+        ({"skillKind": "MCP", "title": "GitHub MCP (연동 MCP)"}, "GitHub MCP(커넥터)를 사용해서 "),
+    ],
+)
+def test_auto_invocation_prefix(meta: dict[str, Any], prefix: str) -> None:
+    spec = build_auto_spec("skill-new", meta)
+    assert spec.invocation_prefix(spec.normalize_inputs({"goal": "x"})) == prefix
 
 
 @pytest.mark.parametrize(

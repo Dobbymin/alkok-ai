@@ -19,7 +19,7 @@ def test_spec_returns_public_fields_only(client: TestClient) -> None:
     for key in HIDDEN:
         assert key not in body
     assert "SECRET" not in res.text
-    assert body["fields"][1]["maxLength"] == 10
+    assert body["fields"][2]["maxLength"] == 10
 
 
 def test_unknown_slug_404(client: TestClient) -> None:
