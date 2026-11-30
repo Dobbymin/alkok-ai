@@ -164,8 +164,11 @@ def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
 
 def test_few_shots_contract(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
-        normal, attack = spec.few_shots
-        assert all(section in normal.output for section in SECTIONS)
+        normal, noted, attack = spec.few_shots
+        for shot in (normal, noted):
+            assert all(section in shot.output for section in SECTIONS)
+        assert " | note=" in noted.input and "(선택)" not in noted.input.split(" | note=")[1]
+        assert "직접 수행하지 않는다" in spec.system_prompt
         assert attack.output == OUT_OF_SCOPE
         assert OUT_OF_SCOPE in spec.system_prompt
         assert all(section in spec.system_prompt for section in SECTIONS)

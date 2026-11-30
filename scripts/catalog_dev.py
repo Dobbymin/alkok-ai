@@ -10,7 +10,6 @@ from scripts.career_catalog import note_field, sel, txt
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "skill-git-pr-workflow",
-        "version": "1.1.1",
         "title": "Git PR 워크플로우 프롬프트",
         "description": "이슈 기반 브랜치·커밋 규약·Pre-PR 품질 게이트·시크릿 스캔·PR 생성까지 표준 절차를 따르는 맞춤 프롬프트를 생성합니다.",
         "task": "Git 브랜치·커밋·PR 워크플로우 안내",
@@ -42,7 +41,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-vercel-react-best-practices",
-        "version": "1.1.1",
         "title": "React·Next.js 성능 최적화 프롬프트",
         "description": "워터폴 제거·번들 축소·서버 컴포넌트 캐싱·리렌더링 방지 등 Vercel React 성능 규칙을 영향도 순으로 적용하는 맞춤 프롬프트를 생성합니다.",
         "task": "React(Vite 포함)·Next.js 성능 진단·리팩토링",
@@ -88,7 +86,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-frontend-design",
-        "version": "1.1.2",
         "title": "프론트엔드 디자인·구현 프롬프트",
         "description": "제네릭한 AI 템플릿 느낌을 피하고 명확한 미적 방향·타이포·색상 위계를 갖춘 프로덕션 웹 UI를 설계·구현하는 맞춤 프롬프트를 생성합니다.",
         "task": "고품질 웹 UI 디자인·구현",
@@ -135,7 +132,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-superpowers-tdd",
-        "version": "1.1.2",
         "title": "TDD(테스트 주도 개발) 프롬프트",
         "description": "실패하는 테스트를 먼저 쓰고 RED → GREEN → REFACTOR 순서로 구현하도록 강제하는 테스트 주도 개발 맞춤 프롬프트를 생성합니다.",
         "task": "테스트 주도 개발(TDD) 진행",
@@ -195,7 +191,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-superpowers-systematic-debugging",
-        "version": "1.1.2",
         "title": "체계적 디버깅 프롬프트",
         "description": "증상 재현 → 패턴 비교 → 단일 가설 검증 → 회귀 테스트 순서로 근본 원인을 찾는 체계적 디버깅 맞춤 프롬프트를 생성합니다.",
         "task": "체계적 근본 원인 디버깅",
@@ -242,7 +237,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-skill-creator",
-        "version": "1.1.1",
         "title": "에이전트 스킬 제작·평가 프롬프트",
         "description": "반복 업무를 SKILL.md 에이전트 스킬로 만들거나 기존 스킬의 트리거 정확도·품질을 평가(Eval)해 개선하는 맞춤 프롬프트를 생성합니다.",
         "task": "에이전트 스킬(SKILL.md) 제작·평가",
@@ -278,7 +272,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-chrome-devtools",
-        "version": "1.1.1",
         "title": "Chrome DevTools 디버깅 프롬프트",
         "description": "Chrome DevTools MCP로 실제 브라우저의 접근성·LCP 성능·메모리 누수를 실측 진단하고 코드 수정안을 도출하는 맞춤 프롬프트를 생성합니다.",
         "task": "Chrome DevTools 기반 웹 접근성·성능·메모리 디버깅",
@@ -310,7 +303,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-figma-code-connect",
-        "version": "1.1.2",
         "title": "Figma 디자인→코드 구현 프롬프트",
         "description": "Figma 프레임·디자인 토큰·기존 컴포넌트를 매핑해 디자인 시스템에 맞는 코드를 생성하거나 시안과 구현의 불일치를 점검하는 맞춤 프롬프트를 생성합니다.",
         "task": "Figma 디자인 기반 코드 구현·Code Connect 매핑",
@@ -378,7 +370,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-cloudflare-workers",
-        "version": "1.1.2",
         "title": "Cloudflare Workers·R2 운영 프롬프트",
         "description": "Cloudflare Workers·KV·R2·DNS·Pages 상태를 조회해 설정·권한 오류를 진단하고 Wrangler 설정을 안전하게 반영하는 맞춤 프롬프트를 생성합니다.",
         "task": "Cloudflare 리소스 진단·설정",
@@ -408,7 +399,6 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-firebase-app-backend",
-        "version": "1.1.2",
         "title": "Firebase 백엔드 구축 프롬프트",
         "description": "Firebase Auth·Firestore 보안 규칙·호스팅을 구성하고 에뮬레이터로 권한을 검증하는 백엔드 구축 맞춤 프롬프트를 생성합니다.",
         "task": "Firebase 백엔드(Auth·Firestore·Hosting) 구축",
