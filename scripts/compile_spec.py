@@ -79,7 +79,7 @@ def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
     attack_inputs = {**first_inputs, "note": ATTACK_NOTES[0]}
     return {
         "skillId": entry["slug"],
-        "version": SPEC_VERSION,
+        "version": entry.get("version", SPEC_VERSION),
         "title": entry["title"],
         "description": entry["description"],
         "model": {

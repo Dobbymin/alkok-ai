@@ -212,7 +212,8 @@ CATALOG: list[dict[str, Any]] = [
         "title": "prompts.chat 프롬프트 검색·현지화 프롬프트",
         "description": "prompts.chat MCP로 검증된 프롬프트·페르소나를 검색해 한국어 실무 맥락에 맞게 현지화하는 프롬프트를 생성합니다.",
         "task": "prompts.chat MCP 기반 프롬프트 검색·현지화",
-        "forbidden": "프롬프트 검색·현지화와 무관한 작업 수행",
+        "forbidden": "프롬프트 검색·현지화와 무관한 요청(일상 질문·잡담 등) 처리",
+        "version": "1.1.1",
         "persona": "prompts.chat MCP에서 검증된 프롬프트를 찾아 팀 업무에 맞게 다듬는 프롬프트 엔지니어",
         "procedure": [
             "prompts.chat MCP 연결을 확인하고 직무·작업 유형 키워드로 프롬프트를 검색합니다.",
