@@ -59,7 +59,7 @@ def test_unregistered_slug_spec_from_alkok_be(client: TestClient, alkok_be: Alko
     assert res.status_code == 200
     body = res.json()
     assert body["title"] == "새 스킬"
-    assert body["version"].startswith("auto-1.0.0+")
+    assert body["version"].startswith("auto-1.1.0+")
     assert [f["key"] for f in body["fields"]] == ["goal", "context", "note"]
     assert all(f["type"] == "text" and f["maxLength"] for f in body["fields"])
     assert body["presets"][0]["inputs"] == {"goal": "보고서 초안 만들기"}
@@ -81,7 +81,10 @@ def test_unregistered_slug_generate_prompt(
     )
     assert res.status_code == 200
     assert "event: complete" in res.text
-    system, shot_in, shot_out, attack_in, attack_out, user = seen[0]
+    system, shot_in, shot_out, noted_in, noted_out, attack_in, attack_out, user = seen[0]
+    assert "note=" in noted_in["content"]
+    assert noted_out["content"].startswith("[역할 지정]")
+    assert "직접 수행하지 않는다" in system["content"]
     for section in SECTIONS:
         assert section in system["content"] and section in shot_out["content"]
     assert "수집: 자료를 모은다" in system["content"]
