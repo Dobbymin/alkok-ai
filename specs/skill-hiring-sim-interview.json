@@ -13,15 +13,10 @@
     {
       "key": "role",
       "label": "지원 직무",
-      "type": "select",
+      "type": "text",
       "required": true,
-      "default": "백엔드",
-      "options": [
-        "백엔드",
-        "프론트엔드",
-        "AI/데이터",
-        "풀스택"
-      ]
+      "maxLength": 30,
+      "placeholder": "예: 백엔드 개발자, 마케팅, 영업관리, 공기업 사무직"
     },
     {
       "key": "level",
