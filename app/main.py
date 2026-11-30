@@ -1,3 +1,8 @@
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +14,35 @@ from app.rate_limit.limiter import RateLimiter
 from app.routes import skills
 from app.specs.loader import SpecRegistry
 
+logger = logging.getLogger(__name__)
+
+
+async def _purge_loop(store: SqliteStore, interval: float) -> None:
+    while True:
+        try:
+            await store.purge_expired()
+        except Exception:
+            # 정리 실패가 요청 처리로 번지지 않도록 기록만 하고 다음 주기에 재시도
+            logger.exception("expired cache purge failed")
+        await asyncio.sleep(interval)
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    task = asyncio.create_task(
+        _purge_loop(app.state.store, app.state.settings.cache_purge_interval_seconds)
+    )
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        await app.state.nim.aclose()
+        app.state.store.close()
+
 
 def create_app(
     settings: Settings | None = None,
@@ -17,7 +51,7 @@ def create_app(
     nim: NimClient | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
-    app = FastAPI(title="alkok-ai")
+    app = FastAPI(title="alkok-ai", lifespan=_lifespan)
     app.state.settings = settings
     app.state.registry = registry if registry is not None else SpecRegistry.load()
     app.state.store = store if store is not None else SqliteStore(settings.sqlite_db_path)
