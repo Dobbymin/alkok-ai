@@ -20,20 +20,24 @@ def sel(key: str, label: str, options: list[str], default: str) -> dict[str, Any
     }
 
 
-def txt(key: str, label: str, max_length: int, placeholder: str) -> dict[str, Any]:
+def txt(
+    key: str, label: str, max_length: int, placeholder: str, required: bool = False
+) -> dict[str, Any]:
     return {
         "key": key,
         "label": label,
         "type": "text",
-        "required": False,
+        "required": required,
         "maxLength": max_length,
         "placeholder": placeholder,
     }
 
 
 def role_field(options: list[str] | None = None) -> dict[str, Any]:
-    opts = options or ROLES
-    return sel("role", "지원 직무", opts, opts[0])
+    """options 를 주면 개발 전용 스킬용 select, 없으면 전 직군용 자유 입력."""
+    if options:
+        return sel("role", "지원 직무", options, options[0])
+    return txt("role", "지원 직무", 30, "예: 백엔드 개발자, 마케팅, 영업관리, 공기업 사무직", True)
 
 
 def level_field() -> dict[str, Any]:
@@ -47,6 +51,7 @@ def note_field(placeholder: str) -> dict[str, Any]:
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "plugin-jobstack",
+        "version": "1.1.1",
         "title": "jobstack 취업·이직 통합 코칭 프롬프트",
         "description": "기업분석·이력서/자소서 첨삭·모의면접·지원 추적까지 jobstack 워크플로우에 맞춘 한국 취업·이직 코칭 프롬프트를 생성합니다.",
         "task": "한국 취업·이직 통합 코칭(jobstack 워크플로우)",
@@ -79,6 +84,15 @@ CATALOG: list[dict[str, Any]] = [
             note_field("예: 현재 폴더의 이력서와 공고 기준으로 진행"),
         ],
         "presets": [
+            (
+                "마케팅 신입 · 서류 작성·첨삭",
+                {
+                    "role": "마케팅",
+                    "level": "신입/인턴",
+                    "stage": "서류 작성·첨삭",
+                    "employer": "일반 기업",
+                },
+            ),
             (
                 "백엔드 신입 · 전체 워크플로우",
                 {
@@ -201,7 +215,7 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "문제는 직접 풀이하지 않고 선별 기준·학습 순서·점검 방법만 제시합니다.",
         "fields": [
-            role_field(),
+            role_field(ROLES),
             sel("lang", "주력 언어", ["Python", "Java", "TypeScript", "C++"], "Python"),
             sel("platform", "연습 플랫폼", ["프로그래머스", "리트코드", "백준"], "프로그래머스"),
             level_field(),
@@ -289,7 +303,7 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "지적은 포트폴리오 내 근거 위치와 함께 제시하고 개선 제안 3개 이상으로 마무리합니다.",
         "fields": [
-            role_field(),
+            role_field(ROLES),
             level_field(),
             sel(
                 "project_type",
@@ -340,7 +354,7 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "각 항목 1~4점(평균 2.5점 이상 PASS)으로 채점하고 개선 포인트를 알려주며, 구두 라이브 진행 없이 코드 제출 기반으로만 진행합니다.",
         "fields": [
-            role_field(),
+            role_field(ROLES),
             sel("lang", "주력 언어", ["Python", "Java", "TypeScript", "C++"], "Python"),
             sel("level", "난이도", LEVELS, LEVELS[0]),
             sel("mode", "출제 유형", ["알고리즘", "SQL", "실무 코딩", "사전 과제"], "알고리즘"),
@@ -501,7 +515,7 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "말투는 일관되게 유지하되 근거 없는 비난 없이 구체적 수정 방향을 제시합니다.",
         "fields": [
-            role_field(),
+            role_field(ROLES),
             level_field(),
             sel(
                 "section",
@@ -537,7 +551,7 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "criteria": "근거 없는 슬라이드는 만들지 않고, 슬라이드마다 사용한 자료 출처를 표기합니다.",
         "fields": [
-            role_field(),
+            role_field(ROLES),
             level_field(),
             sel("design", "디자인 무드", ["자동", "미니멀", "다크 테크", "에디토리얼"], "자동"),
             sel(

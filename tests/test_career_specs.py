@@ -4,7 +4,12 @@ import httpx
 import pytest
 
 from app.nim.client import NimClient
-from app.specs.loader import DEFAULT_SPECS_DIR, SkillSpec, SpecRegistry
+from app.specs.loader import (
+    DEFAULT_SPECS_DIR,
+    InvalidInputError,
+    SkillSpec,
+    SpecRegistry,
+)
 from scripts._common import generate
 from scripts.compile_spec import CATALOG, OUT_OF_SCOPE, SECTIONS, build_spec, render
 from scripts.smoke_test import attack_cases, normal_cases
@@ -85,7 +90,15 @@ def test_presets_and_defaults_are_valid(registry: SpecRegistry) -> None:
         assert 2 <= len(spec.presets) <= 3
         for preset in spec.presets:
             spec.normalize_inputs(preset.inputs)
-        spec.normalize_inputs({})
+
+
+def test_free_text_role_accepts_non_dev_and_rejects_blank(registry: SpecRegistry) -> None:
+    spec = registry.get("plugin-jobstack")
+    assert spec is not None
+    assert spec.normalize_inputs({"role": "영업관리"})["role"] == "영업관리"
+    for bad in ("   ", "x" * 31):
+        with pytest.raises(InvalidInputError):
+            spec.normalize_inputs({"role": bad})
 
 
 def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
@@ -128,7 +141,7 @@ def _nim(content: str) -> NimClient:
 
 async def test_generate_helper_statuses(registry: SpecRegistry) -> None:
     spec = all_specs(registry)[0]
-    case = spec.normalize_inputs({})
+    case = normal_cases(spec)[-1]
     assert (await generate(_nim("[OUT_OF_SCOPE]"), spec, ["m"], case))[0] == "rejected"
     status, text, _ = await generate(_nim("[역할 지정] 본문"), spec, ["m"], case)
     assert (status, text) == ("ok", "[역할 지정] 본문")
