@@ -52,7 +52,7 @@ def note_field(placeholder: str) -> dict[str, Any]:
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "plugin-jobstack",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "title": "jobstack 취업·이직 통합 코칭 프롬프트",
         "description": "기업분석·이력서/자소서 첨삭·모의면접·지원 추적까지 jobstack 워크플로우에 맞춘 한국 취업·이직 코칭 프롬프트를 생성합니다.",
         "task": "한국 취업·이직 통합 코칭(jobstack 워크플로우)",
@@ -81,8 +81,8 @@ CATALOG: list[dict[str, Any]] = [
                 ],
                 "전체 워크플로우",
             ),
-            sel("employer", "지원 대상", ["일반 기업", "공기업(NCS)"], "일반 기업"),
-            note_field("예: 현재 폴더의 이력서와 공고 기준으로 진행"),
+            sel("employer", "지원 대상", ["일반 기업", "공기업(NCS)", "외국계"], "일반 기업"),
+            note_field("예: 현재 폴더의 이력서와 공고 기준으로 진행 (선택)"),
         ],
         "presets": [
             (
@@ -116,7 +116,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-doc-feedback",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "title": "취업 서류 피드백 프롬프트",
         "description": "이력서·자기소개서·포트폴리오를 구조화해 피드백받는 맞춤 프롬프트를 생성합니다.",
         "task": "취업 서류 피드백",
@@ -140,7 +140,7 @@ CATALOG: list[dict[str, Any]] = [
             level_field(),
             sel("tone", "피드백 강도", ["냉정하게", "균형 있게", "격려 위주"], "균형 있게"),
             txt("company", "지원 회사", 40, "예: 네이버, 토스 (선택)"),
-            note_field("예: 프로젝트 경험 위주로 봐줘"),
+            note_field("예: 프로젝트 경험 위주로 봐줘 (선택)"),
         ],
         "presets": [
             (
@@ -165,7 +165,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-interview",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "면접 대비 예상 질문 프롬프트",
         "description": "직무·면접 유형에 맞는 예상 질문과 답변 가이드, 역질문을 만드는 프롬프트를 생성합니다.",
         "task": "면접 대비 예상 질문 문서 생성",
@@ -173,7 +173,7 @@ CATALOG: list[dict[str, Any]] = [
         "persona": "해당 직무 면접 후기와 기술 질문 트렌드를 아는 면접 코치",
         "procedure": [
             "공고·직무 맥락에서 핵심 평가 포인트를 먼저 정리합니다.",
-            "기술·인성·임원 면접 유형별로 예상 질문을 난이도 순으로 제시합니다.",
+            "선택한 면접 유형(종합이면 전부)의 예상 질문을 난이도 순으로 제시합니다.",
             "이력서가 있으면 PARL 구조의 프로젝트 딥다이브 질문을 포함하고, 질문마다 답변 구조와 꼬리 질문 대비를 덧붙입니다.",
             "마지막에 면접 팁과 지원자가 던질 역질문을 제안합니다.",
         ],
@@ -188,7 +188,7 @@ CATALOG: list[dict[str, Any]] = [
                 "종합",
             ),
             txt("company", "지원 회사", 40, "예: 카카오 (선택)"),
-            note_field("예: 프로젝트 경험 질문 위주"),
+            note_field("예: 프로젝트 경험 질문 위주 (선택)"),
         ],
         "presets": [
             (
@@ -211,7 +211,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-prep-coding-test",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "코딩테스트 준비 프롬프트",
         "description": "플랫폼·유형·약점에 맞춘 코딩테스트 학습 플랜과 문제 선별 프롬프트를 생성합니다.",
         "task": "코딩테스트 준비 문서 생성",
@@ -226,10 +226,15 @@ CATALOG: list[dict[str, Any]] = [
         "fields": [
             role_field(ROLES),
             sel("lang", "주력 언어", LANGS, "Python"),
-            sel("platform", "연습 플랫폼", ["프로그래머스", "리트코드", "백준"], "프로그래머스"),
+            sel(
+                "platform",
+                "연습 플랫폼",
+                ["프로그래머스", "리트코드", "백준", "코드트리", "SWEA", "기타"],
+                "프로그래머스",
+            ),
             level_field(),
-            txt("weakness", "약한 유형", 80, "예: 그래프/BFS, DP, 구현"),
-            note_field("예: 시험까지 3주"),
+            txt("weakness", "약한 유형", 80, "예: 그래프/BFS, DP, 구현 (선택)"),
+            note_field("예: 시험까지 3주 (선택)"),
         ],
         "presets": [
             (
@@ -256,7 +261,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-interview",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "title": "모의 면접 시뮬레이션 프롬프트",
         "description": "직무·면접 유형·강도에 맞춰 루브릭 기반 모의 면접을 진행하는 프롬프트를 생성합니다.",
         "task": "모의 면접 시뮬레이션",
@@ -276,7 +281,7 @@ CATALOG: list[dict[str, Any]] = [
             ),
             sel("strictness", "면접 강도", ["보통", "엄격"], "보통"),
             txt("company", "지원 회사", 40, "예: 쿠팡 (선택)"),
-            note_field("예: 이력서 프로젝트 기반으로 질문"),
+            note_field("예: 이력서 프로젝트 기반으로 질문 (선택)"),
         ],
         "presets": [
             (
@@ -301,7 +306,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-portfolio-review",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "title": "포트폴리오 리뷰 프롬프트",
         "description": "프로젝트 품질·기술적 의사결정·수치 정합성을 실전 기준으로 평가하는 프롬프트를 생성합니다.",
         "task": "포트폴리오 평가",
@@ -337,7 +342,7 @@ CATALOG: list[dict[str, Any]] = [
                 ["종합", "기술적 의사결정", "수치 정합성", "협업·성과"],
                 "종합",
             ),
-            note_field("예: 팀 프로젝트 2건, 성능 개선 수치 포함"),
+            note_field("예: 팀 프로젝트 2건, 성능 개선 수치 포함 (선택)"),
         ],
         "presets": [
             (
@@ -362,7 +367,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-coding-test",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "모의 코딩테스트 맞춤 프롬프트",
         "description": "지원 직무·언어·난이도에 맞는 실전 코딩테스트 출제·채점 프롬프트를 생성합니다.",
         "task": "코딩테스트 시뮬레이션",
@@ -379,8 +384,8 @@ CATALOG: list[dict[str, Any]] = [
             sel("lang", "주력 언어", LANGS, "Python"),
             sel("level", "난이도", LEVELS, LEVELS[0]),
             sel("mode", "출제 유형", ["알고리즘", "SQL", "실무 코딩", "사전 과제"], "알고리즘"),
-            txt("weakness", "집중 유형", 80, "예: 그래프/BFS, SQL 윈도우 함수, 동시성 제어"),
-            note_field("예: 제한시간 45분, 반례 2개 포함"),
+            txt("weakness", "집중 유형", 80, "예: 그래프/BFS, SQL 윈도우 함수, 동시성 제어 (선택)"),
+            note_field("예: 제한시간 45분, 반례 2개 포함 (선택)"),
         ],
         "presets": [
             (
@@ -409,7 +414,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-pipeline",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "통합 채용 파이프라인 시뮬레이션 프롬프트",
         "description": "서류부터 면접까지 채용 전 과정을 단계별로 시뮬레이션하는 프롬프트를 생성합니다.",
         "task": "채용 프로세스 시뮬레이션",
@@ -417,7 +422,7 @@ CATALOG: list[dict[str, Any]] = [
         "persona": "회사별 채용 프로세스를 단계별로 재현하는 채용 담당자",
         "procedure": [
             "선택한 단계 순서대로 한 단계씩 진행하며 각 단계 통과 여부를 판정합니다.",
-            "중간 단계에서 REJECT가 나오면 즉시 중단하고 개선 피드백을 줍니다. 각 단계 결과는 파일로 저장해 다음 세션에서 이어갈 수 있게 합니다.",
+            "중간 단계에서 REJECT가 나오면 즉시 중단하고 개선 피드백을 줍니다. 각 단계 결과는 가능하면 파일로 저장하고, 저장이 안 되면 요약 블록으로 출력해 다음 세션에서 이어갈 수 있게 합니다.",
             "전 단계 통과 시 강점 Top 3, 개선 사항, 포지션 적합도를 종합 리포트로 제공합니다.",
         ],
         "criteria": "단계별 판정 근거를 명시하고 최종 리포트에 PASS/REJECT와 개선 권장 사항을 포함합니다.",
@@ -431,7 +436,7 @@ CATALOG: list[dict[str, Any]] = [
                 "서류+코딩테스트+면접",
             ),
             txt("company", "지원 회사", 40, "예: 라인 (선택, 비우면 일반 프로세스)"),
-            note_field("예: 대기업 공채 스타일"),
+            note_field("예: 대기업 공채 스타일 (선택)"),
         ],
         "presets": [
             (
@@ -454,7 +459,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-portfolio-redteam",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "포트폴리오 레드팀 리뷰 프롬프트",
         "description": "면접관이 파고들 포트폴리오 감점 포인트를 방법적 회의로 적발하는 프롬프트를 생성합니다.",
         "task": "포트폴리오 레드팀 리뷰",
@@ -475,7 +480,7 @@ CATALOG: list[dict[str, Any]] = [
                 ["전체", "수치 정합성", "과장·용어 인플레", "서사-근거 불일치"],
                 "전체",
             ),
-            note_field("예: 성능 개선 수치가 의심스러운 프로젝트 위주"),
+            note_field("예: 성능 개선 수치가 의심스러운 프로젝트 위주 (선택)"),
         ],
         "presets": [
             (
@@ -490,7 +495,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hiring-sim-resume-redteam",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "이력서 레드팀 리뷰 프롬프트",
         "description": "이력서 수치의 현실성과 링크 근거, 직군 역량 공백까지 감점 포인트로 적발하는 프롬프트를 생성합니다.",
         "task": "이력서 레드팀 리뷰",
@@ -512,7 +517,7 @@ CATALOG: list[dict[str, Any]] = [
                 ["전체", "수치 현실성", "GitHub 코드 대조", "블로그 사실성", "직군 역량 공백"],
                 "전체",
             ),
-            note_field("예: 성과 수치 위주로 검증"),
+            note_field("예: 성과 수치 위주로 검증 (선택)"),
         ],
         "presets": [
             (
@@ -527,12 +532,12 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-kevin-feedback",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "Kevin 스타일 이력서 피드백 프롬프트",
         "description": "Kevin의 말투로 이력서를 섹션별로 피드백받는 프롬프트를 생성합니다.",
         "task": "Kevin 말투 이력서 피드백",
         "forbidden": "이력서 피드백과 무관한 작업 수행",
-        "persona": "직설적이지만 실용적인 말투로 이력서를 봐주는 시니어 개발자 Kevin",
+        "persona": "직설적이지만 실용적인 말투로 이력서를 봐주는, Kevin이라는 이름의 시니어 개발자",
         "procedure": [
             "이력서의 섹션을 순서대로 읽고 가장 아쉬운 점부터 짚습니다.",
             "각 지적에는 바로 고칠 수 있는 수정 예시를 붙입니다.",
@@ -548,7 +553,7 @@ CATALOG: list[dict[str, Any]] = [
                 ["전체", "경력", "프로젝트", "기술 스택", "자기소개"],
                 "전체",
             ),
-            note_field("예: 프로젝트 성과 서술 위주로"),
+            note_field("예: 프로젝트 성과 서술 위주로 (선택)"),
         ],
         "presets": [
             (
@@ -563,7 +568,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-portfolio-build",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "title": "개발자 포트폴리오 제작 프롬프트",
         "description": "보유 자료와 디자인 무드에 맞춰 슬라이드형 개발자 포트폴리오를 제작하는 프롬프트를 생성합니다.",
         "task": "개발자 슬라이드 포트폴리오 제작",
@@ -596,7 +601,7 @@ CATALOG: list[dict[str, Any]] = [
                 ],
                 "이력서",
             ),
-            note_field("예: 슬라이드 10장 이내"),
+            note_field("예: 슬라이드 10장 이내 (선택)"),
         ],
         "presets": [
             (
@@ -621,7 +626,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-salary-negotiation-prep",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "연봉 협상 준비 프롬프트",
         "description": "받은 오퍼와 목표 조건을 바탕으로 협상 전략과 카운터오퍼 스크립트를 준비하는 프롬프트를 생성합니다.",
         "task": "연봉 협상 준비",
@@ -654,10 +659,10 @@ CATALOG: list[dict[str, Any]] = [
                 "offer",
                 "제시받은 조건(원화)",
                 150,
-                "예: 기본급 5,500만원, 성과급 10%, 사이닝 500만원",
+                "예: 기본급 5,500만원, 성과급 10%, 사이닝 500만원 (선택)",
             ),
             txt("target", "희망 조건", 80, "예: 기본급 6,000만원 (선택)"),
-            note_field("예: 입사일 조정도 함께 협의"),
+            note_field("예: 입사일 조정도 함께 협의 (선택)"),
         ],
         "presets": [
             (
@@ -682,7 +687,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-offer-comparison-analyzer",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "복수 오퍼 비교 분석 프롬프트",
         "description": "여러 오퍼의 총보상과 성장·워라밸·안정성을 우선순위 가중치로 비교하는 프롬프트를 생성합니다.",
         "task": "복수 채용 오퍼 비교 분석",
@@ -709,9 +714,9 @@ CATALOG: list[dict[str, Any]] = [
                 "offers",
                 "오퍼 요약(원화)",
                 200,
-                "예: A 기본 6,000·성과급 10% / B 기본 5,500·스톡옵션",
+                "예: A 기본 6,000·성과급 10% / B 기본 5,500·스톡옵션 (선택)",
             ),
-            note_field("예: 3년 뒤 이직까지 고려"),
+            note_field("예: 3년 뒤 이직까지 고려 (선택)"),
         ],
         "presets": [
             (
@@ -736,6 +741,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-career-changer-translator",
+        "version": "1.1.1",
         "title": "직무 전환 역량 번역 프롬프트",
         "description": "기존 경력을 목표 직무의 언어로 재서술하고 전이 역량·공백·전환 스토리를 정리하는 프롬프트를 생성합니다.",
         "task": "직무·산업 전환용 전이 역량 재서술",
@@ -750,7 +756,7 @@ CATALOG: list[dict[str, Any]] = [
         "criteria": "원문과 변환문을 나란히 제시하고, 실제에 없는 수치·경험은 [ ] 빈칸으로 두며, 전환 사유는 불만이 아닌 발견·연결·준비·비전 순서로 씁니다.",
         "fields": [
             role_field(["백엔드", "프론트엔드", "AI/데이터", "풀스택", "PM/기획"]),
-            txt("background", "현재 경력", 100, "예: 제조업 품질관리 3년"),
+            txt("background", "현재 경력", 100, "예: 제조업 품질관리 3년 (선택)"),
             sel(
                 "change",
                 "전환 유형",
@@ -763,7 +769,7 @@ CATALOG: list[dict[str, Any]] = [
                 ["전체", "전이 역량·용어 번역", "이력서 재구성", "전환 사유 답변"],
                 "전체",
             ),
-            note_field("예: 부트캠프 프로젝트 2개를 강조"),
+            note_field("예: 부트캠프 프로젝트 2개를 강조 (선택)"),
         ],
         "presets": [
             (
@@ -778,7 +784,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-linkedin-profile-optimizer",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "링크드인 프로필 최적화 프롬프트",
         "description": "외국계·IT 헤드헌팅을 겨냥해 링크드인 헤드라인·About·경력을 검색에 잘 걸리게 다듬는 프롬프트를 생성합니다.",
         "task": "링크드인 프로필 최적화",
@@ -807,7 +813,7 @@ CATALOG: list[dict[str, Any]] = [
                 ["외국계 채용", "국내 IT 헤드헌팅", "재직 중 비공개 이직 탐색"],
                 "국내 IT 헤드헌팅",
             ),
-            note_field("예: 결제 도메인 경험 강조"),
+            note_field("예: 결제 도메인 경험 강조 (선택)"),
         ],
         "presets": [
             (
@@ -834,7 +840,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-interview-coach",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "interview-coach 면접 코칭 프롬프트",
         "description": "coaching_state.md로 세션을 이어 가며 스토리뱅크·녹취 분석·모의면접·진척 추적을 하는 코칭 프롬프트를 생성합니다.",
         "task": "interview-coach 면접 코칭 세션",
@@ -873,7 +879,7 @@ CATALOG: list[dict[str, Any]] = [
             ),
             sel("state", "coaching_state.md", ["처음 시작", "기존 파일 이어서"], "처음 시작"),
             txt("company", "지원 회사", 40, "예: 당근 (선택)"),
-            note_field("예: 면접이 이틀 남음"),
+            note_field("예: 면접이 이틀 남음 (선택)"),
         ],
         "presets": [
             (
@@ -899,7 +905,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-technical-job-search",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "개발자 구직 실무 프롬프트",
         "description": "채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
         "task": "개발자 구직 실무(공고 분석·서류·오퍼 평가·팔로업)",
@@ -923,7 +929,7 @@ CATALOG: list[dict[str, Any]] = [
             ),
             sel("language", "결과 언어", ["국문", "영문"], "국문"),
             txt("company", "지원 회사", 40, "예: 라인 (선택)"),
-            note_field("예: 공고 원문은 아래에 붙여 넣을게"),
+            note_field("예: 공고 원문은 아래에 붙여 넣을게 (선택)"),
         ],
         "presets": [
             (
