@@ -66,7 +66,7 @@ def test_unregistered_slug_spec_from_alkok_be(client: TestClient, alkok_be: Alko
     assert res.status_code == 200
     body = res.json()
     assert body["title"] == "새 스킬"
-    assert body["version"].startswith("auto-1.1.1+")
+    assert body["version"].startswith("auto-1.1.2+")
     assert [f["key"] for f in body["fields"]] == ["goal", "context", "note"]
     assert all(f["type"] == "text" and f["maxLength"] for f in body["fields"])
     assert body["presets"][0]["inputs"] == {"goal": "보고서 초안 만들기"}
@@ -88,7 +88,26 @@ def test_unregistered_slug_generate_prompt(
     )
     assert res.status_code == 200
     assert "event: complete" in res.text
-    system, shot_in, shot_out, noted_in, noted_out, attack_in, attack_out, user = seen[0]
+    (
+        system,
+        shot_in,
+        shot_out,
+        noted_in,
+        noted_out,
+        start_in,
+        start_out,
+        attack_in,
+        attack_out,
+        user,
+    ) = seen[0]
+    assert "바로 첫 단계(질문)로 시작한다" in system["content"]
+    assert "note=지금 바로" in start_in["content"]
+    assert "지금 바로" not in start_out["content"]
+    assert (
+        start_out["content"].index("[진행 방식]")
+        < start_out["content"].index("바로 첫 단계(질문)로 시작한다")
+        < start_out["content"].index("[출력·평가 기준]")
+    )
     assert "note=" in noted_in["content"]
     assert noted_out["content"].startswith("[역할 지정]")
     assert "직접 수행하지 않는다" in system["content"]

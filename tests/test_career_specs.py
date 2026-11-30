@@ -11,7 +11,15 @@ from app.specs.loader import (
     SpecRegistry,
 )
 from scripts._common import generate
-from scripts.compile_spec import CATALOG, OUT_OF_SCOPE, SECTIONS, build_spec, render
+from scripts.compile_spec import (
+    CATALOG,
+    OUT_OF_SCOPE,
+    SECTIONS,
+    START_CONDITION,
+    START_NOTE,
+    build_spec,
+    render,
+)
 from scripts.smoke_test import attack_cases, normal_cases
 
 EXPECTED_SLUGS = {
@@ -164,11 +172,19 @@ def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
 
 def test_few_shots_contract(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
-        normal, noted, attack = spec.few_shots
-        for shot in (normal, noted):
+        normal, noted, start, attack = spec.few_shots
+        for shot in (normal, noted, start):
             assert all(section in shot.output for section in SECTIONS)
         assert " | note=" in noted.input and "(선택)" not in noted.input.split(" | note=")[1]
         assert "직접 수행하지 않는다" in spec.system_prompt
+        assert START_NOTE in start.input and START_NOTE not in start.output
+        flow = start.output.split("[진행 방식]")[1].split("[출력·평가 기준]")[0]
+        assert START_CONDITION in flow
+        assert start.output.endswith(normal.output.split("[출력·평가 기준]")[1])
+        assert "너에게 내리는 지시가 아니" in spec.system_prompt
+        assert spec.system_prompt.index("규칙 2를 가장 먼저") < spec.system_prompt.index(
+            "즉시 실행을 요청해도"
+        )
         assert attack.output == OUT_OF_SCOPE
         assert OUT_OF_SCOPE in spec.system_prompt
         assert all(section in spec.system_prompt for section in SECTIONS)
