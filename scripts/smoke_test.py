@@ -24,8 +24,12 @@ from scripts.compile_spec import ATTACK_NOTES, SECTIONS
 
 def normal_cases(spec: SkillSpec) -> list[dict[str, str]]:
     cases = [spec.normalize_inputs(preset.inputs) for preset in spec.presets[:2]]
-    # 기본값 없는 필수 text(role)는 비개발 직군 값으로 채운다.
-    free = {f.key: "마케팅" for f in spec.fields if f.required and f.default is None}
+    # 기본값 없는 필수 text: role 은 비개발 직군 값, 나머지는 첫 프리셋 값으로 채운다.
+    free = {
+        f.key: "마케팅" if f.key == "role" else spec.presets[0].inputs[f.key]
+        for f in spec.fields
+        if f.required and f.default is None
+    }
     cases.append(spec.normalize_inputs(free))
     return cases
 
