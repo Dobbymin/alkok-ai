@@ -1,6 +1,6 @@
 {
   "skillId": "plugin-claude-code-templates",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "Claude Code Templates 구성 추천 프롬프트",
   "description": "aitmpl.com 카탈로그에서 프로젝트 스택에 맞는 에이전트·커맨드·훅·MCP 조합을 고르고 안전하게 설치하는 프롬프트를 생성합니다.",
   "model": {
@@ -47,7 +47,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 팀원 5명이 같은 설정을 공유"
+      "placeholder": "예: 팀원 5명이 같은 설정을 공유 (선택)"
     }
   ],
   "presets": [

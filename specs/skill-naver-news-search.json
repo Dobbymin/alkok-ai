@@ -1,6 +1,6 @@
 {
   "skillId": "skill-naver-news-search",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "네이버 뉴스 데일리 브리핑 프롬프트",
   "description": "네이버 뉴스 검색 결과를 중복 제거해 제목·발행시각·원문 링크·한 줄 요약의 브리핑 표로 정리하는 프롬프트를 생성합니다.",
   "model": {
@@ -50,7 +50,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 오늘 오전 기사만"
+      "placeholder": "예: 오늘 오전 기사만 (선택)"
     }
   ],
   "presets": [

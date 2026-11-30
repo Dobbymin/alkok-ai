@@ -1,6 +1,6 @@
 {
   "skillId": "skill-real-estate-search",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "국토부 실거래가 시세 비교 프롬프트",
   "description": "국토교통부 실거래가 데이터로 지역·유형·기간별 매매·전월세 거래를 조회해 면적별 시세 비교표를 만드는 프롬프트를 생성합니다.",
   "model": {
@@ -61,7 +61,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 전용 59㎡·84㎡만"
+      "placeholder": "예: 전용 59㎡·84㎡만 (선택)"
     }
   ],
   "presets": [
