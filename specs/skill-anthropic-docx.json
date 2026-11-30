@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-docx",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "Word 문서 생성·변경추적 편집 프롬프트",
   "description": "Word(.docx) 문서를 목차·머리글·표·변경 내용 추적을 유지한 채 생성·편집하는 docx 스킬 실행 프롬프트를 생성합니다.",
   "model": {
@@ -49,7 +49,8 @@
       "options": [
         "표지·목차 포함",
         "본문만",
-        "머리글·쪽번호 포함"
+        "머리글·쪽번호 포함",
+        "표지·목차 + 머리글·쪽번호"
       ]
     },
     {
@@ -58,7 +59,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 5조 지체상금 문구만 수정"
+      "placeholder": "예: 5조 지체상금 문구만 수정 (선택)"
     }
   ],
   "presets": [

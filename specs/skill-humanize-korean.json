@@ -1,6 +1,6 @@
 {
   "skillId": "skill-humanize-korean",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "title": "AI 글 사람처럼 윤문하기 프롬프트",
   "description": "AI가 쓴 한국어 초안의 번역투·기계적 대구·뻔한 관용구를 사실과 숫자는 그대로 둔 채 사람이 쓴 글처럼 다듬는 프롬프트를 생성합니다.",
   "model": {
@@ -57,7 +57,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 업계 용어는 영어 그대로 둬줘"
+      "placeholder": "예: 업계 용어는 영어 그대로 둬줘 (선택)"
     }
   ],
   "presets": [
