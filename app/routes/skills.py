@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from app.cache.sqlite_store import CACHE_TTL_SECONDS, SqliteStore
+from app.guardrail.output_tail import trim_output
 from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
 from app.nim.client import NimClient, UpstreamUnavailableError
 from app.rate_limit.limiter import RateLimitedError, RateLimiter, extract_client_ip, hash_ip
@@ -154,10 +155,15 @@ async def generate_prompt(
         passed = False
         parts: list[str] = []
         used_model = models[0]
+        finish_reasons: list[str] = []
         try:
             async with limiter.upstream_slot():
                 stream = nim.stream_with_fallback(
-                    models, messages, spec.model.temperature, spec.model.max_tokens
+                    models,
+                    messages,
+                    spec.model.temperature,
+                    spec.model.max_tokens,
+                    finish_reasons,
                 )
                 async with aclosing(stream):
                     async for used_model, delta in stream:
@@ -187,8 +193,9 @@ async def generate_prompt(
                 yield sse_event("rejected", {"code": "OUT_OF_SCOPE", "message": REJECTED_MESSAGE})
                 return
 
-            final_text = "".join(parts).strip()
-            if not final_text:
+            # 클라이언트는 chunk 로 본 텍스트를 complete 의 prompt 로 교체한다.
+            final_text = trim_output("".join(parts))
+            if final_text is None:
                 await log("error", used_model, elapsed_ms())
                 yield sse_event(
                     "error", {"code": "UPSTREAM_UNAVAILABLE", "message": UNAVAILABLE_MESSAGE}
@@ -196,9 +203,10 @@ async def generate_prompt(
                 return
 
             latency = elapsed_ms()
-            await store.set(
-                cache_key, slug, spec.version, final_text, used_model, CACHE_TTL_SECONDS
-            )
+            if "length" not in finish_reasons:
+                await store.set(
+                    cache_key, slug, spec.version, final_text, used_model, CACHE_TTL_SECONDS
+                )
             await log("generated", used_model, latency)
             yield sse_event(
                 "complete",

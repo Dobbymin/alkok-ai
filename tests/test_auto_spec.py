@@ -39,7 +39,8 @@ def be_ok(meta: dict[str, Any] = META) -> httpx.Response:
 
 
 def nim_ok(request: httpx.Request) -> httpx.Response:
-    payload = json.dumps({"choices": [{"delta": {"content": "[역할 지정]\n본문"}}]})
+    content = "[역할 지정]\n[입력 조건]\n[진행 방식]\n[출력·평가 기준]\n본문"
+    payload = json.dumps({"choices": [{"delta": {"content": content}}]})
     return httpx.Response(200, content=f"data: {payload}\n\ndata: [DONE]\n\n".encode())
 
 

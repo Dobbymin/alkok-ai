@@ -39,13 +39,19 @@ class NimClient:
         messages: list[dict[str, str]],
         temperature: float = 0.2,
         max_tokens: int = 700,
+        finish_reasons: list[str] | None = None,
     ) -> AsyncGenerator[tuple[str, str]]:
-        """(model, delta) 를 순서대로 yield. 첫 토큰 전 실패(429/5xx/TTFT 초과)만 폴백한다."""
+        """(model, delta) 를 순서대로 yield. 첫 토큰 전 실패(429/5xx/TTFT 초과)만 폴백한다.
+
+        finish_reasons 를 주면 업스트림이 보고한 finish_reason 을 담는다.
+        """
         for model in models:
             stack = AsyncExitStack()
             try:
                 async with asyncio.timeout(self._ttft_timeout):
-                    deltas = await self._open(stack, model, messages, temperature, max_tokens)
+                    deltas = await self._open(
+                        stack, model, messages, temperature, max_tokens, finish_reasons
+                    )
                     first = await anext(deltas, None)
                 if first is None:
                     raise _ModelFailedError("empty stream")
@@ -70,6 +76,7 @@ class NimClient:
         messages: list[dict[str, str]],
         temperature: float,
         max_tokens: int,
+        finish_reasons: list[str] | None,
     ) -> AsyncIterator[str]:
         body: dict[str, Any] = {
             "model": model,
@@ -84,10 +91,12 @@ class NimClient:
         )
         if response.status_code != 200:
             raise _ModelFailedError(f"status {response.status_code}")
-        return _parse_deltas(response)
+        return _parse_deltas(response, finish_reasons)
 
 
-async def _parse_deltas(response: httpx.Response) -> AsyncIterator[str]:
+async def _parse_deltas(
+    response: httpx.Response, finish_reasons: list[str] | None
+) -> AsyncIterator[str]:
     async for line in response.aiter_lines():
         if not line.startswith("data:"):
             continue
@@ -100,6 +109,9 @@ async def _parse_deltas(response: httpx.Response) -> AsyncIterator[str]:
             continue
         if not choices:
             continue
+        reason = choices[0].get("finish_reason")
+        if reason and finish_reasons is not None:
+            finish_reasons.append(reason)
         content = (choices[0].get("delta") or {}).get("content")
         if content:
             yield content
