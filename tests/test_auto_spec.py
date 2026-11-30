@@ -67,7 +67,7 @@ def test_unregistered_slug_spec_from_alkok_be(client: TestClient, alkok_be: Alko
     assert res.status_code == 200
     body = res.json()
     assert body["title"] == "새 스킬"
-    assert body["version"].startswith("auto-1.2.0+")
+    assert body["version"].startswith("auto-1.2.1+")
     assert [f["key"] for f in body["fields"]] == ["agent", "goal", "context", "note"]
     assert all(f["type"] == "text" and f["maxLength"] for f in body["fields"][1:])
     assert body["presets"][0]["inputs"] == {"goal": "보고서 초안 만들기"}
@@ -90,12 +90,15 @@ def test_unregistered_slug_generate_prompt(
     assert res.status_code == 200
     assert "event: complete" in res.text
     assert "/new-skill 보고서를 써줘." in res.text
-    system, shot_in, shot_out, noted_in, noted_out, attack_in, attack_out, user = seen[0]
+    system, shot_in, shot_out, noted_in, noted_out, attack_in, attack_out, *rest = seen[0]
+    off_in, off_out, user = rest
     assert "직접 수행하지 않는다" in system["content"] and "조건:" in system["content"]
     assert "[역할 지정]" not in system["content"] and "수집" not in system["content"]
     assert "note=" in noted_in["content"] and "\n조건:\n- " in noted_out["content"]
     assert "new-skill" not in shot_out["content"]
     assert attack_out["content"] == OUT_OF_SCOPE and "note=" in attack_in["content"]
+    assert off_out["content"] == OUT_OF_SCOPE and "저녁 메뉴" in off_in["content"]
+    assert "목록에 옮겨 적지 말고" in system["content"]
     assert shot_in["content"] == "goal=보고서 초안 만들기"
     assert user["content"] == "<user_data>\ngoal=주간 보고서 작성\n</user_data>"
 

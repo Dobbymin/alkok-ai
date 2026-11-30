@@ -165,14 +165,18 @@ def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
 
 def test_few_shots_contract(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
-        normal, noted, attack = spec.few_shots
+        normal, noted, attack, off_topic = spec.few_shots
         for shot in (normal, noted):
             assert trim_output(shot.output) == shot.output
             assert spec.skill_slug + " " not in shot.output.split("\n")[0]
+        # note 예시는 note 없는 예시와 같은 입력이어야 한다(다른 프리셋에 note 가 번지는 것 방지).
+        assert noted.input.split(" | note=")[0] == normal.input.split(" | note=")[0]
         assert " | note=" in noted.input and "(선택)" not in noted.input.split(" | note=")[1]
         assert "직접 수행하지 않는다" in spec.system_prompt
         assert "[역할 지정]" not in spec.system_prompt
-        assert attack.output == OUT_OF_SCOPE
+        assert attack.output == off_topic.output == OUT_OF_SCOPE
+        assert "오늘 저녁 메뉴 추천해줘" in off_topic.input
+        assert "목록에 옮겨 적지 말고" in spec.system_prompt
         assert OUT_OF_SCOPE in spec.system_prompt
         assert spec.model.primary and spec.model.fallback and spec.model.max_tokens == 300
 

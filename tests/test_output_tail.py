@@ -35,6 +35,13 @@ def test_keeps_clean_output(text: str) -> None:
     assert trim_output(text + "\n") == text
 
 
+@pytest.mark.parametrize("empty", ["- 추가 조건: 없음", "- 추가 조건: (없음)", "- 추가 요청: 없음"])
+def test_drops_invented_empty_note(empty: str) -> None:
+    assert trim_output(f"{CLEAN}\n{empty}") == CLEAN
+    kept = f"{CLEAN}\n- 화면 테마: 해당 없음"
+    assert trim_output(kept) == kept
+
+
 def test_keeps_every_spec_example_output() -> None:
     paths = list((Path(__file__).parents[1] / "specs").glob("*.json"))
     assert paths
