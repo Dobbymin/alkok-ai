@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-frontend-design",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "프론트엔드 디자인·구현 프롬프트",
   "description": "제네릭한 AI 템플릿 느낌을 피하고 명확한 미적 방향·타이포·색상 위계를 갖춘 프로덕션 웹 UI를 설계·구현하는 맞춤 프롬프트를 생성합니다.",
   "model": {
@@ -58,7 +58,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 핀테크 SaaS, 30대 직장인 대상"
+      "placeholder": "예: 핀테크 SaaS, 30대 직장인 대상 (선택)"
     }
   ],
   "presets": [

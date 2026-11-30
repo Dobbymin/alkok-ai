@@ -10,6 +10,7 @@ from scripts.career_catalog import note_field, sel, txt
 CATALOG: list[dict[str, Any]] = [
     {
         "slug": "skill-git-pr-workflow",
+        "version": "1.1.1",
         "title": "Git PR 워크플로우 프롬프트",
         "description": "이슈 기반 브랜치·커밋 규약·Pre-PR 품질 게이트·시크릿 스캔·PR 생성까지 표준 절차를 따르는 맞춤 프롬프트를 생성합니다.",
         "task": "Git 브랜치·커밋·PR 워크플로우 안내",
@@ -31,7 +32,7 @@ CATALOG: list[dict[str, Any]] = [
             ),
             sel("merge", "머지 방식", ["squash", "rebase", "merge commit"], "squash"),
             txt("issue", "이슈 번호", 20, "예: #42 (선택)"),
-            note_field("예: 시크릿 스캔은 gitleaks 기준으로"),
+            note_field("예: 시크릿 스캔은 gitleaks 기준으로 (선택)"),
         ],
         "presets": [
             ("전체 흐름 · squash 머지", {"stage": "전체 흐름", "merge": "squash"}),
@@ -41,6 +42,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-vercel-react-best-practices",
+        "version": "1.1.1",
         "title": "React·Next.js 성능 최적화 프롬프트",
         "description": "워터폴 제거·번들 축소·서버 컴포넌트 캐싱·리렌더링 방지 등 Vercel React 성능 규칙을 영향도 순으로 적용하는 맞춤 프롬프트를 생성합니다.",
         "task": "React(Vite 포함)·Next.js 성능 진단·리팩토링",
@@ -67,7 +69,7 @@ CATALOG: list[dict[str, Any]] = [
                 "전체 영향도 스캔",
             ),
             sel("mode", "작업 방식", ["PR 리뷰", "리팩토링 적용"], "PR 리뷰"),
-            note_field("예: 상품 상세 페이지 LCP가 느림"),
+            note_field("예: 상품 상세 페이지 LCP가 느림 (선택)"),
         ],
         "presets": [
             (
@@ -86,7 +88,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-frontend-design",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "프론트엔드 디자인·구현 프롬프트",
         "description": "제네릭한 AI 템플릿 느낌을 피하고 명확한 미적 방향·타이포·색상 위계를 갖춘 프로덕션 웹 UI를 설계·구현하는 맞춤 프롬프트를 생성합니다.",
         "task": "고품질 웹 UI 디자인·구현",
@@ -118,7 +120,7 @@ CATALOG: list[dict[str, Any]] = [
                 ["HTML/CSS", "React + Tailwind", "Next.js", "Vue", "Svelte", "기타"],
                 "React + Tailwind",
             ),
-            note_field("예: 핀테크 SaaS, 30대 직장인 대상"),
+            note_field("예: 핀테크 SaaS, 30대 직장인 대상 (선택)"),
         ],
         "presets": [
             (
@@ -133,7 +135,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-superpowers-tdd",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "TDD(테스트 주도 개발) 프롬프트",
         "description": "실패하는 테스트를 먼저 쓰고 RED → GREEN → REFACTOR 순서로 구현하도록 강제하는 테스트 주도 개발 맞춤 프롬프트를 생성합니다.",
         "task": "테스트 주도 개발(TDD) 진행",
@@ -170,7 +172,7 @@ CATALOG: list[dict[str, Any]] = [
                 "신규 기능 구현",
             ),
             txt("feature", "구현 대상", 60, "예: 쿠폰 할인 금액 계산", True),
-            note_field("예: 경계값 케이스를 꼭 포함"),
+            note_field("예: 경계값 케이스를 꼭 포함 (선택)"),
         ],
         "presets": [
             (
@@ -193,7 +195,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-superpowers-systematic-debugging",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "체계적 디버깅 프롬프트",
         "description": "증상 재현 → 패턴 비교 → 단일 가설 검증 → 회귀 테스트 순서로 근본 원인을 찾는 체계적 디버깅 맞춤 프롬프트를 생성합니다.",
         "task": "체계적 근본 원인 디버깅",
@@ -223,9 +225,9 @@ CATALOG: list[dict[str, Any]] = [
                 ],
                 "에러·예외",
             ),
-            sel("env", "발생 환경", ["로컬", "CI", "운영"], "로컬"),
+            sel("env", "발생 환경", ["로컬", "CI", "스테이징", "운영"], "로컬"),
             sel("history", "이전 수정 시도", ["없음", "있음(실패)"], "없음"),
-            note_field("예: 로그인 후 간헐적으로 401 발생"),
+            note_field("예: 로그인 후 간헐적으로 401 발생 (선택)"),
         ],
         "presets": [
             (
@@ -240,6 +242,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-anthropic-skill-creator",
+        "version": "1.1.1",
         "title": "에이전트 스킬 제작·평가 프롬프트",
         "description": "반복 업무를 SKILL.md 에이전트 스킬로 만들거나 기존 스킬의 트리거 정확도·품질을 평가(Eval)해 개선하는 맞춤 프롬프트를 생성합니다.",
         "task": "에이전트 스킬(SKILL.md) 제작·평가",
@@ -262,8 +265,8 @@ CATALOG: list[dict[str, Any]] = [
             sel(
                 "agent", "대상 에이전트", ["Claude Code", "Codex", "Cursor", "공용"], "Claude Code"
             ),
-            txt("workflow", "자동화할 업무", 80, "예: 주간 QA 리포트 작성"),
-            note_field("예: 팀 공용으로 배포할 예정"),
+            txt("workflow", "자동화할 업무", 80, "예: 주간 QA 리포트 작성 (선택)"),
+            note_field("예: 팀 공용으로 배포할 예정 (선택)"),
         ],
         "presets": [
             ("새 스킬 · Claude Code", {"mode": "새 스킬 만들기", "agent": "Claude Code"}),
@@ -275,6 +278,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-chrome-devtools",
+        "version": "1.1.1",
         "title": "Chrome DevTools 디버깅 프롬프트",
         "description": "Chrome DevTools MCP로 실제 브라우저의 접근성·LCP 성능·메모리 누수를 실측 진단하고 코드 수정안을 도출하는 맞춤 프롬프트를 생성합니다.",
         "task": "Chrome DevTools 기반 웹 접근성·성능·메모리 디버깅",
@@ -294,19 +298,19 @@ CATALOG: list[dict[str, Any]] = [
                 ["접근성(a11y)", "LCP 성능", "메모리 누수", "전체 점검"],
                 "접근성(a11y)",
             ),
-            sel("theme", "테마", ["라이트", "다크", "둘 다"], "둘 다"),
-            txt("url", "대상 URL", 120, "예: http://localhost:3000/products"),
-            note_field("예: 모달 열고 닫을 때 메모리가 늘어남"),
+            sel("theme", "화면 테마", ["라이트", "다크", "둘 다", "해당 없음"], "둘 다"),
+            txt("url", "대상 URL", 120, "예: http://localhost:3000/products (선택)"),
+            note_field("예: 모달 열고 닫을 때 메모리가 늘어남 (선택)"),
         ],
         "presets": [
             ("접근성 · 라이트/다크", {"check": "접근성(a11y)", "theme": "둘 다"}),
-            ("LCP 성능 진단", {"check": "LCP 성능", "theme": "라이트"}),
-            ("메모리 누수 추적", {"check": "메모리 누수", "theme": "라이트"}),
+            ("LCP 성능 진단", {"check": "LCP 성능", "theme": "해당 없음"}),
+            ("메모리 누수 추적", {"check": "메모리 누수", "theme": "해당 없음"}),
         ],
     },
     {
         "slug": "plugin-figma-code-connect",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "Figma 디자인→코드 구현 프롬프트",
         "description": "Figma 프레임·디자인 토큰·기존 컴포넌트를 매핑해 디자인 시스템에 맞는 코드를 생성하거나 시안과 구현의 불일치를 점검하는 맞춤 프롬프트를 생성합니다.",
         "task": "Figma 디자인 기반 코드 구현·Code Connect 매핑",
@@ -355,7 +359,7 @@ CATALOG: list[dict[str, Any]] = [
                 ],
                 "Tailwind CSS",
             ),
-            note_field("예: shadcn/ui 컴포넌트 우선 사용"),
+            note_field("예: shadcn/ui 컴포넌트 우선 사용 (선택)"),
         ],
         "presets": [
             (
@@ -374,7 +378,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-cloudflare-workers",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "Cloudflare Workers·R2 운영 프롬프트",
         "description": "Cloudflare Workers·KV·R2·DNS·Pages 상태를 조회해 설정·권한 오류를 진단하고 Wrangler 설정을 안전하게 반영하는 맞춤 프롬프트를 생성합니다.",
         "task": "Cloudflare 리소스 진단·설정",
@@ -395,7 +399,7 @@ CATALOG: list[dict[str, Any]] = [
                 "Workers",
             ),
             sel("goal", "작업 목적", ["오류 진단", "신규 설정", "배포·마이그레이션"], "오류 진단"),
-            note_field("예: R2 버킷 업로드 시 403 발생"),
+            note_field("예: R2 버킷 업로드 시 403 발생 (선택)"),
         ],
         "presets": [
             ("Workers 오류 진단", {"resource": "Workers", "goal": "오류 진단"}),
@@ -404,7 +408,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "plugin-firebase-app-backend",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "title": "Firebase 백엔드 구축 프롬프트",
         "description": "Firebase Auth·Firestore 보안 규칙·호스팅을 구성하고 에뮬레이터로 권한을 검증하는 백엔드 구축 맞춤 프롬프트를 생성합니다.",
         "task": "Firebase 백엔드(Auth·Firestore·Hosting) 구축",
@@ -446,8 +450,8 @@ CATALOG: list[dict[str, Any]] = [
                 ],
                 "이메일/비밀번호",
             ),
-            sel("platform", "클라이언트", ["웹", "모바일 앱"], "웹"),
-            note_field("예: 사용자별 메모 컬렉션"),
+            sel("platform", "클라이언트", ["웹", "모바일 앱", "웹+모바일"], "웹"),
+            note_field("예: 사용자별 메모 컬렉션 (선택)"),
         ],
         "presets": [
             (
