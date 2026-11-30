@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-xlsx",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "엑셀·CSV 정제·수식 작업 프롬프트",
   "description": "엑셀·CSV 데이터를 정제하고 수식·서식·차트를 보존한 채 집계 시트를 만드는 xlsx 스킬 실행 프롬프트를 생성합니다.",
   "model": {
@@ -55,7 +55,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 월별 합계 시트 포함한 .xlsx로 저장"
+      "placeholder": "예: 월별 합계 시트 포함한 .xlsx로 저장 (선택)"
     }
   ],
   "presets": [

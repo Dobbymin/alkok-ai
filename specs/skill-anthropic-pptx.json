@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-pptx",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "PPTX 발표 자료 생성·편집 프롬프트",
   "description": "PowerPoint 덱을 새로 만들거나 기존 템플릿을 유지한 채 편집·텍스트 추출하는 pptx 스킬 실행 프롬프트를 생성합니다.",
   "model": {
@@ -46,7 +46,8 @@
       "options": [
         "5장 내외",
         "10장 내외",
-        "20장 이상"
+        "20장 이상",
+        "해당 없음"
       ]
     },
     {
@@ -55,7 +56,7 @@
       "type": "text",
       "required": false,
       "maxLength": 150,
-      "placeholder": "예: 회의 메모 기반, 회사 템플릿 사용"
+      "placeholder": "예: 회의 메모 기반, 회사 템플릿 사용 (선택)"
     }
   ],
   "presets": [
@@ -80,7 +81,7 @@
       "inputs": {
         "mode": "텍스트·노트 추출·요약",
         "purpose": "강의·교육",
-        "slides": "20장 이상"
+        "slides": "해당 없음"
       }
     }
   ],

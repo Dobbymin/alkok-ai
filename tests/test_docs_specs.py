@@ -22,3 +22,19 @@ def test_docs_select_accepts_added_options(slug: str, key: str, added: list[str]
     for value in added:
         inputs = {**spec.presets[0].inputs, key: value}
         assert spec.normalize_inputs(inputs)[key] == value
+
+
+@pytest.mark.parametrize(
+    ("slug", "key", "added"),
+    [
+        ("skill-anthropic-docx", "structure", "표지·목차 + 머리글·쪽번호"),
+        ("skill-anthropic-pptx", "slides", "해당 없음"),
+        ("skill-hiring-sim-resume-review", "level", "미들(4~7년)"),
+        ("skill-hiring-sim-resume-review", "level", "시니어(8년+)"),
+    ],
+)
+def test_docs_select_accepts_low_options(slug: str, key: str, added: str) -> None:
+    spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
+    assert spec is not None
+    inputs = {**spec.presets[0].inputs, key: added}
+    assert spec.normalize_inputs(inputs)[key] == added
