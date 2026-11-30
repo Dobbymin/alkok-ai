@@ -120,6 +120,37 @@ def test_level_and_lang_options_cover_mid_career_and_major_languages(
         assert spec.normalize_inputs({"role": "백엔드"})["lang"] == "Python"
 
 
+@pytest.mark.parametrize(
+    ("slug", "key", "values"),
+    [
+        ("skill-hiring-prep-doc-feedback", "doc", ["경력기술서", "기타"]),
+        (
+            "skill-hiring-sim-portfolio-review",
+            "project_type",
+            ["게임", "임베디드", "데이터", "기타"],
+        ),
+        (
+            "skill-portfolio-build",
+            "material",
+            ["이력서+GitHub 레포", "노션/블로그", "자료 없음", "기타"],
+        ),
+    ],
+)
+def test_career_select_options_cover_common_cases(
+    registry: SpecRegistry, slug: str, key: str, values: list[str]
+) -> None:
+    spec = registry.get(slug)
+    assert spec is not None
+    for value in values:
+        assert spec.normalize_inputs({"role": "백엔드", key: value})[key] == value
+
+
+def test_executive_interview_has_rubric(registry: SpecRegistry) -> None:
+    spec = registry.get("skill-hiring-sim-interview")
+    assert spec is not None
+    assert "임원 면접은" in spec.system_prompt
+
+
 def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
     keys = [
         spec.cache_key(spec.normalize_inputs(p.inputs))
