@@ -12,7 +12,8 @@ from app.cache.sqlite_store import CACHE_TTL_SECONDS, SqliteStore
 from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
 from app.nim.client import NimClient, UpstreamUnavailableError
 from app.rate_limit.limiter import RateLimitedError, RateLimiter, extract_client_ip, hash_ip
-from app.specs.loader import InvalidInputError, SpecRegistry
+from app.specs.auto import SkillMetaUnavailableError, SpecResolver
+from app.specs.loader import InvalidInputError, SkillSpec, SpecRegistry
 
 router = APIRouter()
 
@@ -37,6 +38,21 @@ def _not_found() -> JSONResponse:
     )
 
 
+async def _resolve(request: Request, slug: str) -> SkillSpec | JSONResponse:
+    resolver: SpecResolver = request.app.state.resolver
+    try:
+        spec = await resolver.resolve(slug)
+    except SkillMetaUnavailableError:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "code": "SPEC_UPSTREAM_UNAVAILABLE",
+                "message": "스킬 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            },
+        )
+    return _not_found() if spec is None else spec
+
+
 def sse_event(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
@@ -57,9 +73,9 @@ async def health(request: Request) -> dict[str, Any]:
 
 @router.get("/v1/skills/{slug}/spec", response_model=None)
 async def get_spec(slug: str, request: Request) -> dict[str, Any] | JSONResponse:
-    spec = _registry(request).get(slug)
-    if spec is None:
-        return _not_found()
+    spec = await _resolve(request, slug)
+    if isinstance(spec, JSONResponse):
+        return spec
     return spec.public_dict()
 
 
@@ -72,9 +88,9 @@ async def generate_prompt(
     limiter: RateLimiter = state.limiter
     nim: NimClient = state.nim
 
-    spec = _registry(request).get(slug)
-    if spec is None:
-        return _not_found()
+    spec = await _resolve(request, slug)
+    if isinstance(spec, JSONResponse):
+        return spec
     try:
         normalized = spec.normalize_inputs(body.inputs)
     except InvalidInputError as exc:

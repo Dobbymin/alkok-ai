@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     ip_hash_salt: str = Field(min_length=8)
     cache_purge_interval_seconds: float = Field(default=3600.0, gt=0)
 
+    alkok_be_base_url: str = "https://alkok.dobbymin.cloud/api/v1"
+    auto_spec_ttl_seconds: float = Field(default=600.0, gt=0)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -27,11 +30,11 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
 
-    @field_validator("nim_base_url")
+    @field_validator("nim_base_url", "alkok_be_base_url")
     @classmethod
     def _strip_trailing_slash(cls, value: str) -> str:
         if not value.startswith(("http://", "https://")):
-            raise ValueError("NIM_BASE_URL must start with http:// or https://")
+            raise ValueError("base URL must start with http:// or https://")
         return value.rstrip("/")
 
 

@@ -1,9 +1,11 @@
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+import app.main
 from app.config import Settings
 from app.main import create_app
 from app.specs.loader import SpecRegistry
@@ -56,3 +58,25 @@ def settings(tmp_path: Path) -> Settings:
 @pytest.fixture
 def client(settings: Settings, registry: SpecRegistry) -> TestClient:
     return TestClient(create_app(settings, registry))
+
+
+class AlkokBeStub:
+    """create_app 이 만드는 alkok-be 클라이언트를 대체한다. 기본은 모든 slug 404."""
+
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+        self.handler = lambda request: httpx.Response(404)
+
+    def __call__(self) -> httpx.AsyncClient:
+        def wrapped(request: httpx.Request) -> httpx.Response:
+            self.calls.append(request.url.path)
+            return self.handler(request)  # type: ignore[no-untyped-call]
+
+        return httpx.AsyncClient(transport=httpx.MockTransport(wrapped))
+
+
+@pytest.fixture(autouse=True)
+def alkok_be(monkeypatch: pytest.MonkeyPatch) -> AlkokBeStub:
+    stub = AlkokBeStub()
+    monkeypatch.setattr(app.main, "_alkok_be_http", stub)
+    return stub
