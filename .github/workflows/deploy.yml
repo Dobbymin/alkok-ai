@@ -119,6 +119,11 @@ jobs:
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:18104/health >/dev/null; then
               echo "healthy: ${IMAGE_TAG}"
+              # 이전 이미지는 GHCR 에서 다시 pull 할 수 있다. 정리 실패는 배포 실패가 아니다.
+              for image in $(docker images ghcr.io/dobbymin/alkok-ai --filter dangling=false --format '{{.Repository}}:{{.Tag}}' </dev/null); do
+                [ "$image" = "ghcr.io/dobbymin/alkok-ai:${IMAGE_TAG}" ] || docker rmi "$image" </dev/null || true
+              done
+              docker image prune -f </dev/null || true
               exit 0
             fi
             sleep 2
