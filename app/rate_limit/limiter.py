@@ -14,6 +14,7 @@ MAX_CONCURRENT_UPSTREAM = 4
 
 _MINUTE = 60.0
 _DAY = 86_400.0
+_SWEEP_INTERVAL = 3_600.0
 
 
 class RateLimitedError(Exception):
@@ -39,6 +40,15 @@ def _prune(window: deque[float], now: float, span: float) -> None:
         window.popleft()
 
 
+def _pruned(windows: dict[str, deque[float]], key: str, now: float, span: float) -> deque[float]:
+    """만료분을 걷어낸 window. 비면 키를 제거하며, 없는 키는 만들지 않는다."""
+    window = windows.get(key, deque())
+    _prune(window, now, span)
+    if not window:
+        windows.pop(key, None)
+    return window
+
+
 def _retry_after(window: deque[float], now: float, span: float) -> int:
     return max(1, math.ceil(window[0] + span - now))
 
@@ -62,15 +72,15 @@ class RateLimiter:
         self._ip_minute: dict[str, deque[float]] = {}
         self._ip_day: dict[str, deque[float]] = {}
         self._global: deque[float] = deque()
+        self._last_sweep = clock()
         self._semaphore = asyncio.Semaphore(max_concurrent)
 
     def check_and_consume(self, ip_hash: str) -> None:
         now = self._clock()
         with self._lock:
-            minute = self._ip_minute.setdefault(ip_hash, deque())
-            day = self._ip_day.setdefault(ip_hash, deque())
-            _prune(minute, now, _MINUTE)
-            _prune(day, now, _DAY)
+            self._sweep(now)
+            minute = _pruned(self._ip_minute, ip_hash, now, _MINUTE)
+            day = _pruned(self._ip_day, ip_hash, now, _DAY)
             _prune(self._global, now, _MINUTE)
 
             if len(minute) >= self._ip_per_minute:
@@ -82,16 +92,25 @@ class RateLimiter:
 
             minute.append(now)
             day.append(now)
+            self._ip_minute[ip_hash] = minute
+            self._ip_day[ip_hash] = day
             self._global.append(now)
+
+    def _sweep(self, now: float) -> None:
+        """다시 오지 않는 IP 의 키 정리. 키는 요청 때만 늘어나므로 요청 시점에 주기적으로 돈다."""
+        if now - self._last_sweep < _SWEEP_INTERVAL:
+            return
+        self._last_sweep = now
+        for windows, span in ((self._ip_minute, _MINUTE), (self._ip_day, _DAY)):
+            for key in list(windows):
+                _pruned(windows, key, now, span)
 
     def ip_usage(self, ip_hash: str) -> tuple[int, int]:
         """(최근 1분, 최근 24시간) 차감 횟수."""
         now = self._clock()
         with self._lock:
-            minute = self._ip_minute.get(ip_hash, deque())
-            day = self._ip_day.get(ip_hash, deque())
-            _prune(minute, now, _MINUTE)
-            _prune(day, now, _DAY)
+            minute = _pruned(self._ip_minute, ip_hash, now, _MINUTE)
+            day = _pruned(self._ip_day, ip_hash, now, _DAY)
             return len(minute), len(day)
 
     @asynccontextmanager
