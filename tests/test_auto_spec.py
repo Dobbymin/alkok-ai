@@ -1,4 +1,5 @@
 import asyncio
+import gc
 import json
 from pathlib import Path
 from typing import Any
@@ -295,3 +296,52 @@ async def test_concurrent_misses_fetch_once(registry: SpecRegistry, status: int)
     assert isinstance(results[0], expected)
     assert resolver._inflight == {}
     await resolver.aclose()
+
+
+def gated_resolver(registry: SpecRegistry, gate: asyncio.Event) -> SpecResolver:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        await gate.wait()
+        return httpx.Response(502)
+
+    return SpecResolver(
+        registry,
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        "http://be/api/v1",
+        ttl_seconds=10,
+    )
+
+
+async def test_failure_after_all_waiters_cancelled_is_retrieved(registry: SpecRegistry) -> None:
+    loop = asyncio.get_running_loop()
+    unhandled: list[dict[str, Any]] = []
+    previous = loop.get_exception_handler()
+    loop.set_exception_handler(lambda _, context: unhandled.append(context))
+    try:
+        gate = asyncio.Event()
+        resolver = gated_resolver(registry, gate)
+        waiter = asyncio.create_task(resolver.resolve("skill-new"))
+        await asyncio.sleep(0.01)
+        waiter.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await waiter
+        del waiter
+        gate.set()
+        await asyncio.sleep(0.01)
+        assert resolver._inflight == {}
+        gc.collect()  # 미수거 예외는 Task 가 소멸할 때 보고된다
+        assert unhandled == []
+        await resolver.aclose()
+    finally:
+        loop.set_exception_handler(previous)
+
+
+async def test_aclose_cancels_inflight_fetch(registry: SpecRegistry) -> None:
+    resolver = gated_resolver(registry, asyncio.Event())  # 응답이 오지 않는 조회
+    waiter = asyncio.create_task(resolver.resolve("skill-new"))
+    await asyncio.sleep(0.01)
+    task = resolver._inflight["skill-new"]
+    await resolver.aclose()
+    assert task.cancelled()
+    assert resolver._inflight == {}
+    with pytest.raises(asyncio.CancelledError):
+        await waiter
