@@ -1,5 +1,6 @@
 import asyncio
 import json
+import sqlite3
 from collections.abc import Callable
 from pathlib import Path
 
@@ -118,6 +119,29 @@ def test_streams_chunks_complete_and_caches(make_env) -> None:  # type: ignore[n
     ]
     assert len(env.calls) == 1
     assert [s for s, _, _ in env.store.query_logs()] == ["generated", "cache_hit"]
+
+
+@pytest.mark.parametrize(
+    ("deltas", "last_event"), [([BODY_TEXT], "complete"), (["[OUT_OF_SCOPE]"], "rejected")]
+)
+def test_sqlite_write_failure_keeps_final_event(  # type: ignore[no-untyped-def]
+    make_env, monkeypatch: pytest.MonkeyPatch, deltas: list[str], last_event: str
+) -> None:
+    env = make_env(lambda model, req: ok(deltas))
+    failed: list[str] = []
+
+    def broken(name: str) -> Callable[..., None]:
+        def write(*args: object) -> None:
+            failed.append(name)
+            raise sqlite3.OperationalError("database or disk is full")
+
+        return write
+
+    monkeypatch.setattr(env.store, "_set", broken("set"))
+    monkeypatch.setattr(env.store, "_log", broken("log"))
+    events = parse_sse(env.client.post(URL, json=BODY).text)
+    assert events[-1][0] == last_event
+    assert failed == (["set", "log"] if last_event == "complete" else ["log"])
 
 
 def test_env_models_apply_to_compiled_specs(tmp_path: Path) -> None:
