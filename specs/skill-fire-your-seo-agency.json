@@ -1,6 +1,6 @@
 {
   "skillId": "skill-fire-your-seo-agency",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "SEO·GEO 5레인 최적화 프롬프트",
   "description": "SEO·AEO·GEO·LLMO·NEO(네이버) 5레인을 크롤러 눈(curl)으로 진단·구현하고 14일 재측정 루프까지 실행하는 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "fire-your-seo-agency",

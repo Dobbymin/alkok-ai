@@ -1,6 +1,6 @@
 {
   "skillId": "skill-marketingskills-analytics",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "GA4 트래킹 설계·감사 프롬프트",
   "description": "MarketingSkills analytics 스킬로 GA4 표준 이벤트 매핑, UTM 규칙, SPA 중복 방지 및 PII 차단 가드를 설계·감사하는 프롬프트를 생성합니다.",
   "skillSlug": "analytics",

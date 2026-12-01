@@ -1,6 +1,6 @@
 {
   "skillId": "mcp-notion-official",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Notion MCP 문서 요약·정리 프롬프트",
   "description": "Notion 공식 MCP로 권한이 허용된 회의록·프로젝트 DB만 읽어 보고서·리마인드 초안을 만드는 프롬프트를 생성합니다.",
   "skillSlug": "notion-mcp",

@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-sim-pipeline",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "통합 채용 파이프라인 시뮬레이션 프롬프트",
   "description": "서류부터 면접까지 채용 전 과정을 단계별로 시뮬레이션하는 프롬프트를 생성합니다.",
   "skillSlug": "hiring-sim-pipeline",

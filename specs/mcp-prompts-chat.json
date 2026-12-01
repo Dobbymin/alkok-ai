@@ -1,6 +1,6 @@
 {
   "skillId": "mcp-prompts-chat",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "prompts.chat 프롬프트 검색·현지화 프롬프트",
   "description": "prompts.chat MCP로 검증된 프롬프트·페르소나를 검색해 한국어 실무 맥락에 맞게 현지화하는 프롬프트를 생성합니다.",
   "skillSlug": "prompts-chat",

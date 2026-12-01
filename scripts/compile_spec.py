@@ -20,7 +20,7 @@ from scripts.catalog_tools import CATALOG as TOOLS_CATALOG
 
 SPECS_DIR = Path(__file__).resolve().parents[1] / "specs"
 OUT_OF_SCOPE = "[OUT_OF_SCOPE]"
-SPEC_VERSION = "1.3.1"
+SPEC_VERSION = "1.4.0"
 
 CATALOG = [
     *CAREER_CATALOG,

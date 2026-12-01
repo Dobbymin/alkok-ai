@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hwp-document-parser",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "HWP/HWPX 문서 파싱·요약 프롬프트",
   "description": "HWP·HWPX 공공문서의 본문과 표를 Markdown·JSON으로 추출하고 핵심 요구사항을 정리하는 프롬프트를 생성합니다.",
   "skillSlug": "hwp-document-parser",

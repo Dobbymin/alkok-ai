@@ -1,6 +1,6 @@
 {
   "skillId": "plugin-cloudflare-workers",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Cloudflare Workers·R2 운영 프롬프트",
   "description": "Cloudflare Workers·KV·R2·DNS·Pages 상태를 조회해 설정·권한 오류를 진단하고 Wrangler 설정을 안전하게 반영하는 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "cloudflare",

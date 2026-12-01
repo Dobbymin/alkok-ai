@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-sim-interview",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "모의 면접 시뮬레이션 프롬프트",
   "description": "직무·면접 유형·강도에 맞춰 루브릭 기반 모의 면접을 진행하는 프롬프트를 생성합니다.",
   "skillSlug": "hiring-sim-interview",

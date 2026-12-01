@@ -1,6 +1,6 @@
 {
   "skillId": "plugin-chrome-devtools",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Chrome DevTools 디버깅 프롬프트",
   "description": "Chrome DevTools MCP로 실제 브라우저의 접근성·LCP 성능·메모리 누수를 실측 진단하고 코드 수정안을 도출하는 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "chrome-devtools-plugin",

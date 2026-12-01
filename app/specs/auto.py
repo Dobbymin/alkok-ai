@@ -41,7 +41,7 @@ NO_EXECUTE_RULE = "너는 프롬프트만 쓰고 그 작업은 직접 수행하�
 # version 규칙: "auto-{GENERATOR_VERSION}+{메타데이터 해시 8자}".
 # 생성 로직이 바뀌면 GENERATOR_VERSION 을 올린다. 메타데이터가 바뀌면 해시가 바뀐다.
 # 둘 다 프롬프트 캐시 키에 들어가 이전 결과를 재사용하지 않는다.
-GENERATOR_VERSION = "1.2.1"
+GENERATOR_VERSION = "1.2.2"
 
 FIELDS = [
     AGENT_FIELD,

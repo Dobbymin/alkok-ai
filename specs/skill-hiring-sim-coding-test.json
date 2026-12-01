@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-sim-coding-test",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "모의 코딩테스트 맞춤 프롬프트",
   "description": "지원 직무·언어·난이도에 맞는 실전 코딩테스트 출제·채점 프롬프트를 생성합니다.",
   "skillSlug": "hiring-sim-coding-test",

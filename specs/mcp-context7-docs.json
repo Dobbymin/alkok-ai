@@ -1,6 +1,6 @@
 {
   "skillId": "mcp-context7-docs",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Context7 최신 공식 문서 기반 개발 프롬프트",
   "description": "Context7 MCP로 라이브러리 최신 공식 문서를 먼저 조회한 뒤 그 근거로만 코드·가이드를 작성하게 하는 프롬프트를 생성합니다.",
   "skillSlug": "context7",

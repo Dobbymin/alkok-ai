@@ -1,6 +1,6 @@
 {
   "skillId": "skill-git-pr-workflow",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Git PR 워크플로우 프롬프트",
   "description": "이슈 기반 브랜치·커밋 규약·Pre-PR 품질 게이트·시크릿 스캔·PR 생성까지 표준 절차를 따르는 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "git-pr-workflow",

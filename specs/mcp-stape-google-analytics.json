@@ -1,6 +1,6 @@
 {
   "skillId": "mcp-stape-google-analytics",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Stape GA4 MCP 실시간 리포트 조회 프롬프트",
   "description": "GCP 설정 없이 OAuth로 연결된 Stape 원격 GA4 MCP에서 페이지뷰·검색·유입 채널·전환 데이터를 조회하고 요약하는 프롬프트를 생성합니다.",
   "skillSlug": "google-analytics",

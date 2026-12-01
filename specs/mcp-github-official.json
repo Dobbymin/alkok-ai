@@ -1,6 +1,6 @@
 {
   "skillId": "mcp-github-official",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "GitHub MCP 이슈·PR 정리 프롬프트",
   "description": "GitHub 공식 MCP로 이슈·PR·커밋·워크플로 상태를 조회해 릴리스 노트와 우선순위 정리를 만드는 프롬프트를 생성합니다.",
   "skillSlug": "github-mcp",

@@ -1,6 +1,6 @@
 {
   "skillId": "skill-korean-style-guide",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "한국어 문서 스타일 통일 프롬프트",
   "description": "어조·용어·숫자·날짜·목록·따옴표 표기가 뒤섞인 문서를 단일 기준으로 통일하는 스타일 일관성 검사 프롬프트를 생성합니다.",
   "skillSlug": "style-guide",

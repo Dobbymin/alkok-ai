@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-pptx",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "PPTX 발표 자료 생성·편집 프롬프트",
   "description": "PowerPoint 덱을 새로 만들거나 기존 템플릿을 유지한 채 편집·텍스트 추출하는 pptx 스킬 실행 프롬프트를 생성합니다.",
   "skillSlug": "pptx",

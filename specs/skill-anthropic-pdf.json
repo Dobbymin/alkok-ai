@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-pdf",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "PDF 추출·병합·양식 작업 프롬프트",
   "description": "PDF에서 텍스트·표를 구조를 보존해 추출하거나 병합·분할·양식 채우기·OCR을 처리하는 pdf 스킬 실행 프롬프트를 생성합니다.",
   "skillSlug": "pdf",

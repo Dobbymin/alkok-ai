@@ -131,6 +131,15 @@ class SkillSpec(_CamelModel):
         )
         return messages
 
+    def with_conditions(self, body: str, normalized: dict[str, str]) -> str:
+        """요청 문장만 남기고 조건 목록은 입력값으로 서버가 만든다(누락·지어낸 줄 방지)."""
+        lines = [
+            f"- {field.label}: {normalized[field.key]}"
+            for field in self.fields
+            if field.key in normalized and field.key != AGENT_KEY
+        ]
+        return "\n".join([body.split("\n", 1)[0], "조건:", *lines])
+
     def cache_key(self, normalized: dict[str, str]) -> str:
         payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True)
         raw = f"{self.skill_id}:{self.version}:{payload}"

@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-sim-resume-redteam",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "이력서 레드팀 리뷰 프롬프트",
   "description": "이력서 수치의 현실성과 링크 근거, 직군 역량 공백까지 감점 포인트로 적발하는 프롬프트를 생성합니다.",
   "skillSlug": "hiring-sim-resume-redteam",

@@ -1,6 +1,6 @@
 {
   "skillId": "mcp-playwright-official",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Playwright MCP 브라우저 E2E 점검 프롬프트",
   "description": "Playwright 공식 MCP로 접근성 트리 기반 실제 브라우저 조작·검증을 수행하게 하는 E2E 점검 프롬프트를 생성합니다.",
   "skillSlug": "playwright-mcp",

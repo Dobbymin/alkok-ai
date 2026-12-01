@@ -1,6 +1,6 @@
 {
   "skillId": "skill-interview-coach",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "interview-coach 면접 코칭 프롬프트",
   "description": "coaching_state.md로 세션을 이어 가며 스토리뱅크·녹취 분석·모의면접·진척 추적을 하는 코칭 프롬프트를 생성합니다.",
   "skillSlug": "interview-coach",

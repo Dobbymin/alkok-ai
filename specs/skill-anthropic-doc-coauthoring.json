@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-doc-coauthoring",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "기획서·PRD 공동 집필 프롬프트",
   "description": "컨텍스트 인터뷰 → 섹션별 초안 → 독자 테스트 3단계로 PRD·설계서·제안서를 함께 쓰는 공동 집필 프롬프트를 생성합니다.",
   "skillSlug": "doc-coauthoring",

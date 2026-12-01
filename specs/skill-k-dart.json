@@ -1,6 +1,6 @@
 {
   "skillId": "skill-k-dart",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "K-DART 기업 공시·재무 요약 프롬프트",
   "description": "DART OpenAPI로 기업개황·재무제표·주요사항보고서를 조회해 핵심 지표와 특이 공시를 요약하는 프롬프트를 생성합니다.",
   "skillSlug": "k-dart",

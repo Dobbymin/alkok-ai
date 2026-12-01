@@ -4,6 +4,7 @@ from contextlib import aclosing
 import httpx
 
 from app.config import Settings
+from app.guardrail.note_judge import is_note_relevant
 from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
 from app.nim.client import NimClient, UpstreamUnavailableError
 from app.specs.loader import SkillSpec, SpecRegistry
@@ -42,6 +43,10 @@ async def generate(
     used = models[0]
     finish_reasons: list[str] = []
     try:
+        if "note" in normalized and not await is_note_relevant(
+            nim, spec, models, normalized["note"]
+        ):
+            return "rejected", "", used
         stream = nim.stream_with_fallback(
             models,
             spec.build_messages(normalized),

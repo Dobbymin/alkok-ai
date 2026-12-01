@@ -1,6 +1,6 @@
 {
   "skillId": "skill-anthropic-skill-creator",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "에이전트 스킬 제작·평가 프롬프트",
   "description": "반복 업무를 SKILL.md 에이전트 스킬로 만들거나 기존 스킬의 트리거 정확도·품질을 평가(Eval)해 개선하는 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "skill-creator",

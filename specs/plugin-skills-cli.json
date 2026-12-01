@@ -1,6 +1,6 @@
 {
   "skillId": "plugin-skills-cli",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "skills.sh CLI 스킬 설치·관리 프롬프트",
   "description": "npx skills로 GitHub의 SKILL.md를 여러 AI 에이전트에 설치·업데이트·정리하는 절차 프롬프트를 생성합니다.",
   "skillSlug": "skills",

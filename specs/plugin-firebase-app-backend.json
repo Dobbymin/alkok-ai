@@ -1,6 +1,6 @@
 {
   "skillId": "plugin-firebase-app-backend",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "title": "Firebase 백엔드 구축 프롬프트",
   "description": "Firebase Auth·Firestore 보안 규칙·호스팅을 구성하고 에뮬레이터로 권한을 검증하는 백엔드 구축 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "firebase",
