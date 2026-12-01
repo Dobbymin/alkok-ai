@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time
 from collections.abc import AsyncIterator
@@ -58,18 +59,13 @@ def sse_event(event: str, payload: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
-UNAVAILABLE_EVENT = sse_event(
-    "error", {"code": "UPSTREAM_UNAVAILABLE", "message": UNAVAILABLE_MESSAGE}
-)
-
-
 @router.get("/health")
-async def health(request: Request) -> dict[str, Any]:
-    return {
-        "status": "ok",
-        "specsLoaded": len(_registry(request)),
-        "cacheReady": request.app.state.store.ready(),
-    }
+async def health(request: Request) -> JSONResponse:
+    ready = await asyncio.to_thread(request.app.state.store.ready)
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"status": "ok", "specsLoaded": len(_registry(request)), "cacheReady": ready},
+    )
 
 
 @router.get("/v1/skills/{slug}/spec", response_model=None)

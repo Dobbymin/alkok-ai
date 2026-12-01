@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -52,7 +53,7 @@ jobs:
 
       - name: Mypy typecheck
         if: steps.init.outputs.initialized == 'true'
-        run: uv run mypy app
+        run: uv run mypy app scripts
 
       - name: Pytest
         if: steps.init.outputs.initialized == 'true'

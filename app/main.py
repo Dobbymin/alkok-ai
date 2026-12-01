@@ -41,9 +41,16 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
             await task
         except asyncio.CancelledError:
             pass
-        await app.state.nim.aclose()
-        await app.state.resolver.aclose()
-        app.state.store.close()
+        # 한 단계가 실패해도 나머지 자원은 닫는다.
+        for aclose in (app.state.nim.aclose, app.state.resolver.aclose):
+            try:
+                await aclose()
+            except Exception:
+                logger.exception("shutdown cleanup failed: %s", aclose.__qualname__)
+        try:
+            app.state.store.close()
+        except Exception:
+            logger.exception("shutdown cleanup failed: store")
 
 
 def _alkok_be_http() -> httpx.AsyncClient:
