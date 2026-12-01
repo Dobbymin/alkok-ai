@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import AsyncExitStack
 from typing import Any
@@ -7,6 +8,8 @@ from typing import Any
 import httpx
 
 TTFT_TIMEOUT_SECONDS = 3.0
+
+logger = logging.getLogger(__name__)
 
 
 class UpstreamUnavailableError(Exception):
@@ -46,6 +49,8 @@ class NimClient:
         finish_reasons 를 주면 업스트림이 보고한 finish_reason 을 담는다.
         """
         for model in models:
+            if finish_reasons is not None:
+                finish_reasons.clear()
             stack = AsyncExitStack()
             try:
                 async with asyncio.timeout(self._ttft_timeout):
@@ -55,7 +60,10 @@ class NimClient:
                     first = await anext(deltas, None)
                 if first is None:
                     raise _ModelFailedError("empty stream")
-            except (TimeoutError, httpx.HTTPError, _ModelFailedError):
+            except (TimeoutError, httpx.HTTPError, _ModelFailedError) as exc:
+                # _ModelFailedError 외의 예외는 본문·URL 노출을 막으려 유형만 남긴다.
+                cause = str(exc) if isinstance(exc, _ModelFailedError) else type(exc).__name__
+                logger.warning("NIM model %s failed: %s", model, cause)
                 await stack.aclose()
                 continue
 
@@ -65,6 +73,7 @@ class NimClient:
                     async for delta in deltas:
                         yield model, delta
                 except httpx.HTTPError as exc:
+                    logger.warning("NIM model %s stream interrupted: %s", model, type(exc).__name__)
                     raise UpstreamUnavailableError("upstream stream interrupted") from exc
             return
         raise UpstreamUnavailableError("all models failed")
@@ -104,14 +113,17 @@ async def _parse_deltas(
         if data == "[DONE]":
             return
         try:
-            choices = json.loads(data).get("choices") or []
+            frame = json.loads(data)
         except json.JSONDecodeError:
             continue
-        if not choices:
+        choices = frame.get("choices") if isinstance(frame, dict) else None
+        choice = choices[0] if isinstance(choices, list) and choices else None
+        if not isinstance(choice, dict):
             continue
-        reason = choices[0].get("finish_reason")
+        reason = choice.get("finish_reason")
         if reason and finish_reasons is not None:
             finish_reasons.append(reason)
-        content = (choices[0].get("delta") or {}).get("content")
-        if content:
+        delta = choice.get("delta")
+        content = delta.get("content") if isinstance(delta, dict) else None
+        if isinstance(content, str) and content:
             yield content

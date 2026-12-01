@@ -24,30 +24,32 @@ async def run(slug: str | None, interval: float) -> int:
     store = SqliteStore(settings.sqlite_db_path)
     http, nim = make_client(settings)
     warmed = skipped = failed = 0
-    async with http:
-        for spec in load_specs().all():
-            if slug not in (None, spec.skill_id):
-                continue
-            models = models_for(spec, settings)
-            for preset in spec.presets:
-                normalized = spec.normalize_inputs(preset.inputs)
-                key = spec.cache_key(normalized)
-                if await store.get(key) is not None:
-                    skipped += 1
+    try:
+        async with http:
+            for spec in load_specs().all():
+                if slug not in (None, spec.skill_id):
                     continue
-                status, text, model = await generate(nim, spec, models, normalized)
-                body = trim_output(text) if status == "ok" else None
-                if body is not None:
-                    prompt = spec.invocation_prefix(normalized) + body
-                    await store.set(
-                        key, spec.skill_id, spec.version, prompt, model, CACHE_TTL_SECONDS
-                    )
-                    warmed += 1
-                else:
-                    failed += 1
-                    print(f"FAIL {spec.skill_id} '{preset.label}' status={status}")
-                await asyncio.sleep(interval)
-    store.close()
+                models = models_for(spec, settings)
+                for preset in spec.presets:
+                    normalized = spec.normalize_inputs(preset.inputs)
+                    key = spec.cache_key(normalized)
+                    if await store.get(key) is not None:
+                        skipped += 1
+                        continue
+                    status, text, model = await generate(nim, spec, models, normalized)
+                    body = trim_output(text) if status == "ok" else None
+                    if body is not None:
+                        prompt = spec.invocation_prefix(normalized) + body
+                        await store.set(
+                            key, spec.skill_id, spec.version, prompt, model, CACHE_TTL_SECONDS
+                        )
+                        warmed += 1
+                    else:
+                        failed += 1
+                        print(f"FAIL {spec.skill_id} '{preset.label}' status={status}")
+                    await asyncio.sleep(interval)
+    finally:
+        store.close()
     print(f"warmed={warmed} skipped={skipped} failed={failed}")
     return 1 if failed else 0
 

@@ -253,3 +253,40 @@ def test_length_truncated_output_is_served_but_not_cached(make_env, separate: bo
     env = make_env(lambda model, req: httpx.Response(200, content=body))
     assert parse_sse(env.client.post(URL, json=BODY).text)[-1][0] == "complete"
     assert cached_prompts(env) == 0
+
+
+async def test_finish_reasons_are_isolated_per_fallback_attempt(caplog) -> None:  # type: ignore[no-untyped-def]
+    def handler(req: httpx.Request) -> httpx.Response:
+        primary = json.loads(req.content)["model"] == "p"
+        choice = {"delta": {} if primary else {"content": "ok"}}
+        choice["finish_reason"] = "length" if primary else "stop"  # type: ignore[assignment]
+        return httpx.Response(200, content=f"data: {json.dumps({'choices': [choice]})}\n\n")
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    nim = NimClient(http, "http://nim.test/v1", "secret-key")
+    reasons: list[str] = []
+    out = [x async for x in nim.stream_with_fallback(["p", "f"], [], finish_reasons=reasons)]
+    assert out == [("f", "ok")]
+    assert reasons == ["stop"]
+    assert "NIM model p failed: empty stream" in caplog.text
+    assert "secret-key" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "frame",
+    [
+        "null",
+        "[]",
+        '"text"',
+        '{"choices": {"a": 1}}',
+        '{"choices": 1}',
+        '{"choices": [null]}',
+        '{"choices": ["x"]}',
+        '{"choices": [{"delta": "x"}]}',
+        '{"choices": [{"delta": {"content": 1}}]}',
+    ],
+)
+def test_malformed_frame_is_skipped(make_env, frame: str) -> None:  # type: ignore[no-untyped-def]
+    body = f"data: {frame}\n\n".encode() + sse_body([BODY_TEXT])
+    env = make_env(lambda model, req: httpx.Response(200, content=body))
+    assert parse_sse(env.client.post(URL, json=BODY).text)[-1][1]["prompt"] == PROMPT
