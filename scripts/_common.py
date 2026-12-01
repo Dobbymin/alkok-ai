@@ -36,13 +36,18 @@ def make_client(settings: Settings) -> tuple[httpx.AsyncClient, NimClient]:
 async def generate(
     nim: NimClient, spec: SkillSpec, models: list[str], normalized: dict[str, str]
 ) -> tuple[str, str, str]:
-    """(status, text, model) 반환. status: ok | rejected | empty | unavailable."""
+    """(status, text, model) 반환. status: ok | truncated | rejected | empty | unavailable."""
     guard = PrefixGuardrail()
     parts: list[str] = []
     used = models[0]
+    finish_reasons: list[str] = []
     try:
         stream = nim.stream_with_fallback(
-            models, spec.build_messages(normalized), spec.model.temperature, spec.model.max_tokens
+            models,
+            spec.build_messages(normalized),
+            spec.model.temperature,
+            spec.model.max_tokens,
+            finish_reasons,
         )
         async with aclosing(stream):
             async for used, delta in stream:
@@ -56,4 +61,6 @@ async def generate(
     if not parts and guard.finish() is Verdict.REJECTED:
         return "rejected", "", used
     text = "".join(parts).strip()
+    if "length" in finish_reasons:
+        return "truncated", text, used
     return ("ok" if text else "empty"), text, used
