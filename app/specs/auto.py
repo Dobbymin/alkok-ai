@@ -4,6 +4,7 @@
 (scripts 는 Docker 이미지에 포함되지 않으므로 여기서 중복 구현).
 """
 
+import asyncio
 import hashlib
 import json
 import re
@@ -65,7 +66,7 @@ FIELDS = [
     ),
 ]
 
-_SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
+_SLUG = re.compile(r"\A[a-z0-9][a-z0-9-]{0,99}\Z")
 _MAX_CACHE_ENTRIES = 1000
 NEGATIVE_TTL_SECONDS = 60.0
 
@@ -172,6 +173,7 @@ class SpecResolver:
         self._ttl = ttl_seconds
         self._clock = clock
         self._cache: dict[str, tuple[float, SkillSpec | None]] = {}
+        self._inflight: dict[str, asyncio.Task[SkillSpec | None]] = {}
 
     async def aclose(self) -> None:
         await self._http.aclose()
@@ -183,21 +185,44 @@ class SpecResolver:
         if not _SLUG.match(slug):
             return None
 
+        cached = self._cache.get(slug)
+        if cached is not None and cached[0] > self._clock():
+            return cached[1]
+        task = self._inflight.get(slug)
+        if task is None:
+            task = self._inflight[slug] = asyncio.create_task(self._refresh(slug))
+        # 대기자 하나가 취소돼도 공유 fetch 는 계속돼야 한다.
+        return await asyncio.shield(task)
+
+    async def _refresh(self, slug: str) -> SkillSpec | None:
         now = self._clock()
         cached = self._cache.get(slug)
-        if cached is not None and cached[0] > now:
-            return cached[1]
         try:
             spec = await self._fetch(slug)
         except SkillMetaUnavailableError:
             if cached is not None and cached[1] is not None:
                 return cached[1]  # alkok-be 장애 중엔 만료된 스펙이라도 계속 제공
             raise
+        finally:
+            del self._inflight[slug]
+        self._store(slug, spec, now)
+        return spec
+
+    def _store(self, slug: str, spec: SkillSpec | None, now: float) -> None:
+        self._cache.pop(slug, None)  # 갱신한 항목은 삽입 순서상 맨 뒤로 보낸다
         if len(self._cache) >= _MAX_CACHE_ENTRIES:
-            self._cache.clear()
+            for key in [k for k, (_, s) in self._cache.items() if s is None]:
+                del self._cache[key]
+        if len(self._cache) >= _MAX_CACHE_ENTRIES:
+            # 만료된 정상 스펙은 stale fallback 이므로 404 항목이 밀어내면 안 된다.
+            if spec is None:
+                return
+            for key in [k for k, (expires, _) in self._cache.items() if expires <= now]:
+                del self._cache[key]
+            while len(self._cache) >= _MAX_CACHE_ENTRIES:
+                del self._cache[next(iter(self._cache))]
         ttl = self._ttl if spec is not None else NEGATIVE_TTL_SECONDS
         self._cache[slug] = (now + ttl, spec)
-        return spec
 
     async def _fetch(self, slug: str) -> SkillSpec | None:
         try:

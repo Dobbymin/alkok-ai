@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 from typing import Any
@@ -158,6 +159,12 @@ def test_alkok_be_404_is_spec_not_found(client: TestClient, alkok_be: AlkokBeStu
     assert alkok_be.calls == ["/api/v1/skills/skill-gone"]  # 잘못된 slug 는 조회하지 않음
 
 
+def test_trailing_newline_slug_is_404(client: TestClient, alkok_be: AlkokBeStub) -> None:
+    res = client.get("/v1/skills/skill-new%0A/spec")
+    assert res.status_code == 404 and res.json()["code"] == "SPEC_NOT_FOUND"
+    assert alkok_be.calls == []
+
+
 def _raise_timeout(request: httpx.Request) -> httpx.Response:
     raise httpx.ReadTimeout("slow", request=request)
 
@@ -210,4 +217,81 @@ async def test_resolver_serves_stale_on_failure_and_versions_by_content(
     state["response"] = be_ok({**META, "summary": "바뀐 요약"})
     changed = await resolver.resolve("skill-new")
     assert changed is not None and changed.version != first.version
+    await resolver.aclose()
+
+
+async def test_cache_overflow_keeps_real_specs(
+    registry: SpecRegistry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.specs.auto._MAX_CACHE_ENTRIES", 3)
+    state: dict[str, Any] = {"now": 0.0, "down": False}
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        slug = request.url.path.rsplit("/", 1)[-1]
+        calls.append(slug)
+        if state["down"]:
+            raise httpx.ConnectError("down", request=request)
+        return be_ok() if slug.startswith("real-") else httpx.Response(404)
+
+    resolver = SpecResolver(
+        registry,
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        "http://be/api/v1",
+        ttl_seconds=10,
+        clock=lambda: state["now"],
+    )
+    first = await resolver.resolve("real-a")
+    state["now"] = 11.0  # real-a 는 만료돼 stale fallback 만 남는다
+    for i in range(10):
+        assert await resolver.resolve(f"gone-{i}") is None
+    # 정상 항목만으로 가득 차면 404 는 캐시하지 않는다.
+    await resolver.resolve("real-b")
+    await resolver.resolve("real-c")
+    await resolver.resolve("gone-x")
+    state["down"] = True
+    assert await resolver.resolve("real-a") is first
+
+    # 새 정상 스펙은 만료된 항목부터 밀어낸다.
+    state["down"] = False
+    await resolver.resolve("real-d")
+    calls.clear()
+    for slug in ("real-b", "real-c", "real-d"):
+        await resolver.resolve(slug)
+    assert calls == []
+    # 만료 항목이 없으면 가장 오래된 것부터 밀어낸다.
+    await resolver.resolve("real-e")
+    calls.clear()
+    for slug in ("real-c", "real-d", "real-e", "real-b"):
+        await resolver.resolve(slug)
+    assert calls == ["real-b"]
+    await resolver.aclose()
+
+
+@pytest.mark.parametrize("status", [200, 502])
+async def test_concurrent_misses_fetch_once(registry: SpecRegistry, status: int) -> None:
+    calls: list[str] = []
+    gate = asyncio.Event()
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        await gate.wait()
+        return httpx.Response(status, json={"data": META})
+
+    resolver = SpecResolver(
+        registry,
+        httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        "http://be/api/v1",
+        ttl_seconds=10,
+    )
+    waiters = [asyncio.create_task(resolver.resolve("skill-new")) for _ in range(5)]
+    await asyncio.sleep(0.01)
+    waiters[0].cancel()  # 한 요청이 끊겨도 나머지는 결과를 받는다
+    gate.set()
+    cancelled, *results = await asyncio.gather(*waiters, return_exceptions=True)
+    assert isinstance(cancelled, asyncio.CancelledError)
+    assert len(calls) == 1 and len(set(map(id, results))) == 1
+    expected = SkillMetaUnavailableError if status == 502 else type(build_auto_spec("x", META))
+    assert isinstance(results[0], expected)
+    assert resolver._inflight == {}
     await resolver.aclose()
