@@ -78,6 +78,10 @@ EXPECTED_SLUGS = {
     "plugin-firebase-app-backend",
     # SEO·GEO (#86)
     "skill-fire-your-seo-agency",
+    # GA4 Analytics (#87)
+    "skill-marketingskills-analytics",
+    "mcp-stape-google-analytics",
+    "mcp-google-analytics-official",
 }
 
 

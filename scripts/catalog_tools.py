@@ -476,4 +476,134 @@ CATALOG: list[dict[str, Any]] = [
             ),
         ],
     },
+    {
+        "slug": "skill-marketingskills-analytics",
+        "skill_slug": "analytics",
+        "skill_kind": "SKILL",
+        "title": "GA4 트래킹 설계·감사 프롬프트",
+        "description": "MarketingSkills analytics 스킬로 GA4 표준 이벤트 매핑, UTM 규칙, SPA 중복 방지 및 PII 차단 가드를 설계·감사하는 프롬프트를 생성합니다.",
+        "task": "GA4 트래킹 플랜 설계·감사 및 PII 점검",
+        "forbidden": "GA4 트래킹 설계·감사·UTM 규칙 점검과 무관한 작업 수행",
+        "fields": [
+            sel(
+                "work_type",
+                "작업 유형",
+                [
+                    "신규 트래킹 설계",
+                    "기존 코드 감사",
+                    "이벤트 네이밍 정리",
+                    "UTM·캠페인 규칙 설계",
+                ],
+                "신규 트래킹 설계",
+            ),
+            sel(
+                "stack",
+                "서비스 스택",
+                ["Next.js App Router", "React (Vite)", "일반 웹사이트 / GTM", "모바일·하이브리드"],
+                "Next.js App Router",
+            ),
+            txt("focus", "핵심 전환·화면", 50, "예: 회원가입, 통합 검색, 북마크 저장", True),
+            note_field("예: 이메일·토큰 PII 전송 차단 가드 포함 (선택)"),
+        ],
+        "presets": [
+            (
+                "Next.js · 신규 트래킹 설계",
+                {
+                    "work_type": "신규 트래킹 설계",
+                    "stack": "Next.js App Router",
+                    "focus": "회원가입, 통합 검색, 북마크 저장",
+                },
+            ),
+            (
+                "기존 코드 감사 · GTM",
+                {
+                    "work_type": "기존 코드 감사",
+                    "stack": "일반 웹사이트 / GTM",
+                    "focus": "이중 page_view 및 PII 누출 점검",
+                },
+            ),
+        ],
+    },
+    {
+        "slug": "mcp-stape-google-analytics",
+        "skill_slug": "google-analytics",
+        "skill_kind": "MCP",
+        "tool_name": "Stape GA4 MCP",
+        "title": "Stape GA4 MCP 실시간 리포트 조회 프롬프트",
+        "description": "GCP 설정 없이 OAuth로 연결된 Stape 원격 GA4 MCP에서 페이지뷰·검색·유입 채널·전환 데이터를 조회하고 요약하는 프롬프트를 생성합니다.",
+        "task": "Stape GA4 MCP 기반 실시간·기간별 리포트 조회",
+        "forbidden": "GA4 데이터 조회·분석과 무관한 작업 수행",
+        "fields": [
+            sel(
+                "report_type",
+                "조회 목적",
+                [
+                    "인기 페이지·콘텐츠 순위",
+                    "유입 채널·소스 분석",
+                    "핵심 이벤트·전환 요약",
+                    "실시간 트래픽 점검",
+                ],
+                "인기 페이지·콘텐츠 순위",
+            ),
+            sel(
+                "period",
+                "조회 기간",
+                ["최근 7일", "최근 14일", "최근 30일", "실시간(최근 30분)"],
+                "최근 7일",
+            ),
+            txt("ga_property", "대상 속성·스트림", 50, "예: alkok-web (선택)"),
+            note_field("예: search 이벤트 검색어 상위 10개 포함 (선택)"),
+        ],
+        "presets": [
+            (
+                "최근 7일 · 인기 페이지 순위",
+                {"report_type": "인기 페이지·콘텐츠 순위", "period": "최근 7일"},
+            ),
+            (
+                "최근 14일 · 핵심 이벤트 요약",
+                {"report_type": "핵심 이벤트·전환 요약", "period": "최근 14일"},
+            ),
+        ],
+    },
+    {
+        "slug": "mcp-google-analytics-official",
+        "skill_slug": "google-analytics-mcp",
+        "skill_kind": "MCP",
+        "tool_name": "Google Analytics 공식 MCP",
+        "title": "Google 공식 GA4 MCP 보안 리포트 분석 프롬프트",
+        "description": "로컬 pipx/Docker로 실행되는 Google 공식 GA4 MCP(Admin/Data API)를 통해 기간 대비 트래픽 증감과 이탈·전환 원인을 분석하는 프롬프트를 생성합니다.",
+        "task": "Google 공식 GA4 MCP 기반 로컬 보안 리포트 분석",
+        "forbidden": "GA4 공식 API 데이터 조회·분석과 무관한 작업 수행",
+        "fields": [
+            sel(
+                "analysis_goal",
+                "분석 목적",
+                [
+                    "기간 대비 KPI 증감 비교",
+                    "트래픽 급감·이탈 원인 진단",
+                    "채널별 전환 효율 분석",
+                    "속성 메타데이터·이벤트 확인",
+                ],
+                "기간 대비 KPI 증감 비교",
+            ),
+            sel(
+                "period",
+                "비교 기간",
+                ["최근 7일 vs 이전 7일", "최근 30일 vs 이전 30일", "이번 달 누적"],
+                "최근 7일 vs 이전 7일",
+            ),
+            txt("ga_property", "GA4 속성 ID", 40, "예: properties/566481411 (선택)"),
+            note_field("예: 서비스 계정 뷰어 권한 기준 조회만 수행 (선택)"),
+        ],
+        "presets": [
+            (
+                "주간 KPI · 전기 대비 비교",
+                {"analysis_goal": "기간 대비 KPI 증감 비교", "period": "최근 7일 vs 이전 7일"},
+            ),
+            (
+                "트래픽 급감 · 이탈 원인 진단",
+                {"analysis_goal": "트래픽 급감·이탈 원인 진단", "period": "최근 30일 vs 이전 30일"},
+            ),
+        ],
+    },
 ]
