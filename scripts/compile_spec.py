@@ -21,8 +21,6 @@ from scripts.catalog_tools import CATALOG as TOOLS_CATALOG
 SPECS_DIR = Path(__file__).resolve().parents[1] / "specs"
 OUT_OF_SCOPE = "[OUT_OF_SCOPE]"
 SPEC_VERSION = "1.3.1"
-PRIMARY_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
-FALLBACK_MODEL = "minimaxai/minimax-m3.1-flash"
 
 CATALOG = [
     *CAREER_CATALOG,
@@ -80,12 +78,8 @@ def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
         "skillSlug": entry["skill_slug"],
         "skillKind": entry["skill_kind"],
         **tool_name,
-        "model": {
-            "primary": PRIMARY_MODEL,
-            "fallback": FALLBACK_MODEL,
-            "temperature": 0.2,
-            "maxTokens": 300,
-        },
+        # primary/fallback 은 비워 두어야 NIM_*_MODEL 환경변수가 적용된다.
+        "model": {"temperature": 0.2, "maxTokens": 300},
         "fields": [AGENT_FIELD.model_dump(by_alias=True, exclude_none=True), *entry["fields"]],
         "presets": [{"label": label, "inputs": inputs} for label, inputs in entry["presets"]],
         "systemPrompt": build_system_prompt(entry),

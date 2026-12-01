@@ -54,7 +54,13 @@ class TrackedStream(httpx.AsyncByteStream):
 
 
 class Env:
-    def __init__(self, tmp_path: Path, registry: SpecRegistry, handler: Callable) -> None:  # type: ignore[type-arg]
+    def __init__(  # type: ignore[no-untyped-def]
+        self,
+        tmp_path: Path,
+        registry: SpecRegistry,
+        handler: Callable,  # type: ignore[type-arg]
+        **overrides,
+    ) -> None:
         self.calls: list[str] = []
 
         async def wrapped(request: httpx.Request) -> httpx.Response:
@@ -70,6 +76,7 @@ class Env:
             ip_hash_salt="test-salt-1234",
             sqlite_db_path=str(tmp_path / "t.db"),
             _env_file=None,  # type: ignore[call-arg]
+            **overrides,
         )
         self.store = SqliteStore(settings.sqlite_db_path)
         nim = NimClient(http, "http://nim.test/v1", "key", ttft_timeout=0.1)
@@ -111,6 +118,24 @@ def test_streams_chunks_complete_and_caches(make_env) -> None:  # type: ignore[n
     ]
     assert len(env.calls) == 1
     assert [s for s, _, _ in env.store.query_logs()] == ["generated", "cache_hit"]
+
+
+def test_env_models_apply_to_compiled_specs(tmp_path: Path) -> None:
+    registry = SpecRegistry.load()
+    spec = registry.get("mcp-context7-docs")
+    assert spec is not None
+    env = Env(
+        tmp_path,
+        registry,
+        lambda model, req: httpx.Response(500) if model == "env-primary" else ok([BODY_TEXT]),
+        nim_primary_model="env-primary",
+        nim_fallback_model="env-fallback",
+    )
+    res = env.client.post(
+        f"/v1/skills/{spec.skill_id}/generate-prompt", json={"inputs": spec.presets[0].inputs}
+    )
+    assert res.status_code == 200, res.text
+    assert env.calls == ["env-primary", "env-fallback"]
 
 
 @pytest.mark.parametrize(

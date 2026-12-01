@@ -6,8 +6,6 @@
   "skillSlug": "hiring-sim-resume-redteam",
   "skillKind": "SKILL",
   "model": {
-    "primary": "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "fallback": "minimaxai/minimax-m3.1-flash",
     "temperature": 0.2,
     "maxTokens": 300
   },
