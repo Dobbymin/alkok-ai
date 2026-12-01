@@ -11,6 +11,13 @@ def test_health(client: TestClient) -> None:
     assert res.json()["cacheReady"] is True
 
 
+def test_health_db_failure_503(client: TestClient) -> None:
+    client.app.state.store.close()  # type: ignore[attr-defined]
+    res = client.get("/health")
+    assert res.status_code == 503
+    assert res.json() == {"status": "ok", "specsLoaded": 1, "cacheReady": False}
+
+
 def test_spec_returns_public_fields_only(client: TestClient) -> None:
     res = client.get("/v1/skills/skill-demo/spec")
     assert res.status_code == 200

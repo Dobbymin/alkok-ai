@@ -57,3 +57,18 @@ def test_lifespan_purges_periodically_and_closes_resources(
 
     assert not store.ready()
     assert http.is_closed
+
+
+def test_shutdown_failure_does_not_skip_remaining_cleanup(
+    settings: Settings, registry: SpecRegistry, tmp_path: Path
+) -> None:
+    class BrokenNim(NimClient):
+        async def aclose(self) -> None:
+            raise RuntimeError("boom")
+
+    store = SqliteStore(str(tmp_path / "c.db"))
+    app = create_app(settings, registry, store, BrokenNim(httpx.AsyncClient(), "http://nim", "k"))
+    with TestClient(app):
+        pass
+
+    assert not store.ready()

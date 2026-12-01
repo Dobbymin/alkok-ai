@@ -16,8 +16,13 @@ env:
   IMAGE: ghcr.io/dobbymin/alkok-ai
 
 jobs:
+  quality-gate:
+    name: Quality gate
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build image (ARM64)
+    needs: quality-gate
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
@@ -84,6 +89,20 @@ jobs:
 
           previous_tag="$(grep -E '^AI_IMAGE_TAG=' .env | cut -d= -f2- || true)"
           previous_tag="${previous_tag:-latest}"
+
+          # .env 값보다 실행 중인 이미지가 우선. :latest 는 build 잡이 이미 새 이미지로 옮겼으므로 쓰지 않는다.
+          previous_image="$(docker inspect --format '{{.Config.Image}}' alkok-ai </dev/null 2>/dev/null || true)"
+          case "$previous_image" in
+            "") ;;
+            ghcr.io/dobbymin/alkok-ai:latest) previous_tag=rollback ;;
+            ghcr.io/dobbymin/alkok-ai:*) previous_tag="${previous_image##*:}" ;;
+            *) previous_tag=rollback ;;
+          esac
+          if [ -n "$previous_image" ] && [ "$previous_tag" = rollback ]; then
+            # compose 는 태그만 바꿀 수 있어, 실행 중인 이미지 ID 에 로컬 전용 태그를 붙인다.
+            image_id="$(docker inspect --format '{{.Image}}' alkok-ai </dev/null)"
+            docker tag "$image_id" ghcr.io/dobbymin/alkok-ai:rollback </dev/null
+          fi
 
           set_tag() {
             if grep -qE '^AI_IMAGE_TAG=' .env; then

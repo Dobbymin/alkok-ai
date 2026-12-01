@@ -42,6 +42,11 @@ def test_drops_invented_empty_note(empty: str) -> None:
     assert trim_output(kept) == kept
 
 
+def test_handles_crlf() -> None:
+    text = f"{CLEAN}\n- 추가 조건: 없음\n\n**면접 시작**".replace("\n", "\r\n")
+    assert trim_output(text) == CLEAN
+
+
 def test_keeps_every_spec_example_output() -> None:
     paths = list((Path(__file__).parents[1] / "specs").glob("*.json"))
     assert paths

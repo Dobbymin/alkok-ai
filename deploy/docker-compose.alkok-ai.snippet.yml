@@ -9,7 +9,7 @@
       PORT: "8000"
       NVIDIA_API_KEY: ${NVIDIA_API_KEY}
       IP_HASH_SALT: ${IP_HASH_SALT}
-      CORS_ORIGINS: "https://alkok.dobbymin.cloud,http://localhost:3000"
+      CORS_ORIGINS: "https://alkok.dobbymin.cloud"
       SQLITE_DB_PATH: "/app/data/alkok_ai.db"
       NIM_PRIMARY_MODEL: "nvidia/nemotron-3.5-lightning-30b-a3b"
       NIM_FALLBACK_MODEL: "minimaxai/minimax-m3.1-flash"
