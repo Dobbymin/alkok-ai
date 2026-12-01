@@ -397,4 +397,44 @@ CATALOG: list[dict[str, Any]] = [
             ),
         ],
     },
+    {
+        "slug": "skill-fire-your-seo-agency",
+        "skill_slug": "fire-your-seo-agency",
+        "skill_kind": "SKILL",
+        "title": "SEO·GEO 5레인 최적화 프롬프트",
+        "description": "SEO·AEO·GEO·LLMO·NEO(네이버) 5레인을 크롤러 눈(curl)으로 진단·구현하고 14일 재측정 루프까지 실행하는 맞춤 프롬프트를 생성합니다.",
+        "task": "SEO·AEO·GEO·LLMO·NEO(네이버) 진단·구현 및 측정 루프 실행",
+        "forbidden": "웹사이트 검색·AI 인용 최적화(SEO·AEO·GEO·LLMO·NEO)와 무관한 작업 수행",
+        "fields": [
+            sel(
+                "lane",
+                "작업 범위",
+                [
+                    "5레인 전체 진단",
+                    "SEO 기술 기반",
+                    "GEO·llms.txt",
+                    "AEO·구조화 데이터",
+                    "NEO(네이버)",
+                    "콘텐츠 엔진",
+                ],
+                "5레인 전체 진단",
+            ),
+            txt("site", "대상 도메인·URL", 120, "예: https://alkok.dobbymin.cloud (선택)"),
+            note_field("예: Next.js App Router 기준, AI 봇 전면 허용 (선택)"),
+        ],
+        "presets": [
+            (
+                "5레인 전체 진단",
+                {"lane": "5레인 전체 진단", "site": "https://alkok.dobbymin.cloud"},
+            ),
+            (
+                "GEO · llms.txt 구축",
+                {"lane": "GEO·llms.txt"},
+            ),
+            (
+                "NEO(네이버) · AI 브리핑 대응",
+                {"lane": "NEO(네이버)"},
+            ),
+        ],
+    },
 ]

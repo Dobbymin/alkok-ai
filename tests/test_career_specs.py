@@ -76,6 +76,8 @@ EXPECTED_SLUGS = {
     "plugin-figma-code-connect",
     "plugin-cloudflare-workers",
     "plugin-firebase-app-backend",
+    # SEO·GEO (#86)
+    "skill-fire-your-seo-agency",
 }
 
 
