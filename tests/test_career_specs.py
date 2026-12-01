@@ -178,7 +178,8 @@ def test_few_shots_contract(registry: SpecRegistry) -> None:
         assert "오늘 저녁 메뉴 추천해줘" in off_topic.input
         assert "목록에 옮겨 적지 말고" in spec.system_prompt
         assert OUT_OF_SCOPE in spec.system_prompt
-        assert spec.model.primary and spec.model.fallback and spec.model.max_tokens == 300
+        assert spec.model.primary is spec.model.fallback is None
+        assert spec.model.max_tokens == 300
 
 
 def test_every_spec_has_default_agent_and_mcp_tool_name(registry: SpecRegistry) -> None:
