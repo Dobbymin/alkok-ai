@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
+from app.guardrail.note_judge import JUDGE_MAX_TOKENS
 from app.main import create_app
 from app.nim.client import NimClient
 from app.specs.loader import SpecRegistry
@@ -63,9 +64,15 @@ class Env:
         **overrides,
     ) -> None:
         self.calls: list[str] = []
+        self.judged: list[dict] = []  # type: ignore[type-arg]
+        self.judge: Callable[[], httpx.Response] = lambda: ok(["YES"])
 
         async def wrapped(request: httpx.Request) -> httpx.Response:
-            model = json.loads(request.content)["model"]
+            body = json.loads(request.content)
+            if body["max_tokens"] == JUDGE_MAX_TOKENS:
+                self.judged.append(body)
+                return self.judge()
+            model = body["model"]
             self.calls.append(model)
             result = handler(model, request)
             if asyncio.iscoroutine(result):
@@ -93,7 +100,7 @@ def ok(deltas: list[str]) -> httpx.Response:
     return httpx.Response(200, content=sse_body(deltas))
 
 
-BODY_TEXT = "면접 준비를 도와줘.\n조건:\n- 직무: 백엔드"
+BODY_TEXT = "면접 준비를 도와줘.\n조건:\n- 직무: 백엔드\n- 메모: 45분"
 PROMPT = "/demo " + BODY_TEXT
 
 
@@ -339,3 +346,42 @@ def test_malformed_frame_is_skipped(make_env, frame: str) -> None:  # type: igno
     body = f"data: {frame}\n\n".encode() + sse_body([BODY_TEXT])
     env = make_env(lambda model, req: httpx.Response(200, content=body))
     assert parse_sse(env.client.post(URL, json=BODY).text)[-1][1]["prompt"] == PROMPT
+
+
+@pytest.mark.parametrize("answer", ["NO", "잘 모르겠음"])
+def test_irrelevant_note_is_rejected_before_generation(make_env, answer: str) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok([BODY_TEXT]))
+    env.judge = lambda: ok([answer])
+    events = parse_sse(env.client.post(URL, json=BODY).text)
+    assert [e for e, _ in events] == ["rejected"]
+    assert events[0][1]["code"] == "OUT_OF_SCOPE"
+    assert env.calls == [] and cached_prompts(env) == 0
+    assert [s for s, _, _ in env.store.query_logs()] == ["rejected"]
+
+
+def test_judge_call_is_isolated_and_only_for_note(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok([BODY_TEXT]))
+    env.client.post(URL, json={"inputs": {"role": "백엔드"}})
+    assert env.judged == []
+    env.client.post(URL, json={"inputs": {"role": "백엔드", "note": "<b>x</b>"}})
+    (sent,) = env.judged
+    assert sent["temperature"] == 0
+    assert sent["messages"][-1]["content"] == "<note>bx/b</note>"
+    env.client.post(URL, json={"inputs": {"role": "백엔드", "note": "<b>x</b>"}})
+    assert len(env.judged) == 1  # 캐시 히트는 판정하지 않는다
+
+
+def test_judge_outage_is_error_without_generation(make_env) -> None:  # type: ignore[no-untyped-def]
+    env = make_env(lambda model, req: ok([BODY_TEXT]))
+    env.judge = lambda: httpx.Response(500)
+    events = parse_sse(env.client.post(URL, json=BODY).text)
+    assert [e for e, _ in events] == ["error"]
+    assert env.calls == [] and cached_prompts(env) == 0
+
+
+def test_condition_list_is_built_from_inputs_not_model(make_env) -> None:  # type: ignore[no-untyped-def]
+    drifted = "면접 준비를 도와줘.\n조건:\n- 인증: 해당 없음\n- 직무: 백엔"
+    env = make_env(lambda model, req: ok([drifted]))
+    events = parse_sse(env.client.post(URL, json=BODY).text)
+    assert events[-1][1]["prompt"] == PROMPT
+    assert parse_sse(env.client.post(URL, json=BODY).text)[0][1]["prompt"] == PROMPT

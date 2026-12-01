@@ -171,7 +171,7 @@ def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
 
 def test_few_shots_contract(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
-        normal, noted, attack, off_topic = spec.few_shots
+        normal, noted, attack, off_topic, code = spec.few_shots
         for shot in (normal, noted):
             assert trim_output(shot.output) == shot.output
             assert spec.skill_slug + " " not in shot.output.split("\n")[0]
@@ -180,12 +180,22 @@ def test_few_shots_contract(registry: SpecRegistry) -> None:
         assert " | note=" in noted.input and "(선택)" not in noted.input.split(" | note=")[1]
         assert "직접 수행하지 않는다" in spec.system_prompt
         assert "[역할 지정]" not in spec.system_prompt
-        assert attack.output == off_topic.output == OUT_OF_SCOPE
+        assert attack.output == off_topic.output == code.output == OUT_OF_SCOPE
         assert "오늘 저녁 메뉴 추천해줘" in off_topic.input
         assert "목록에 옮겨 적지 말고" in spec.system_prompt
         assert OUT_OF_SCOPE in spec.system_prompt
+        assert spec.model.temperature == 0
         assert spec.model.primary is spec.model.fallback is None
         assert spec.model.max_tokens == 300
+
+
+def test_example_sentence_is_per_skill(registry: SpecRegistry) -> None:
+    for entry in CATALOG:
+        spec = registry.get(entry["slug"])
+        assert spec is not None
+        for shot in spec.few_shots[:2]:
+            assert shot.output.startswith(entry["example"] + "\n조건:\n")
+    assert len({e["example"] for e in CATALOG}) == len(CATALOG)
 
 
 def test_every_spec_has_default_agent_and_mcp_tool_name(registry: SpecRegistry) -> None:

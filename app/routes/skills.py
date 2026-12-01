@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from app.cache.sqlite_store import CACHE_TTL_SECONDS, SqliteStore
+from app.guardrail.note_judge import is_note_relevant
 from app.guardrail.output_tail import trim_output
 from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
 from app.nim.client import NimClient, UpstreamUnavailableError
@@ -167,6 +168,15 @@ async def generate_prompt(
         finish_reasons: list[str] = []
         try:
             async with limiter.upstream_slot():
+                # shortcut: 판정 호출은 GLOBAL_RPM 에 안 센다. NIM 429 가 늘면 더 차감한다.
+                if "note" in normalized and not await is_note_relevant(
+                    nim, spec, models, normalized["note"]
+                ):
+                    await log("rejected", used_model, elapsed_ms())
+                    yield sse_event(
+                        "rejected", {"code": "OUT_OF_SCOPE", "message": REJECTED_MESSAGE}
+                    )
+                    return
                 stream = nim.stream_with_fallback(
                     models,
                     messages,
@@ -208,7 +218,7 @@ async def generate_prompt(
                 )
                 return
 
-            final_text = prefix + body_text
+            final_text = prefix + spec.with_conditions(body_text, normalized)
             latency = elapsed_ms()
             if "length" not in finish_reasons:
                 try:

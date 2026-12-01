@@ -119,22 +119,34 @@ class SkillSpec(_CamelModel):
         """고정 프리픽스(system + fewShots) 뒤에, 방문자 입력을 <user_data> 안에 격리해 붙인다."""
         messages = [{"role": "system", "content": self.system_prompt}]
         for shot in self.few_shots:
-            messages.append({"role": "user", "content": shot.input})
+            messages.append({"role": "user", "content": _user_data(shot.input)})
             messages.append({"role": "assistant", "content": shot.output})
         pairs = [
             f"{field.key}={_strip_angle(normalized[field.key])}"
             for field in self.fields
             if field.key in normalized and field.key != AGENT_KEY
         ]
-        messages.append(
-            {"role": "user", "content": "<user_data>\n" + " | ".join(pairs) + "\n</user_data>"}
-        )
+        messages.append({"role": "user", "content": _user_data(" | ".join(pairs))})
         return messages
+
+    def with_conditions(self, body: str, normalized: dict[str, str]) -> str:
+        """요청 문장만 남기고 조건 목록은 입력값으로 서버가 만든다(누락·지어낸 줄 방지)."""
+        lines = [
+            f"- {field.label}: {normalized[field.key]}"
+            for field in self.fields
+            if field.key in normalized and field.key != AGENT_KEY
+        ]
+        return "\n".join([body.split("\n", 1)[0], "조건:", *lines])
 
     def cache_key(self, normalized: dict[str, str]) -> str:
         payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True)
         raw = f"{self.skill_id}:{self.version}:{payload}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+# fewShot 과 실제 입력의 형식이 다르면 모델이 태그·규칙 문구를 따라 출력한다.
+def _user_data(body: str) -> str:
+    return f"<user_data>\n{body}\n</user_data>"
 
 
 def _strip_angle(value: str) -> str:

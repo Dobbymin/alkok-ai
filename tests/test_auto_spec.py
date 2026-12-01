@@ -101,7 +101,7 @@ def test_unregistered_slug_generate_prompt(
     assert attack_out["content"] == OUT_OF_SCOPE and "note=" in attack_in["content"]
     assert off_out["content"] == OUT_OF_SCOPE and "저녁 메뉴" in off_in["content"]
     assert "목록에 옮겨 적지 말고" in system["content"]
-    assert shot_in["content"] == "goal=보고서 초안 만들기"
+    assert shot_in["content"] == "<user_data>\ngoal=보고서 초안 만들기\n</user_data>"
     assert user["content"] == "<user_data>\ngoal=주간 보고서 작성\n</user_data>"
 
 

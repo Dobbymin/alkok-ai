@@ -39,7 +39,9 @@ async def run(slug: str | None, interval: float) -> int:
                     status, text, model = await generate(nim, spec, models, normalized)
                     body = trim_output(text) if status == "ok" else None
                     if body is not None:
-                        prompt = spec.invocation_prefix(normalized) + body
+                        prompt = spec.invocation_prefix(normalized) + spec.with_conditions(
+                            body, normalized
+                        )
                         await store.set(
                             key, spec.skill_id, spec.version, prompt, model, CACHE_TTL_SECONDS
                         )

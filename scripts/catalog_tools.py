@@ -16,6 +16,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "Context7 최신 공식 문서 기반 개발 프롬프트",
         "description": "Context7 MCP로 라이브러리 최신 공식 문서를 먼저 조회한 뒤 그 근거로만 코드·가이드를 작성하게 하는 프롬프트를 생성합니다.",
         "task": "Context7 최신 공식 문서 조회·코드 작성",
+        "example": "Next.js 최신 공식 문서를 근거로 버전 업그레이드·마이그레이션을 진행해줘.",
         "forbidden": "공식 문서 조회·개발 작업과 무관한 작업 수행",
         "fields": [
             {
@@ -47,6 +48,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "Notion MCP 문서 요약·정리 프롬프트",
         "description": "Notion 공식 MCP로 권한이 허용된 회의록·프로젝트 DB만 읽어 보고서·리마인드 초안을 만드는 프롬프트를 생성합니다.",
         "task": "Notion 페이지·데이터베이스 요약 및 초안 작성",
+        "example": "주간 보고서 초안을 Notion 새 페이지로 작성해줘.",
         "forbidden": "Notion 문서 정리와 무관한 작업 수행",
         "fields": [
             sel(
@@ -83,6 +85,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "GitHub MCP 이슈·PR 정리 프롬프트",
         "description": "GitHub 공식 MCP로 이슈·PR·커밋·워크플로 상태를 조회해 릴리스 노트와 우선순위 정리를 만드는 프롬프트를 생성합니다.",
         "task": "GitHub 이슈·PR·워크플로 조회 및 정리",
+        "example": "최근 2주간 머지된 PR로 릴리스 노트를 정리해줘.",
         "forbidden": "저장소 조회·정리와 무관한 작업 수행",
         "fields": [
             sel(
@@ -119,6 +122,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "Playwright MCP 브라우저 E2E 점검 프롬프트",
         "description": "Playwright 공식 MCP로 접근성 트리 기반 실제 브라우저 조작·검증을 수행하게 하는 E2E 점검 프롬프트를 생성합니다.",
         "task": "Playwright 웹 사용자 흐름 E2E 점검",
+        "example": "스테이징에서 검색부터 상세 페이지 진입까지의 흐름을 점검해줘.",
         "forbidden": "웹 흐름 점검과 무관한 작업 수행",
         "fields": [
             {
@@ -150,6 +154,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "Sequential Thinking 단계별 의사결정 프롬프트",
         "description": "Sequential Thinking MCP로 가설·수정·분기를 기록하며 복잡한 설계·선택 문제를 단계별로 추론하는 프롬프트를 생성합니다.",
         "task": "Sequential Thinking 단계별 구조화 추론",
+        "example": "기술 선택지 비교를 10단계 내외로 충분히 추론해줘.",
         "forbidden": "의사결정·문제 해결과 무관한 작업 수행",
         "fields": [
             sel(
@@ -193,6 +198,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "prompts.chat 프롬프트 검색·현지화 프롬프트",
         "description": "prompts.chat MCP로 검증된 프롬프트·페르소나를 검색해 한국어 실무 맥락에 맞게 현지화하는 프롬프트를 생성합니다.",
         "task": "prompts.chat 프롬프트 검색·현지화",
+        "example": "마케팅 카피 프롬프트를 찾아 후보 3개를 비교해줘.",
         "forbidden": "프롬프트 검색·현지화와 무관한 요청(일상 질문·잡담 등) 처리",
         "fields": [
             {
@@ -230,6 +236,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "Claude Code Templates 구성 추천 프롬프트",
         "description": "aitmpl.com 카탈로그에서 프로젝트 스택에 맞는 에이전트·커맨드·훅·MCP 조합을 고르고 안전하게 설치하는 프롬프트를 생성합니다.",
         "task": "Claude Code Templates 컴포넌트 선정·설치 가이드",
+        "example": "Next.js 프론트엔드 프로젝트에 맞는 코드 리뷰 에이전트 구성을 추천해줘.",
         "forbidden": "Claude Code 구성과 무관한 작업 수행",
         "fields": [
             sel(
@@ -279,6 +286,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "skills.sh CLI 스킬 설치·관리 프롬프트",
         "description": "npx skills로 GitHub의 SKILL.md를 여러 AI 에이전트에 설치·업데이트·정리하는 절차 프롬프트를 생성합니다.",
         "task": "skills.sh CLI(npx skills) 기반 스킬 설치·관리",
+        "example": "Claude Code에 쓸 새 스킬을 찾아서 설치해줘.",
         "forbidden": "에이전트 스킬 설치·관리와 무관한 작업 수행",
         "fields": [
             sel(
@@ -319,6 +327,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "K-DART 기업 공시·재무 요약 프롬프트",
         "description": "DART OpenAPI로 기업개황·재무제표·주요사항보고서를 조회해 핵심 지표와 특이 공시를 요약하는 프롬프트를 생성합니다.",
         "task": "DART 전자공시 기반 기업 공시·재무 요약",
+        "example": "삼성전자의 최근 5년 연결 재무제표를 경쟁사 재무 비교 목적으로 요약해줘.",
         "forbidden": "기업 공시·재무 조회와 무관한 작업 수행, 특정 종목 매수·매도 추천",
         "fields": [
             sel(
@@ -366,6 +375,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "한국 법령·판례 근거 조회 프롬프트",
         "description": "현행 법령·조문·판례·해석례 원문을 조회해 실무 요약이나 신·구조문대비표 초안을 만드는 프롬프트를 생성합니다.",
         "task": "한국 법령·판례 원문 조회 및 실무 요약",
+        "example": "개인정보 보호법 제15조의 현행 조문 원문을 찾아 해설해줘.",
         "forbidden": "법령 조회와 무관한 작업 수행",
         "fields": [
             sel(
@@ -405,6 +415,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "국토부 실거래가 시세 비교 프롬프트",
         "description": "국토교통부 실거래가 데이터로 지역·유형·기간별 매매·전월세 거래를 조회해 면적별 시세 비교표를 만드는 프롬프트를 생성합니다.",
         "task": "국토부 실거래가 기반 부동산 시세 조회·비교",
+        "example": "서울 마포구 공덕동 오피스텔의 최근 6개월 매매가와 전세가율을 비교해줘.",
         "forbidden": "실거래가 조회와 무관한 작업 수행, 매수·매도 시점 투자 추천",
         "fields": [
             sel(
@@ -446,6 +457,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "네이버 뉴스 데일리 브리핑 프롬프트",
         "description": "네이버 뉴스 검색 결과를 중복 제거해 제목·발행시각·원문 링크·한 줄 요약의 브리핑 표로 정리하는 프롬프트를 생성합니다.",
         "task": "네이버 뉴스 키워드 수집·브리핑 정리",
+        "example": "생성형 AI 서비스 관련 경쟁사 동향 뉴스를 최신순으로 브리핑해줘.",
         "forbidden": "뉴스 수집·요약과 무관한 작업 수행",
         "fields": [
             sel(

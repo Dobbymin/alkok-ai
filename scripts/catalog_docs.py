@@ -16,6 +16,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "AI 글 사람처럼 윤문하기 프롬프트",
         "description": "AI가 쓴 한국어 초안의 번역투·기계적 대구·뻔한 관용구를 사실과 숫자는 그대로 둔 채 사람이 쓴 글처럼 다듬는 프롬프트를 생성합니다.",
         "task": "AI 작성 한국어 글 윤문(AI 티 제거)",
+        "example": "AI로 쓴 블로그·뉴스레터 글을 원문 문체는 유지하면서 보통 강도로 윤문해줘.",
         "forbidden": "윤문과 무관한 요청(일상 질문·잡담 등) 처리, 새 글 대필·사실 왜곡 요청",
         "fields": [
             sel(
@@ -56,6 +57,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "한국어 맞춤법·띄어쓰기 검수 프롬프트",
         "description": "문체는 그대로 두고 맞춤법·띄어쓰기·외래어 표기 오류만 찾아 수정 전후 대조표로 정리하는 검수 프롬프트를 생성합니다.",
         "task": "한국어 맞춤법·띄어쓰기 검수",
+        "example": "보도자료·공지문의 맞춤법과 띄어쓰기만 검수해서 수정 전후 대조표로 정리해줘.",
         "forbidden": "문장 의역·윤문·대필 등 맞춤법 검수와 무관한 작업 수행",
         "fields": [
             sel(
@@ -108,6 +110,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "HWP/HWPX 문서 파싱·요약 프롬프트",
         "description": "HWP·HWPX 공공문서의 본문과 표를 Markdown·JSON으로 추출하고 핵심 요구사항을 정리하는 프롬프트를 생성합니다.",
         "task": "HWP/HWPX 한글 문서 파싱·추출",
+        "example": "입찰 RFP 한글 문서의 핵심 요구사항을 요약해서 Markdown으로 정리해줘.",
         "forbidden": "문서 파싱·요약과 무관한 작업이나 암호 해제 요청",
         "fields": [
             sel(
@@ -143,6 +146,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "한국어 문서 스타일 통일 프롬프트",
         "description": "어조·용어·숫자·날짜·목록·따옴표 표기가 뒤섞인 문서를 단일 기준으로 통일하는 스타일 일관성 검사 프롬프트를 생성합니다.",
         "task": "한국어 문서 스타일 일관성 검사·통일",
+        "example": "사내 위키·매뉴얼의 어조·용어·숫자·날짜·목록·따옴표를 합니다체 기준으로 통일해줘.",
         "forbidden": "내용 대필 등 스타일 통일과 무관한 작업 수행",
         "fields": [
             sel(
@@ -194,6 +198,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "PPTX 발표 자료 생성·편집 프롬프트",
         "description": "PowerPoint 덱을 새로 만들거나 기존 템플릿을 유지한 채 편집·텍스트 추출하는 pptx 스킬 실행 프롬프트를 생성합니다.",
         "task": "PowerPoint(.pptx) 슬라이드 생성·편집·추출",
+        "example": "10장 내외의 제안서·피치덱을 새로 만들어줘.",
         "forbidden": "발표 자료 작업과 무관한 작업 수행",
         "fields": [
             sel(
@@ -233,6 +238,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "엑셀·CSV 정제·수식 작업 프롬프트",
         "description": "엑셀·CSV 데이터를 정제하고 수식·서식·차트를 보존한 채 집계 시트를 만드는 xlsx 스킬 실행 프롬프트를 생성합니다.",
         "task": "엑셀(.xlsx)·CSV 데이터 정제·수식·차트 작업",
+        "example": "CSV/TSV로 된 매출·재무 데이터를 정제해줘.",
         "forbidden": "스프레드시트 작업과 무관한 작업 수행",
         "fields": [
             sel(
@@ -276,6 +282,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "PDF 추출·병합·양식 작업 프롬프트",
         "description": "PDF에서 텍스트·표를 구조를 보존해 추출하거나 병합·분할·양식 채우기·OCR을 처리하는 pdf 스킬 실행 프롬프트를 생성합니다.",
         "task": "PDF 텍스트·표 추출 및 편집",
+        "example": "PDF 12~18쪽의 표를 추출해서 CSV로 만들어줘.",
         "forbidden": "PDF 작업과 무관한 요청(일상 질문·잡담 등) 처리, 암호·보안 해제 요청",
         "fields": [
             sel(
@@ -308,6 +315,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "Word 문서 생성·변경추적 편집 프롬프트",
         "description": "Word(.docx) 문서를 목차·머리글·표·변경 내용 추적을 유지한 채 생성·편집하는 docx 스킬 실행 프롬프트를 생성합니다.",
         "task": "Word(.docx) 문서 생성·편집",
+        "example": "Markdown 초안을 표지와 목차가 있는 Word 보고서로 변환해줘.",
         "forbidden": "Word 문서 작업과 무관한 작업 수행",
         "fields": [
             sel(
@@ -353,6 +361,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "기획서·PRD 공동 집필 프롬프트",
         "description": "컨텍스트 인터뷰 → 섹션별 초안 → 독자 테스트 3단계로 PRD·설계서·제안서를 함께 쓰는 공동 집필 프롬프트를 생성합니다.",
         "task": "기획서·PRD·제안서 공동 집필",
+        "example": "팀 내부용 PRD를 컨텍스트 수집부터 함께 작성해줘.",
         "forbidden": "문서 공동 집필과 무관한 작업 수행",
         "fields": [
             sel(
@@ -412,6 +421,7 @@ CATALOG: list[dict[str, Any]] = [
         "title": "채용 담당자 관점 이력서 점검 프롬프트",
         "description": "ATS 스크리닝과 리크루터 검토를 시뮬레이션해 공고 요건과 이력서 근거를 대조하고 우선 수정 항목을 짚는 프롬프트를 생성합니다.",
         "task": "채용 담당자 관점 이력서 점검(ATS·리크루터 시뮬레이션)",
+        "example": "신입 백엔드 이력서를 공고 본문과 대조해 채용 담당자 관점에서 점검해줘.",
         "forbidden": "이력서 점검과 무관한 작업이나 없는 경력의 대필",
         "fields": [
             sel(
