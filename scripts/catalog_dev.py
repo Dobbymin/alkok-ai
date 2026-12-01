@@ -415,6 +415,7 @@ CATALOG: list[dict[str, Any]] = [
         "description": "SEO·AEO·GEO·LLMO·NEO(네이버) 5레인을 크롤러 눈(curl)으로 진단·구현하고 14일 재측정 루프까지 실행하는 맞춤 프롬프트를 생성합니다.",
         "task": "SEO·AEO·GEO·LLMO·NEO(네이버) 진단·구현 및 측정 루프 실행",
         "forbidden": "웹사이트 검색·AI 인용 최적화(SEO·AEO·GEO·LLMO·NEO)와 무관한 작업 수행",
+        "example": "사이트의 SEO·AEO·GEO·LLMO·NEO 5레인을 진단해줘.",
         "fields": [
             sel(
                 "lane",

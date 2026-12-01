@@ -496,6 +496,7 @@ CATALOG: list[dict[str, Any]] = [
         "description": "MarketingSkills analytics 스킬로 GA4 표준 이벤트 매핑, UTM 규칙, SPA 중복 방지 및 PII 차단 가드를 설계·감사하는 프롬프트를 생성합니다.",
         "task": "GA4 트래킹 플랜 설계·감사 및 PII 점검",
         "forbidden": "GA4 트래킹 설계·감사·UTM 규칙 점검과 무관한 작업 수행",
+        "example": "Next.js 서비스의 GA4 트래킹 플랜을 새로 설계해줘.",
         "fields": [
             sel(
                 "work_type",
@@ -545,6 +546,7 @@ CATALOG: list[dict[str, Any]] = [
         "description": "GCP 설정 없이 OAuth로 연결된 Stape 원격 GA4 MCP에서 페이지뷰·검색·유입 채널·전환 데이터를 조회하고 요약하는 프롬프트를 생성합니다.",
         "task": "Stape GA4 MCP 기반 실시간·기간별 리포트 조회",
         "forbidden": "GA4 데이터 조회·분석과 무관한 작업 수행",
+        "example": "Stape GA4 MCP로 최근 7일 인기 페이지 순위를 조회해 요약해줘.",
         "fields": [
             sel(
                 "report_type",
@@ -586,6 +588,7 @@ CATALOG: list[dict[str, Any]] = [
         "description": "로컬 pipx/Docker로 실행되는 Google 공식 GA4 MCP(Admin/Data API)를 통해 기간 대비 트래픽 증감과 이탈·전환 원인을 분석하는 프롬프트를 생성합니다.",
         "task": "Google 공식 GA4 MCP 기반 로컬 보안 리포트 분석",
         "forbidden": "GA4 공식 API 데이터 조회·분석과 무관한 작업 수행",
+        "example": "GA4 공식 MCP로 기간 대비 KPI 증감을 비교 분석해줘.",
         "fields": [
             sel(
                 "analysis_goal",
