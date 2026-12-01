@@ -2,7 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from app.cache.sqlite_store import SqliteStore, make_input_preview
+from app.cache.sqlite_store import (
+    LOG_RETENTION_SECONDS,
+    SqliteStore,
+    make_input_preview,
+)
 
 
 class FakeClock:
@@ -50,6 +54,18 @@ async def test_purge_expired(store: SqliteStore, clock: FakeClock) -> None:
     clock.now += 11
     assert await store.purge_expired() == 1
     assert await store.get("new") is not None
+
+
+async def test_purge_removes_logs_past_retention(store: SqliteStore, clock: FakeClock) -> None:
+    await store.log("s", "1", "cache_hit", "m", 1, "old", {})
+    clock.now += 10
+    await store.log("s", "1", "cache_hit", "m", 1, "new", {})
+    clock.now += LOG_RETENTION_SECONDS - 11
+    await store.purge_expired()
+    assert [row[1] for row in store.query_logs()] == ["old", "new"]
+    clock.now += 1
+    await store.purge_expired()
+    assert [row[1] for row in store.query_logs()] == ["new"]
 
 
 async def test_log_records_status_and_masks_pii(store: SqliteStore) -> None:

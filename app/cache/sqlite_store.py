@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CACHE_TTL_SECONDS = 86_400
+LOG_RETENTION_SECONDS = 30 * 86_400
 _PREVIEW_MAX = 120
 _VALUE_MAX = 30
 
@@ -118,9 +119,12 @@ class SqliteStore:
             self._conn.commit()
 
     def _purge_expired(self) -> int:
+        """만료 캐시와 보존기간 지난 로그를 삭제. 반환값은 삭제한 캐시 행 수."""
+        now = self._now()
         with self._lock:
-            cur = self._conn.execute(
-                "DELETE FROM prompt_cache WHERE expires_at <= ?", (self._now(),)
+            cur = self._conn.execute("DELETE FROM prompt_cache WHERE expires_at <= ?", (now,))
+            self._conn.execute(
+                "DELETE FROM prompt_logs WHERE created_at <= ?", (now - LOG_RETENTION_SECONDS,)
             )
             self._conn.commit()
             return cur.rowcount

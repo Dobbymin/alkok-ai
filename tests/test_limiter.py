@@ -67,6 +67,45 @@ def test_global_rpm_limit_across_ips() -> None:
     assert limiter.ip_usage("fresh") == (0, 0)
 
 
+def test_rejected_and_usage_lookups_leave_no_keys() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(global_rpm=1, clock=clock)
+    limiter.check_and_consume("ip")
+    with pytest.raises(RateLimitedError):
+        limiter.check_and_consume("fresh")
+    assert limiter.ip_usage("never") == (0, 0)
+    assert set(limiter._ip_minute) == set(limiter._ip_day) == {"ip"}
+
+    clock.now += 86_401
+    assert limiter.ip_usage("ip") == (0, 0)
+    assert not limiter._ip_minute and not limiter._ip_day
+
+
+def test_rejected_request_drops_expired_minute_key() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(ip_per_day=1, clock=clock)
+    limiter.check_and_consume("ip")
+    clock.now += 61
+    with pytest.raises(RateLimitedError):
+        limiter.check_and_consume("ip")
+    assert "ip" not in limiter._ip_minute
+    assert "ip" in limiter._ip_day
+
+
+def test_sweep_drops_keys_of_ips_that_never_return() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(clock=clock)
+    limiter.check_and_consume("gone")
+    clock.now += 3_600
+    limiter.check_and_consume("a")
+    assert set(limiter._ip_minute) == {"a"}
+    assert set(limiter._ip_day) == {"gone", "a"}
+
+    clock.now += 86_400
+    limiter.check_and_consume("b")
+    assert set(limiter._ip_minute) == set(limiter._ip_day) == {"b"}
+
+
 async def test_semaphore_caps_concurrency() -> None:
     limiter = RateLimiter(max_concurrent=2)
     active = peak = 0
