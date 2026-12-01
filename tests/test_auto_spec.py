@@ -69,7 +69,7 @@ def test_unregistered_slug_spec_from_alkok_be(client: TestClient, alkok_be: Alko
     assert res.status_code == 200
     body = res.json()
     assert body["title"] == "새 스킬"
-    assert body["version"].startswith("auto-1.2.1+")
+    assert body["version"].startswith("auto-1.2.2+")
     assert [f["key"] for f in body["fields"]] == ["agent", "goal", "context", "note"]
     assert all(f["type"] == "text" and f["maxLength"] for f in body["fields"][1:])
     assert body["presets"][0]["inputs"] == {"goal": "보고서 초안 만들기"}

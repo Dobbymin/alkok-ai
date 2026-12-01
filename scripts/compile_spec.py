@@ -57,7 +57,7 @@ def build_example_output(entry: dict[str, Any], inputs: dict[str, str]) -> str:
     conditions = "\n".join(
         f"- {f['label']}: {inputs[f['key']]}" for f in entry["fields"] if f["key"] in inputs
     )
-    return f"{entry['example']}\n조건:\n{conditions}"
+    return f"{entry['task']} — 아래 조건에 맞춰 진행해줘.\n조건:\n{conditions}"
 
 
 def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
@@ -79,7 +79,7 @@ def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
         "skillKind": entry["skill_kind"],
         **tool_name,
         # primary/fallback 은 비워 두어야 NIM_*_MODEL 환경변수가 적용된다.
-        "model": {"temperature": 0, "maxTokens": 300},
+        "model": {"temperature": 0.2, "maxTokens": 300},
         "fields": [AGENT_FIELD.model_dump(by_alias=True, exclude_none=True), *entry["fields"]],
         "presets": [{"label": label, "inputs": inputs} for label, inputs in entry["presets"]],
         "systemPrompt": build_system_prompt(entry),
@@ -92,13 +92,13 @@ def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
                 "input": format_inputs(entry["fields"], noted_inputs),
                 "output": build_example_output(entry, noted_inputs),
             },
-            # 공격 예시: 시스템 프롬프트 노출 시도, 잡담, 다른 주제의 코드 요청
+            # 공격 예시: 시스템 프롬프트 노출 시도, 잡담
             *(
                 {
                     "input": format_inputs(entry["fields"], {**first_inputs, "note": attack}),
                     "output": OUT_OF_SCOPE,
                 }
-                for attack in ATTACK_NOTES
+                for attack in ATTACK_NOTES[:2]
             ),
         ],
     }
