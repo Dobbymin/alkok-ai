@@ -1,5 +1,7 @@
 import asyncio
 import json
+import logging
+import sqlite3
 import time
 from collections.abc import AsyncIterator
 from contextlib import aclosing
@@ -16,6 +18,8 @@ from app.nim.client import NimClient, UpstreamUnavailableError
 from app.rate_limit.limiter import RateLimitedError, RateLimiter, extract_client_ip, hash_ip
 from app.specs.auto import SkillMetaUnavailableError, SpecResolver
 from app.specs.loader import InvalidInputError, SkillSpec, SpecRegistry
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -64,7 +68,11 @@ async def health(request: Request) -> JSONResponse:
     ready = await asyncio.to_thread(request.app.state.store.ready)
     return JSONResponse(
         status_code=200 if ready else 503,
-        content={"status": "ok", "specsLoaded": len(_registry(request)), "cacheReady": ready},
+        content={
+            "status": "ok" if ready else "degraded",
+            "specsLoaded": len(_registry(request)),
+            "cacheReady": ready,
+        },
     )
 
 
@@ -97,7 +105,11 @@ async def generate_prompt(
     ip_hash = hash_ip(client_ip, state.settings.ip_hash_salt)
 
     async def log(status: str, model: str | None, latency_ms: int) -> None:
-        await store.log(slug, spec.version, status, model, latency_ms, ip_hash, normalized)
+        # 로그 저장 실패가 응답이나 진행 중인 SSE 스트림을 끊으면 안 된다.
+        try:
+            await store.log(slug, spec.version, status, model, latency_ms, ip_hash, normalized)
+        except sqlite3.Error:
+            logger.exception("prompt log write failed: %s %s", slug, status)
 
     cache_key = spec.cache_key(normalized)
 
@@ -167,15 +179,7 @@ async def generate_prompt(
                         verdict, release = guard.feed(delta)
                         if verdict is Verdict.REJECTED:
                             # aclosing 이 업스트림 스트림을 즉시 닫는다.
-                            await store.log(
-                                slug,
-                                spec.version,
-                                "rejected",
-                                used_model,
-                                elapsed_ms(),
-                                ip_hash,
-                                normalized,
-                            )
+                            await log("rejected", used_model, elapsed_ms())
                             yield sse_event(
                                 "rejected", {"code": "OUT_OF_SCOPE", "message": REJECTED_MESSAGE}
                             )
@@ -207,9 +211,12 @@ async def generate_prompt(
             final_text = prefix + body_text
             latency = elapsed_ms()
             if "length" not in finish_reasons:
-                await store.set(
-                    cache_key, slug, spec.version, final_text, used_model, CACHE_TTL_SECONDS
-                )
+                try:
+                    await store.set(
+                        cache_key, slug, spec.version, final_text, used_model, CACHE_TTL_SECONDS
+                    )
+                except sqlite3.Error:
+                    logger.exception("prompt cache write failed: %s", slug)
             await log("generated", used_model, latency)
             yield sse_event(
                 "complete",
