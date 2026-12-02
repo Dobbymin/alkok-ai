@@ -67,7 +67,7 @@ def test_tools_brief_few_shots_use_plain_requests(slug: str) -> None:
     spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
     assert spec is not None and spec.brief is not None
     shots = [s for s in spec.few_shots if s.output != OUT_OF_SCOPE]
-    assert len(shots) == 3
+    assert len(shots) >= 3
     key_label = next((f.label for f in spec.fields if f.key == spec.brief.key_field), None)
     for shot in shots:
         request = shot.output.split("\n")[0]
@@ -75,3 +75,17 @@ def test_tools_brief_few_shots_use_plain_requests(slug: str) -> None:
         if key_label:
             assert f"- {key_label}:" not in shot.output
     assert shots[0].output.split("\n")[0] != shots[2].output.split("\n")[0]
+
+
+@pytest.mark.parametrize("slug", TOOLS_SLUGS)
+def test_tools_brief_few_shots_cover_every_main_option(slug: str) -> None:
+    """옵션별 예시가 없으면 소형 모델이 오거부하거나 다른 예시 값을 베낀다(#108)."""
+    spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
+    assert spec is not None and spec.brief is not None
+    # keyField 가 없으면 첫 select 필드가 작업을 바꾸는 주 필드다.
+    key = spec.brief.key_field or next(f.key for f in spec.fields if f.type == "select")
+    options = next(f.options for f in spec.fields if f.key == key)
+    shown = {
+        part for s in spec.few_shots if s.output != OUT_OF_SCOPE for part in s.input.split(" | ")
+    }
+    assert options and all(f"{key}={option}" in shown for option in options)

@@ -7,8 +7,8 @@ from typing import Any
 
 from scripts.career_catalog import note_field, sel, txt
 
-# 채팅 AI용 자립형 brief 전환(#99) 버전
-BRIEF_VERSION = "1.5.0"
+# 채팅 AI용 자립형 brief 전환(#99) 버전, 옵션별 예시 보강(#108)
+BRIEF_VERSION = "1.5.1"
 
 CONNECTOR_MISSING = (
     "커넥터가 연결되어 있지 않거나 조회가 실패하면 추측하지 말고 그 사실을 먼저 알려줘."
@@ -53,6 +53,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"library": "Prisma", "goal": "에러 해결"},
                 "Prisma 에러를 최신 공식 문서 기준으로 해결해줘.",
+            ),
+            (
+                {"library": "FastAPI", "goal": "신규 기능 구현"},
+                "FastAPI 신규 기능을 최신 공식 문서 기준으로 구현하는 코드를 써줘.",
+            ),
+            (
+                {"library": "React", "goal": "기술 검토 문서", "version": "19.x"},
+                "React 19.x 도입을 검토하는 기술 검토 문서를 최신 공식 문서 기준으로 써줘.",
             ),
         ],
         # upstash/context7 README 의 MCP 도구 요약(#99)
@@ -121,6 +129,22 @@ CATALOG: list[dict[str, Any]] = [
                 {"work": "태스크 DB 마감 점검", "output": "메신저 공유용 요약"},
                 "Notion 태스크 데이터베이스의 마감을 점검하고 메신저에 공유할 요약을 써줘.",
             ),
+            (
+                {"work": "회의록 요약", "output": "메신저 공유용 요약"},
+                "Notion 회의록 페이지를 읽고 핵심 결정과 할 일을 메신저에 공유할 요약으로 써줘.",
+            ),
+            (
+                {"work": "사내 가이드 Q&A", "output": "Notion 새 페이지 초안"},
+                "Notion 사내 가이드 문서를 읽고 자주 묻는 질문과 답변을 새 페이지 초안으로 써줘.",
+            ),
+            (
+                {
+                    "work": "태스크 DB 마감 점검",
+                    "output": "DB 속성 업데이트 제안",
+                    "scope": "개발팀 태스크 DB",
+                },
+                "Notion 개발팀 태스크 DB의 마감을 점검하고 바꿀 속성 값을 제안해줘.",
+            ),
         ],
         # makenotion/notion-mcp-server README 의 도구와 권한 안내 요약(#99)
         "brief": {
@@ -188,6 +212,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"work": "워크플로(CI) 실패 점검", "period": "최근 1주"},
                 "GitHub 저장소에서 최근 1주 동안 실패한 CI 워크플로를 점검해줘.",
+            ),
+            (
+                {"work": "우선순위 버그 이슈 추적", "period": "최근 1개월"},
+                "GitHub 저장소에서 최근 1개월 동안 열린 우선순위 높은 버그 이슈를 추적해 정리해줘.",
+            ),
+            (
+                {"work": "PR 리뷰 코멘트 요약", "period": "최근 1주", "repo": "example-org/web"},
+                "GitHub의 example-org/web 저장소에서 최근 1주 동안 달린 PR 리뷰 코멘트를 요약해줘.",
             ),
         ],
         # github/github-mcp-server README 의 툴셋·도구 요약(#99)
@@ -291,6 +323,14 @@ CATALOG: list[dict[str, Any]] = [
                 {"flow": "장바구니→결제 직전", "env": "로컬 개발 서버"},
                 "로컬 개발 서버에서 장바구니부터 결제 직전까지의 흐름을 E2E로 점검해줘.",
             ),
+            (
+                {"flow": "로그인→마이페이지", "env": "프로덕션(읽기 전용)"},
+                "프로덕션 환경에서 데이터를 바꾸지 않고 로그인 후 마이페이지까지의 흐름을 E2E로 점검해줘.",
+            ),
+            (
+                {"flow": "상품 검색", "env": "프로덕션(읽기 전용)", "url": "https://example.com"},
+                "https://example.com 프로덕션 환경에서 상품 검색 흐름을 읽기 전용으로 E2E 점검해줘.",
+            ),
         ],
         # microsoft/playwright-mcp README 의 핵심 기능·도구 요약(#99)
         "brief": {
@@ -357,6 +397,34 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"problem": "트러블슈팅 원인 분석", "depth": "빠르게(5단계 내외)"},
                 "장애의 원인을 단계별로 추론해 찾아줘.",
+            ),
+            (
+                {"problem": "아키텍처 설계", "depth": "충분히(10단계 내외)"},
+                "서비스 아키텍처 설계안을 단계별로 추론해 하나로 정리해줘.",
+            ),
+            (
+                {
+                    "problem": "DB 마이그레이션 전략",
+                    "depth": "충분히(10단계 내외)",
+                    "constraints": "다운타임 0",
+                },
+                "다운타임 없이 진행할 DB 마이그레이션 전략을 단계별로 비교해 하나를 골라줘.",
+            ),
+            (
+                {"problem": "일반 의사결정", "depth": "빠르게(5단계 내외)"},
+                "이번 의사결정의 선택지를 단계별로 따져 결론을 내려줘.",
+            ),
+            (
+                {"problem": "기타", "depth": "충분히(10단계 내외)"},
+                "주어진 문제를 단계별로 추론해 결론을 내려줘.",
+            ),
+            (
+                {
+                    "problem": "기타",
+                    "depth": "빠르게(5단계 내외)",
+                    "note": "사이드 프로젝트 출시 시점 결정",
+                },
+                "사이드 프로젝트 출시 시점을 단계별로 추론해 정해줘.",
             ),
         ],
         # modelcontextprotocol/servers 의 src/sequentialthinking README 요약(#99)
@@ -438,6 +506,10 @@ CATALOG: list[dict[str, Any]] = [
                 {"category": "면접관 페르소나", "output": "팀 공용 시스템 프롬프트 초안"},
                 "prompts.chat에서 면접관 페르소나 프롬프트를 찾아 팀이 함께 쓸 시스템 프롬프트 초안으로 다듬어줘.",
             ),
+            (
+                {"category": "영어 회화 튜터", "output": "바로 쓰는 한국어 프롬프트"},
+                "prompts.chat에서 영어 회화 튜터 프롬프트를 찾아 바로 쓸 수 있는 한국어 프롬프트로 바꿔줘.",
+            ),
         ],
         # f/prompts.chat README 의 MCP 서버 안내와 도구 요약(#99)
         "brief": {
@@ -510,6 +582,22 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"stack": "Node/NestJS 백엔드", "component": "커밋·포맷 훅"},
                 "NestJS 백엔드 프로젝트에 맞는 커밋과 포맷 훅을 골라 설치 방법을 알려줘.",
+            ),
+            (
+                {"stack": "Java/Spring 백엔드", "component": "보안 점검 커맨드"},
+                "Spring 백엔드 프로젝트에 맞는 보안 점검 커맨드를 골라 설치 방법을 알려줘.",
+            ),
+            (
+                {"stack": "Python 백엔드·데이터", "component": "MCP 설정"},
+                "Python 백엔드와 데이터 프로젝트에 맞는 MCP 설정을 골라 설치 방법을 알려줘.",
+            ),
+            (
+                {"stack": "모바일", "component": "스킬"},
+                "모바일 프로젝트에 맞는 스킬을 골라 설치 방법을 알려줘.",
+            ),
+            (
+                {"stack": "풀스택 모노레포", "component": "전체 스타터 구성"},
+                "풀스택 모노레포 프로젝트에 맞는 전체 스타터 구성을 골라 한 번에 설치하는 방법을 알려줘.",
             ),
         ],
         # davila7/claude-code-templates README 의 카탈로그·설치 옵션 요약(#99)
@@ -615,6 +703,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"target_agent": "여러 에이전트 동시", "action": "설치 스킬 목록·업데이트"},
                 "여러 에이전트에 설치된 스킬 목록을 확인하고 업데이트하는 방법을 알려줘.",
+            ),
+            (
+                {"target_agent": "Codex", "action": "프로젝트 vs 전역 설치 정리"},
+                "Codex에 설치된 스킬을 프로젝트 설치와 전역 설치로 나눠 정리하는 방법을 알려줘.",
+            ),
+            (
+                {"target_agent": "Cursor", "action": "스킬 삭제·정리"},
+                "Cursor에 설치된 스킬을 삭제하고 정리하는 방법을 알려줘.",
             ),
         ],
         # vercel-labs/skills README 의 명령 요약(#99)
@@ -735,6 +831,34 @@ CATALOG: list[dict[str, Any]] = [
                 },
                 "카카오의 최근 1년 주요사항 공시를 추적해 정리해줘.",
             ),
+            (
+                {
+                    "purpose": "영업·제휴 미팅 사전 조사",
+                    "company": "네이버",
+                    "period": "최근 3년",
+                    "statement": "연결",
+                },
+                "네이버와의 제휴 미팅을 앞두고 최근 3년 재무를 연결 재무제표 기준으로 조사해줘.",
+            ),
+            (
+                {
+                    "purpose": "취업 지원 기업 분석",
+                    "company": "LG전자",
+                    "period": "최근 3년",
+                    "statement": "연결",
+                },
+                "취업 지원을 위해 LG전자의 최근 3년 재무를 연결 재무제표 기준으로 분석해줘.",
+            ),
+            (
+                {
+                    "purpose": "기타",
+                    "company": "현대자동차",
+                    "period": "최근 1년",
+                    "statement": "별도",
+                    "note": "배당 정책 변화 확인",
+                },
+                "현대자동차의 최근 1년 별도 재무제표에서 배당 정책 변화를 확인해줘.",
+            ),
         ],
         # NomaDamas/k-skill k-dart/instruction.md 요약(#99)
         "brief": {
@@ -823,6 +947,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"target": "현행 법령 조문", "output": "신·구조문대비표 초안", "law": "근로기준법"},
                 "근로기준법 개정안의 신구조문대비표 초안을 만들어줘.",
+            ),
+            (
+                {
+                    "target": "현행 법령 조문",
+                    "output": "실무 의무사항 요약",
+                    "law": "근로기준법 제60조",
+                },
+                "근로기준법 제60조에 따라 실무에서 지켜야 할 의무사항을 요약해줘.",
             ),
         ],
         # NomaDamas/k-skill korean-law-search/instruction.md 요약(#99)
@@ -936,6 +1068,24 @@ CATALOG: list[dict[str, Any]] = [
                 },
                 "서울 마포구 아현동 아파트의 최근 1년 전월세 시세를 비교해줘.",
             ),
+            (
+                {
+                    "ptype": "연립다세대",
+                    "region": "서울 강남구 역삼동",
+                    "deal": "매매",
+                    "period": "최근 3개월",
+                },
+                "서울 강남구 역삼동 연립다세대의 최근 3개월 매매 시세를 비교해줘.",
+            ),
+            (
+                {
+                    "ptype": "단독/다가구",
+                    "region": "경기 성남시 분당구",
+                    "deal": "전월세",
+                    "period": "최근 6개월",
+                },
+                "경기 성남시 분당구 단독 및 다가구 주택의 최근 6개월 전월세 시세를 비교해줘.",
+            ),
         ],
         # NomaDamas/k-skill real-estate-search/instruction.md 요약(#99)
         "brief": {
@@ -1015,6 +1165,22 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"topic": "규제·정책 이슈", "keyword": "생성형 AI 규제", "sort": "관련도순(sim)"},
                 "생성형 AI 규제 관련 정책 뉴스를 관련도순으로 모아 브리핑해줘.",
+            ),
+            (
+                {"topic": "자사 브랜드", "keyword": "토스", "sort": "최신순(date)"},
+                "자사 브랜드 토스 관련 뉴스를 최신순으로 모아 브리핑해줘.",
+            ),
+            (
+                {"topic": "산업 트렌드", "keyword": "전기차 배터리", "sort": "관련도순(sim)"},
+                "전기차 배터리 산업 트렌드 뉴스를 관련도순으로 모아 브리핑해줘.",
+            ),
+            (
+                {"topic": "관심 키워드", "keyword": "반도체 수출", "sort": "최신순(date)"},
+                "반도체 수출 관련 뉴스를 최신순으로 모아 브리핑해줘.",
+            ),
+            (
+                {"topic": "기타", "keyword": "지역 축제", "sort": "최신순(date)"},
+                "지역 축제 관련 뉴스를 최신순으로 모아 브리핑해줘.",
             ),
         ],
         # NomaDamas/k-skill naver-news-search/instruction.md 요약(#99)
@@ -1099,6 +1265,22 @@ CATALOG: list[dict[str, Any]] = [
                     "focus": "이중 page_view 및 PII 누출 점검",
                 },
                 "GTM을 쓰는 웹사이트의 기존 트래킹 코드에서 이중 page_view와 개인정보 누출을 감사해줘.",
+            ),
+            (
+                {
+                    "work_type": "이벤트 네이밍 정리",
+                    "stack": "React (Vite)",
+                    "focus": "sign_up과 SignUp 중복 이벤트",
+                },
+                "React Vite 서비스에서 sign_up과 SignUp처럼 중복된 이벤트 이름을 하나의 규칙으로 정리해줘.",
+            ),
+            (
+                {
+                    "work_type": "UTM·캠페인 규칙 설계",
+                    "stack": "일반 웹사이트 / GTM",
+                    "focus": "뉴스레터 제휴 유입",
+                },
+                "GTM을 쓰는 웹사이트의 뉴스레터 제휴 유입을 추적하는 UTM과 캠페인 규칙을 설계해줘.",
             ),
         ],
         # coreyhaines31/marketingskills skills/analytics/SKILL.md 요약(#99)
@@ -1224,6 +1406,18 @@ CATALOG: list[dict[str, Any]] = [
                 {"report_type": "핵심 이벤트·전환 요약", "period": "최근 14일"},
                 "GA4에서 최근 14일 핵심 이벤트와 전환을 조회해 요약해줘.",
             ),
+            (
+                {
+                    "report_type": "유입 채널·소스 분석",
+                    "period": "최근 30일",
+                    "ga_property": "example-web",
+                },
+                "GA4 example-web 속성에서 최근 30일 유입 채널과 소스를 분석해 요약해줘.",
+            ),
+            (
+                {"report_type": "실시간 트래픽 점검", "period": "실시간(최근 30분)"},
+                "GA4에서 최근 30분 실시간 트래픽을 점검해 요약해줘.",
+            ),
         ],
         # stape-io/google-analytics-mcp README 의 도구 표 요약(#99)
         "brief": {
@@ -1300,6 +1494,17 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"analysis_goal": "트래픽 급감·이탈 원인 진단", "period": "최근 30일 vs 이전 30일"},
                 "GA4에서 최근 30일과 이전 30일을 비교해 트래픽 급감과 이탈 원인을 진단해줘.",
+            ),
+            (
+                {"analysis_goal": "채널별 전환 효율 분석", "period": "이번 달 누적"},
+                "GA4에서 이번 달 누적 기준으로 채널별 전환 효율을 분석해줘.",
+            ),
+            (
+                {
+                    "analysis_goal": "속성 메타데이터·이벤트 확인",
+                    "period": "최근 30일 vs 이전 30일",
+                },
+                "GA4 속성의 메타데이터와 수집 중인 이벤트 목록을 확인해 정리해줘.",
             ),
         ],
         # googleanalytics/google-analytics-mcp README 의 도구 목록 요약(#99)
