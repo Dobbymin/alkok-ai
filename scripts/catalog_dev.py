@@ -12,7 +12,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-git-pr-workflow",
         "skill_slug": "git-pr-workflow",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"stage": "전체 흐름", "merge": "squash"},
@@ -27,8 +27,20 @@ CATALOG: list[dict[str, Any]] = [
                 "squash 머지 기준으로 브랜치 생성부터 PR 머지까지 Git 작업 흐름을 안내해줘.",
             ),
             (
-                {"stage": "Pre-PR 품질 게이트", "merge": "squash", "issue": "#42"},
-                "#42 이슈의 PR을 올리기 전에 품질 게이트를 점검해줘.",
+                {"stage": "Pre-PR 품질 게이트", "merge": "rebase"},
+                "PR을 올리기 전에 품질 게이트를 점검해줘.",
+            ),
+            (
+                {"stage": "브랜치 생성", "merge": "squash", "issue": "#42"},
+                "#42 이슈 작업용 브랜치를 규약에 맞게 만들어줘.",
+            ),
+            (
+                {"stage": "커밋 정리", "merge": "squash"},
+                "지금까지의 변경을 작업 단위별 커밋으로 나눠 정리해줘.",
+            ),
+            (
+                {"stage": "PR 생성·머지", "merge": "merge commit"},
+                "PR을 만들고 merge commit 방식으로 머지까지 진행해줘.",
             ),
         ],
         # Dobbymin/github-convention skills/git-pr-workflow/SKILL.md 요약
@@ -124,7 +136,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-vercel-react-best-practices",
         "skill_slug": "react-best-practices",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -146,6 +158,18 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"framework": "React(Vite)", "focus": "리렌더링", "mode": "리팩토링 적용"},
                 "React Vite 코드의 불필요한 리렌더링을 찾아 리팩토링해줘.",
+            ),
+            (
+                {
+                    "framework": "Next.js(Pages Router)",
+                    "focus": "데이터 패칭 워터폴",
+                    "mode": "PR 리뷰",
+                },
+                "Next.js Pages Router 코드의 데이터 패칭 워터폴을 찾아 PR 리뷰해줘.",
+            ),
+            (
+                {"framework": "React(Vite)", "focus": "번들 크기", "mode": "리팩토링 적용"},
+                "React Vite 앱의 번들 크기를 줄이도록 리팩토링해줘.",
             ),
         ],
         # vercel-labs/agent-skills skills/react-best-practices/SKILL.md 요약
@@ -241,7 +265,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-anthropic-frontend-design",
         "skill_slug": "frontend-design",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"page": "랜딩 페이지", "aesthetic": "에디토리얼", "stack": "React + Tailwind"},
@@ -259,6 +283,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"page": "대시보드", "aesthetic": "미니멀", "stack": "Next.js"},
                 "미니멀 방향으로 Next.js 대시보드를 디자인하고 구현해줘.",
+            ),
+            (
+                {"page": "포트폴리오", "aesthetic": "알아서 제안", "stack": "HTML/CSS"},
+                "어울리는 디자인 방향을 제안해서 HTML과 CSS로 포트폴리오 페이지를 디자인하고 구현해줘.",
+            ),
+            (
+                {"page": "기존 화면 개선", "aesthetic": "브루탈리스트", "stack": "Vue"},
+                "기존 Vue 화면을 브루탈리스트 방향으로 다시 디자인해서 개선해줘.",
             ),
         ],
         # anthropics/skills skills/frontend-design/SKILL.md 요약. 절차가 하나라 keyField 없음.
@@ -322,7 +354,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-superpowers-tdd",
         "skill_slug": "test-driven-development",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -348,6 +380,14 @@ CATALOG: list[dict[str, Any]] = [
                     "feature": "장바구니 합계 반올림 오류",
                 },
                 "장바구니 합계 반올림 오류를 재현하는 테스트부터 써서 TDD로 고쳐줘.",
+            ),
+            (
+                {
+                    "language": "Java + JUnit",
+                    "goal": "레거시 코드 보강",
+                    "feature": "정산 배치 서비스",
+                },
+                "정산 배치 서비스 레거시 코드에 특성화 테스트를 먼저 추가하고 TDD로 보강해줘.",
             ),
         ],
         # obra/superpowers skills/test-driven-development/SKILL.md 요약. 절차가 하나라 keyField 없음.
@@ -423,7 +463,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-superpowers-systematic-debugging",
         "skill_slug": "systematic-debugging",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"symptom": "간헐적 테스트 실패", "env": "CI", "history": "없음"},
@@ -441,6 +481,34 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"symptom": "배포 환경 500 에러", "env": "운영", "history": "있음(실패)"},
                 "이전 수정이 실패한 운영 환경 500 에러의 근본 원인을 처음부터 다시 찾아줘.",
+            ),
+            (
+                {"symptom": "에러·예외", "env": "로컬", "history": "없음"},
+                "로컬에서 발생하는 에러와 예외의 근본 원인을 찾아줘.",
+            ),
+            (
+                {"symptom": "성능 저하", "env": "운영", "history": "없음"},
+                "운영 환경에서 생긴 성능 저하의 근본 원인을 찾아줘.",
+            ),
+            (
+                {"symptom": "잘못된 결과값", "env": "스테이징", "history": "없음"},
+                "스테이징 환경에서 잘못된 결과값이 나오는 근본 원인을 찾아줘.",
+            ),
+            (
+                {"symptom": "빌드 실패", "env": "CI", "history": "있음(실패)"},
+                "이전 수정이 실패한 CI 빌드 실패의 근본 원인을 처음부터 다시 찾아줘.",
+            ),
+            (
+                {"symptom": "UI 깨짐", "env": "로컬", "history": "없음"},
+                "로컬에서 UI가 깨지는 근본 원인을 찾아줘.",
+            ),
+            (
+                {"symptom": "크래시", "env": "운영", "history": "없음"},
+                "운영 환경에서 발생하는 크래시의 근본 원인을 찾아줘.",
+            ),
+            (
+                {"symptom": "기타", "env": "스테이징", "history": "없음"},
+                "스테이징 환경에서 발생한 문제의 근본 원인을 찾아줘.",
             ),
         ],
         # obra/superpowers skills/systematic-debugging/SKILL.md 요약. 절차가 하나라 keyField 없음.
@@ -502,7 +570,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-anthropic-skill-creator",
         "skill_slug": "skill-creator",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"mode": "새 스킬 만들기", "target_agent": "Claude Code"},
@@ -519,6 +587,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"mode": "트리거 description 최적화", "target_agent": "공용"},
                 "여러 에이전트에서 공용으로 쓸 스킬의 트리거 description을 최적화해줘.",
+            ),
+            (
+                {
+                    "mode": "기존 스킬 개선",
+                    "target_agent": "Codex",
+                    "workflow": "PR 리뷰 체크리스트",
+                },
+                "Codex에서 쓰는 PR 리뷰 체크리스트 스킬을 개선해줘.",
             ),
         ],
         # anthropics/skills skills/skill-creator/SKILL.md 요약
@@ -601,7 +677,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-chrome-devtools",
         "skill_slug": "chrome-devtools-plugin",
         "skill_kind": "PLUGIN",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"check": "접근성(a11y)", "theme": "둘 다"},
@@ -618,6 +694,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"check": "LCP 성능", "theme": "해당 없음"},
                 "웹 페이지의 LCP 성능을 진단하고 개선해줘.",
+            ),
+            (
+                {"check": "메모리 누수", "theme": "라이트", "url": "https://example.com/app"},
+                "https://example.com/app 페이지의 메모리 누수를 찾아 원인을 진단해줘.",
+            ),
+            (
+                {"check": "전체 점검", "theme": "다크"},
+                "다크 테마에서 웹 페이지의 접근성과 성능을 전체 점검해줘.",
             ),
         ],
         # seed sourceUrl 은 문서 사이트라 공식 플러그인 저장소 ChromeDevTools/chrome-devtools-mcp 의
@@ -706,7 +790,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-figma-code-connect",
         "skill_slug": "figma",
         "skill_kind": "PLUGIN",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"mode": "시안→컴포넌트 구현", "framework": "React", "styling": "Tailwind CSS"},
@@ -728,6 +812,10 @@ CATALOG: list[dict[str, Any]] = [
                     "styling": "기존 디자인 시스템",
                 },
                 "Figma 시안과 Next.js 구현이 어긋난 곳을 기존 디자인 시스템 기준으로 점검해줘.",
+            ),
+            (
+                {"mode": "Code Connect 매핑", "framework": "Svelte", "styling": "순수 CSS"},
+                "코드베이스의 Svelte 컴포넌트를 Figma 컴포넌트와 Code Connect로 매핑해줘.",
             ),
         ],
         # seed sourceUrl 은 문서 사이트라 공식 플러그인 저장소 figma/mcp-server-guide 의
@@ -837,23 +925,20 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-cloudflare-workers",
         "skill_slug": "cloudflare",
         "skill_kind": "PLUGIN",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"resource": "Workers", "goal": "오류 진단"},
                 "Cloudflare Workers에서 나는 오류를 진단해줘.",
             ),
             (
-                {
-                    "resource": "Workers",
-                    "goal": "오류 진단",
-                    "note": "R2 버킷 업로드 시 403 발생",
-                },
+                {"resource": "Workers", "goal": "오류 진단", "note": "R2 버킷 업로드 시 403 발생"},
                 "Cloudflare Workers에서 나는 오류를 진단해줘.",
             ),
+            ({"resource": "R2", "goal": "신규 설정"}, "Cloudflare R2를 새로 설정해줘."),
             (
-                {"resource": "R2", "goal": "신규 설정"},
-                "Cloudflare R2를 새로 설정해줘.",
+                {"resource": "D1", "goal": "배포·마이그레이션"},
+                "Cloudflare D1을 배포하고 마이그레이션해줘.",
             ),
         ],
         # seed sourceUrl 은 문서 사이트라 공식 플러그인 저장소 cloudflare/skills 의
@@ -927,7 +1012,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-firebase-app-backend",
         "skill_slug": "firebase",
         "skill_kind": "PLUGIN",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"features": "Auth + Firestore", "auth": "Google 소셜 로그인", "platform": "웹"},
@@ -945,6 +1030,34 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"features": "Firestore 보안 규칙만", "auth": "해당 없음", "platform": "웹"},
                 "웹 앱의 Firestore 보안 규칙을 작성하고 검증해줘.",
+            ),
+            (
+                {
+                    "features": "Auth + Firestore + Hosting",
+                    "auth": "이메일/비밀번호",
+                    "platform": "웹",
+                },
+                "이메일 로그인을 쓰는 웹 앱의 Firebase Auth와 Firestore 백엔드를 구축하고 Hosting으로 배포해줘.",
+            ),
+            (
+                {
+                    "features": "Auth + Firestore + Storage",
+                    "auth": "Apple 로그인",
+                    "platform": "모바일 앱",
+                },
+                "Apple 로그인을 쓰는 모바일 앱의 Firebase Auth와 Firestore, Storage 백엔드를 구축해줘.",
+            ),
+            (
+                {
+                    "features": "Auth + Firestore + Functions",
+                    "auth": "둘 다",
+                    "platform": "웹+모바일",
+                },
+                "이메일과 Google 로그인을 함께 쓰는 웹과 모바일 앱의 Firebase Auth와 Firestore, Functions 백엔드를 구축해줘.",
+            ),
+            (
+                {"features": "기타", "auth": "익명 로그인", "platform": "모바일 앱"},
+                "익명 로그인을 쓰는 모바일 앱에 필요한 Firebase 기능을 골라 백엔드를 구축해줘.",
             ),
         ],
         # seed sourceUrl 은 문서 사이트라 공식 플러그인 저장소 firebase/agent-skills 의 README 와
@@ -1021,24 +1134,43 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-fire-your-seo-agency",
         "skill_slug": "fire-your-seo-agency",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
-                {"lane": "5레인 전체 진단", "site": "https://alkok.dobbymin.cloud"},
-                "https://alkok.dobbymin.cloud 사이트의 검색과 AI 인용 5레인을 전체 진단해줘.",
+                {"lane": "5레인 전체 진단", "site": "https://example.com"},
+                "https://example.com 사이트의 검색과 AI 인용 5레인을 전체 진단해줘.",
             ),
             (
                 {
                     "lane": "5레인 전체 진단",
-                    "site": "https://alkok.dobbymin.cloud",
+                    "site": "https://example.com",
                     "note": "Next.js App Router 기준, AI 봇 전면 허용",
                 },
-                "https://alkok.dobbymin.cloud 사이트의 검색과 AI 인용 5레인을 전체 진단해줘.",
+                "https://example.com 사이트의 검색과 AI 인용 5레인을 전체 진단해줘.",
             ),
             (
-                # 조건 목록이 비지 않게 site 를 넣는다(작업 범위는 목록에서 빠진다).
-                {"lane": "GEO·llms.txt", "site": "https://example.com"},
-                "https://example.com 사이트의 GEO 대응으로 llms.txt를 구축해줘.",
+                {"lane": "5레인 전체 진단"},
+                "사이트의 검색과 AI 인용 5레인을 전체 진단해줘.",
+            ),
+            (
+                {"lane": "GEO·llms.txt"},
+                "생성 AI가 사이트를 인용하도록 llms.txt를 만들고 GEO에 대응해줘.",
+            ),
+            (
+                {"lane": "SEO 기술 기반"},
+                "사이트의 크롤링과 색인 같은 기술 SEO 기반을 점검하고 고쳐줘.",
+            ),
+            (
+                {"lane": "AEO·구조화 데이터", "site": "https://example.com/blog"},
+                "답변 엔진이 인용하도록 https://example.com/blog 사이트에 구조화 데이터를 구현해줘.",
+            ),
+            (
+                {"lane": "NEO(네이버)"},
+                "사이트가 네이버 검색과 AI 브리핑에 노출되도록 개선해줘.",
+            ),
+            (
+                {"lane": "콘텐츠 엔진"},
+                "인용되는 글을 꾸준히 만드는 블로그 콘텐츠 운영 파이프라인을 세팅해줘.",
             ),
         ],
         # leopard627/fire-your-seo-agency SKILL.md 와 references(seo, aeo, geo, neo-naver, content) 요약
@@ -1149,7 +1281,7 @@ CATALOG: list[dict[str, Any]] = [
         "presets": [
             (
                 "5레인 전체 진단",
-                {"lane": "5레인 전체 진단", "site": "https://alkok.dobbymin.cloud"},
+                {"lane": "5레인 전체 진단", "site": "https://example.com"},
             ),
             (
                 "GEO · llms.txt 구축",

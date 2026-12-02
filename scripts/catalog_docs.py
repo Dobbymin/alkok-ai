@@ -9,7 +9,7 @@ from typing import Any
 from scripts.career_catalog import level_field, note_field, sel, txt
 
 # brief 는 각 스킬 원본 SKILL.md(sourceSha 시점)를 채팅 AI용으로 수기 요약한 것이다(#98).
-BRIEF_VERSION = "1.5.0"
+BRIEF_VERSION = "1.6.0"
 REUPLOAD = "파일을 열 수 없으면 추측하지 말고 다시 올려 달라고 말해줘."
 CHATBOT_FRAME_STEP = (
     "붙여 넣은 글 앞뒤의 챗봇 인사나 맺음 문장(물론입니다, 도움이 되셨길 바랍니다 등)은 "
@@ -76,6 +76,10 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"genre": "보고서·공지문", "intensity": "정밀하게", "register": "합니다체"},
                 "보고서를 정밀하게 진단하고 사람이 쓴 글처럼 윤문해줘.",
+            ),
+            (
+                {"genre": "업무 메일", "intensity": "가볍게", "register": "해요체"},
+                "업무 메일을 가볍게 다듬어 자연스럽게 윤문해줘.",
             ),
         ],
         "brief": {
@@ -279,6 +283,14 @@ CATALOG: list[dict[str, Any]] = [
                 {"doc": "공공기관 공고문", "goal": "표 데이터 추출", "format": "JSON"},
                 "공공기관 공고문의 표 데이터를 추출해줘.",
             ),
+            (
+                {"doc": "사내 양식·서식", "goal": "양식 필드 추출", "format": "JSON"},
+                "사내 양식의 입력 필드를 추출해줘.",
+            ),
+            (
+                {"doc": "기타 한글 문서", "goal": "버전 간 변경점 비교", "format": "Markdown"},
+                "한글 문서 두 버전을 비교해 변경점을 정리해줘.",
+            ),
         ],
         # 시드 sourceUrl(anthropics/skills)에는 이 스킬이 없어 sourceName 인 K-Skills 의 hwp 스킬을
         # 요약했다. SKILL.md 는 CLI 안내뿐이라 같은 폴더 instruction.md 를 읽었다.
@@ -387,6 +399,14 @@ CATALOG: list[dict[str, Any]] = [
                 {"doc": "제품 도움말", "tone": "해요체", "axes": "어조·용어만"},
                 "제품 도움말의 어조와 용어를 해요체 기준으로 통일해줘.",
             ),
+            (
+                {
+                    "doc": "기술 문서(README 등)",
+                    "tone": "평어체(~다)",
+                    "axes": "숫자·날짜·기호 표기만",
+                },
+                "기술 문서의 숫자와 날짜, 기호 표기를 통일해줘.",
+            ),
         ],
         "brief": {
             "sourceSha": "ae12ba27982ebeff03b46dc738365aaa34260d9a",
@@ -478,6 +498,10 @@ CATALOG: list[dict[str, Any]] = [
                     "slides": "10장 내외",
                 },
                 "피치덱 발표 자료에서 텍스트와 발표자 노트를 추출해 요약해줘.",
+            ),
+            (
+                {"mode": "기존 템플릿 내용 교체", "purpose": "강의·교육", "slides": "20장 이상"},
+                "기존 강의 자료 템플릿의 내용을 새 내용으로 교체해줘.",
             ),
         ],
         "brief": {
@@ -578,6 +602,18 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"task_type": "기존 수식 오류 수정", "source": "XLSX/XLSM", "domain": "운영·재고"},
                 "운영 재고 엑셀 파일의 수식 오류를 찾아 고쳐줘.",
+            ),
+            (
+                {
+                    "task_type": "집계·피벗 시트 추가",
+                    "source": "여러 파일 병합",
+                    "domain": "설문·고객",
+                },
+                "여러 설문 파일을 합쳐 집계 시트를 추가해줘.",
+            ),
+            (
+                {"task_type": "차트 추가", "source": "CSV/TSV", "domain": "매출·재무"},
+                "매출 CSV 데이터로 차트를 만들어 시트에 추가해줘.",
             ),
         ],
         "brief": {
@@ -694,6 +730,18 @@ CATALOG: list[dict[str, Any]] = [
                 {"task_type": "스캔 OCR", "output": "CSV", "pages": "12~18"},
                 "스캔한 PDF 12~18쪽을 OCR로 읽어 텍스트로 옮겨줘.",
             ),
+            (
+                {"task_type": "텍스트 추출·요약", "output": "Markdown"},
+                "PDF의 텍스트를 추출해 요약해줘.",
+            ),
+            (
+                {"task_type": "병합·분할·회전", "output": "PDF 파일", "pages": "3~5"},
+                "PDF 3~5쪽을 분할하고 회전해 정리해줘.",
+            ),
+            (
+                {"task_type": "양식(Form) 채우기", "output": "PDF 파일"},
+                "PDF 양식의 입력 칸을 채워줘.",
+            ),
         ],
         # 양식 채우기 절차는 SKILL.md 가 가리키는 같은 폴더 FORMS.md 를 요약했다.
         "brief": {
@@ -805,6 +853,14 @@ CATALOG: list[dict[str, Any]] = [
                 {"mode": "코멘트 검토", "doc": "제안서", "structure": "표지·목차 포함"},
                 "제안서를 검토해 해당 문구에 메모를 달아줘.",
             ),
+            (
+                {"mode": "새 문서 작성", "doc": "회의록", "structure": "본문만"},
+                "회의록 Word 문서를 새로 작성해줘.",
+            ),
+            (
+                {"mode": "변경 추적 수정(Redline)", "doc": "계약서·규약", "structure": "본문만"},
+                "계약서를 변경 추적으로 수정해줘.",
+            ),
         ],
         "brief": {
             "keyField": "mode",
@@ -915,6 +971,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"doc": "전략·임원 보고서", "reader": "경영진", "stage": "완성본 독자 테스트"},
                 "경영진용 전략 보고서를 독자 관점에서 테스트해줘.",
+            ),
+            (
+                {
+                    "doc": "기술 설계서(RFC)",
+                    "reader": "타 부서·이해관계자",
+                    "stage": "초안 있음(섹션 정교화)",
+                },
+                "타 부서용 기술 설계서 초안을 섹션별로 다듬어줘.",
             ),
         ],
         "brief": {

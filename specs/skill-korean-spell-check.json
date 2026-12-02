@@ -1,6 +1,6 @@
 {
   "skillId": "skill-korean-spell-check",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "title": "한국어 맞춤법·띄어쓰기 검수 프롬프트",
   "description": "문체는 그대로 두고 맞춤법·띄어쓰기·외래어 표기 오류만 찾아 수정 전후 대조표로 정리하는 검수 프롬프트를 생성합니다.",
   "skillSlug": "korean-spell-check",
