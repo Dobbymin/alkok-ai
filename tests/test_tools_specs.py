@@ -1,6 +1,8 @@
 import pytest
 
 from app.specs.loader import DEFAULT_SPECS_DIR, InvalidInputError, SpecRegistry
+from scripts.catalog_tools import CATALOG as TOOLS_CATALOG
+from scripts.compile_spec import OUT_OF_SCOPE
 
 
 @pytest.mark.parametrize(
@@ -37,3 +39,39 @@ def test_added_select_option(slug: str, key: str, value: str) -> None:
     assert spec is not None
     inputs = {**spec.presets[0].inputs, key: value}
     assert spec.normalize_inputs(inputs)[key] == value
+
+
+TOOLS_SLUGS = [entry["slug"] for entry in TOOLS_CATALOG]
+
+
+@pytest.mark.parametrize("slug", TOOLS_SLUGS)
+def test_tools_spec_assembles_standalone_brief(slug: str) -> None:
+    spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
+    assert spec is not None and spec.brief is not None and spec.brief.source_sha
+    assert "agent" not in {f.key for f in spec.fields}
+    key = spec.brief.key_field
+    for name, section in spec.brief.sections.items():
+        inputs = {**spec.presets[0].inputs, **({key: name} if key else {})}
+        normalized = spec.normalize_inputs(inputs)
+        prompt = spec.invocation_prefix(normalized) + spec.with_conditions("요청.", normalized)
+        # brief 는 MCP 호출 접두부 대신 역할 문장으로 시작한다. MCP 는 커넥터 연결을 전제한다.
+        assert prompt.startswith(section.role) and "MCP(커넥터)를 사용해서" not in prompt
+        if spec.skill_kind == "MCP":
+            assert "커넥터(MCP)를 연결한 상태에서" in section.role
+        assert "[" not in prompt and "]" not in prompt
+        assert section.output in prompt
+
+
+@pytest.mark.parametrize("slug", TOOLS_SLUGS)
+def test_tools_brief_few_shots_use_plain_requests(slug: str) -> None:
+    spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
+    assert spec is not None and spec.brief is not None
+    shots = [s for s in spec.few_shots if s.output != OUT_OF_SCOPE]
+    assert len(shots) == 3
+    key_label = next((f.label for f in spec.fields if f.key == spec.brief.key_field), None)
+    for shot in shots:
+        request = shot.output.split("\n")[0]
+        assert not any(c in request for c in "—·()") and request.endswith("줘.")
+        if key_label:
+            assert f"- {key_label}:" not in shot.output
+    assert shots[0].output.split("\n")[0] != shots[2].output.split("\n")[0]
