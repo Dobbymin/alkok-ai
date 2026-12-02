@@ -175,10 +175,12 @@ class SkillSpec(_CamelModel):
 
     def with_conditions(self, body: str, normalized: dict[str, str]) -> str:
         """요청 문장만 남기고 조건 목록은 입력값으로 서버가 만든다(누락·지어낸 줄 방지)."""
+        # brief 스펙의 작업(keyField)은 요청 문장에 담기므로 조건 목록에서 뺀다.
+        skip = self.brief.key_field if self.brief else None
         lines = [
             f"- {field.label}: {normalized[field.key]}"
             for field in self.fields
-            if field.key in normalized and field.key != AGENT_KEY
+            if field.key in normalized and field.key not in (AGENT_KEY, skip)
         ]
         request = body.split("\n", 1)[0]
         if self.brief is None:
