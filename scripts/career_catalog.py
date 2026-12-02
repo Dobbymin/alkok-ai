@@ -54,7 +54,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-jobstack",
         "skill_slug": "jobstack",
         "skill_kind": "PLUGIN",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -83,6 +83,42 @@ CATALOG: list[dict[str, Any]] = [
                     "employer": "일반 기업",
                 },
                 "프론트엔드 주니어 기준으로 일반 기업 모의면접을 진행해줘.",
+            ),
+            (
+                {
+                    "role": "마케팅",
+                    "level": "미들(4~7년)",
+                    "stage": "전략 수립",
+                    "employer": "외국계",
+                },
+                "마케팅 미들 기준으로 외국계 기업에 들어가기 위한 취업 전략을 세워줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "주니어(1~3년)",
+                    "stage": "기업·공고 분석",
+                    "employer": "일반 기업",
+                },
+                "백엔드 주니어 기준으로 지원할 기업과 채용공고를 분석해줘.",
+            ),
+            (
+                {
+                    "role": "공기업 사무직",
+                    "level": "신입/인턴",
+                    "stage": "지원 추적·회고",
+                    "employer": "공기업(NCS)",
+                },
+                "공기업 사무직 신입 기준으로 공기업 지원 현황을 추적하고 회고해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "신입/인턴",
+                    "stage": "전체 워크플로우",
+                    "employer": "일반 기업",
+                },
+                "백엔드 신입 기준으로 일반 기업 취업 준비 전체 과정을 단계별로 코칭해줘.",
             ),
         ],
         "brief": {
@@ -216,7 +252,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-prep-doc-feedback",
         "skill_slug": "hiring-prep-doc-feedback",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"doc": "이력서", "role": "백엔드", "level": "신입/인턴", "tone": "냉정하게"},
@@ -241,6 +277,28 @@ CATALOG: list[dict[str, Any]] = [
                     "tone": "균형 있게",
                 },
                 "프론트엔드 신입 자기소개서를 균형 있게 피드백해줘.",
+            ),
+            (
+                {
+                    "doc": "경력기술서",
+                    "role": "데이터 분석",
+                    "level": "신입/인턴",
+                    "tone": "균형 있게",
+                },
+                "데이터 분석 신입 경력기술서를 균형 있게 피드백해줘.",
+            ),
+            (
+                {
+                    "doc": "포트폴리오",
+                    "role": "UX 디자이너",
+                    "level": "주니어(1~3년)",
+                    "tone": "격려 위주",
+                },
+                "UX 디자이너 주니어 포트폴리오를 격려 위주로 피드백해줘.",
+            ),
+            (
+                {"doc": "기타", "role": "마케팅", "level": "신입/인턴", "tone": "냉정하게"},
+                "마케팅 신입 취업 서류를 냉정하게 피드백해줘.",
             ),
         ],
         "brief": {
@@ -304,7 +362,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-prep-interview",
         "skill_slug": "hiring-prep-interview",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "interview_type": "기술 면접"},
@@ -323,6 +381,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"role": "프론트엔드", "level": "주니어(1~3년)", "interview_type": "종합"},
                 "프론트엔드 주니어 기준으로 종합 면접 예상 질문 문서를 만들어줘.",
+            ),
+            (
+                {"role": "마케팅", "level": "신입/인턴", "interview_type": "인성 면접"},
+                "마케팅 신입 기준으로 인성 면접 예상 질문 문서를 만들어줘.",
+            ),
+            (
+                {"role": "백엔드", "level": "시니어(8년+)", "interview_type": "임원 면접"},
+                "백엔드 시니어 기준으로 임원 면접 예상 질문 문서를 만들어줘.",
             ),
         ],
         "brief": {
@@ -382,7 +448,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-prep-coding-test",
         "skill_slug": "hiring-prep-coding-test",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -414,6 +480,47 @@ CATALOG: list[dict[str, Any]] = [
                     "weakness": "구현/문자열",
                 },
                 "프론트엔드 신입 기준으로 TypeScript 코딩테스트 준비 문서를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "lang": "Java",
+                    "platform": "리트코드",
+                    "level": "주니어(1~3년)",
+                },
+                "백엔드 주니어 기준으로 리트코드 Java 코딩테스트 준비 문서를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "AI/데이터",
+                    "lang": "Python",
+                    "platform": "백준",
+                    "level": "신입/인턴",
+                    "weakness": "DP",
+                },
+                "AI/데이터 신입 기준으로 백준 Python 코딩테스트 준비 문서를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "풀스택",
+                    "lang": "JavaScript",
+                    "platform": "코드트리",
+                    "level": "신입/인턴",
+                },
+                "풀스택 신입 기준으로 코드트리 JavaScript 코딩테스트 준비 문서를 만들어줘.",
+            ),
+            (
+                {"role": "백엔드", "lang": "Java", "platform": "SWEA", "level": "신입/인턴"},
+                "백엔드 신입 기준으로 SWEA Java 코딩테스트 준비 문서를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "프론트엔드",
+                    "lang": "TypeScript",
+                    "platform": "기타",
+                    "level": "미들(4~7년)",
+                },
+                "프론트엔드 미들 기준으로 기타 플랫폼용 TypeScript 코딩테스트 준비 문서를 만들어줘.",
             ),
         ],
         "brief": {
@@ -477,7 +584,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-interview",
         "skill_slug": "hiring-sim-interview",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -507,6 +614,15 @@ CATALOG: list[dict[str, Any]] = [
                     "strictness": "엄격",
                 },
                 "프론트엔드 주니어 기준으로 인성 면접을 시뮬레이션해줘.",
+            ),
+            (
+                {
+                    "role": "마케팅",
+                    "level": "미들(4~7년)",
+                    "interview_type": "임원 면접",
+                    "strictness": "엄격",
+                },
+                "마케팅 미들 기준으로 임원 면접을 엄격하게 시뮬레이션해줘.",
             ),
         ],
         "brief": {
@@ -590,7 +706,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-portfolio-review",
         "skill_slug": "hiring-sim-portfolio-review",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -619,6 +735,24 @@ CATALOG: list[dict[str, Any]] = [
                     "focus": "수치 정합성",
                 },
                 "AI/데이터 주니어 기준으로 포트폴리오의 수치 정합성을 평가해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "주니어(1~3년)",
+                    "project_type": "인프라/DevOps",
+                    "focus": "기술적 의사결정",
+                },
+                "백엔드 주니어 기준으로 인프라/DevOps 포트폴리오의 기술적 의사결정을 평가해줘.",
+            ),
+            (
+                {
+                    "role": "AI/데이터",
+                    "level": "미들(4~7년)",
+                    "project_type": "데이터",
+                    "focus": "협업·성과",
+                },
+                "AI/데이터 미들 기준으로 데이터 포트폴리오의 협업과 성과를 평가해줘.",
             ),
         ],
         "brief": {
@@ -693,7 +827,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-coding-test",
         "skill_slug": "hiring-sim-coding-test",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -725,6 +859,14 @@ CATALOG: list[dict[str, Any]] = [
                     "weakness": "비동기/상태 구현",
                 },
                 "프론트엔드 주니어 기준으로 TypeScript 실무 코딩 과제를 출제하고 채점해줘.",
+            ),
+            (
+                {"role": "AI/데이터", "lang": "Python", "level": "신입/인턴", "mode": "SQL"},
+                "AI/데이터 신입 기준으로 SQL 문제를 출제하고 채점해줘.",
+            ),
+            (
+                {"role": "백엔드", "lang": "Java", "level": "주니어(1~3년)", "mode": "사전 과제"},
+                "백엔드 주니어 기준으로 Java 사전 과제를 출제하고 채점해줘.",
             ),
         ],
         "brief": {
@@ -822,7 +964,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-pipeline",
         "skill_slug": "hiring-sim-pipeline",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "stages": "서류+코딩테스트+면접"},
@@ -841,6 +983,10 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"role": "프론트엔드", "level": "주니어(1~3년)", "stages": "전체 단계"},
                 "프론트엔드 주니어 기준으로 전체 단계 채용 프로세스를 시뮬레이션해줘.",
+            ),
+            (
+                {"role": "마케팅", "level": "신입/인턴", "stages": "서류+면접"},
+                "마케팅 신입 기준으로 서류와 면접으로 이어지는 채용 프로세스를 시뮬레이션해줘.",
             ),
         ],
         "brief": {
@@ -899,7 +1045,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-portfolio-redteam",
         "skill_slug": "hiring-sim-portfolio-redteam",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "focus": "전체"},
@@ -917,6 +1063,14 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"role": "AI/데이터", "level": "주니어(1~3년)", "focus": "수치 정합성"},
                 "AI/데이터 주니어 기준으로 포트폴리오의 수치 정합성 감점 포인트를 적발해줘.",
+            ),
+            (
+                {"role": "프론트엔드", "level": "신입/인턴", "focus": "과장·용어 인플레"},
+                "프론트엔드 신입 기준으로 포트폴리오의 과장 표현과 용어 인플레를 적발해줘.",
+            ),
+            (
+                {"role": "백엔드", "level": "미들(4~7년)", "focus": "서사-근거 불일치"},
+                "백엔드 미들 기준으로 포트폴리오에서 서사와 근거가 어긋나는 부분을 적발해줘.",
             ),
         ],
         "brief": {
@@ -967,7 +1121,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-resume-redteam",
         "skill_slug": "hiring-sim-resume-redteam",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "focus": "전체"},
@@ -985,6 +1139,18 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"role": "AI", "level": "주니어(1~3년)", "focus": "직군 역량 공백"},
                 "AI 주니어 기준으로 이력서의 직군 역량 공백을 검증해줘.",
+            ),
+            (
+                {"role": "프론트엔드", "level": "신입/인턴", "focus": "수치 현실성"},
+                "프론트엔드 신입 기준으로 이력서 성과 수치의 현실성을 검증해줘.",
+            ),
+            (
+                {"role": "백엔드", "level": "주니어(1~3년)", "focus": "GitHub 코드 대조"},
+                "백엔드 주니어 기준으로 이력서 내용을 GitHub 코드와 대조해 검증해줘.",
+            ),
+            (
+                {"role": "풀스택", "level": "신입/인턴", "focus": "블로그 사실성"},
+                "풀스택 신입 기준으로 이력서에 연결한 블로그 글의 사실성을 검증해줘.",
             ),
         ],
         "brief": {
@@ -1035,7 +1201,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-kevin-feedback",
         "skill_slug": "kevin-feedback",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "section": "프로젝트"},
@@ -1053,6 +1219,18 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"role": "프론트엔드", "level": "주니어(1~3년)", "section": "전체"},
                 "프론트엔드 주니어 이력서 전체를 Kevin 말투로 피드백해줘.",
+            ),
+            (
+                {"role": "백엔드", "level": "미들(4~7년)", "section": "경력"},
+                "백엔드 미들 이력서의 경력 섹션을 Kevin 말투로 피드백해줘.",
+            ),
+            (
+                {"role": "AI/데이터", "level": "신입/인턴", "section": "기술 스택"},
+                "AI/데이터 신입 이력서의 기술 스택 섹션을 Kevin 말투로 피드백해줘.",
+            ),
+            (
+                {"role": "풀스택", "level": "주니어(1~3년)", "section": "자기소개"},
+                "풀스택 주니어 이력서의 자기소개 섹션을 Kevin 말투로 피드백해줘.",
             ),
         ],
         "brief": {
@@ -1102,7 +1280,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-portfolio-build",
         "skill_slug": "portfolio-build",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "design": "미니멀", "material": "이력서"},
@@ -1126,6 +1304,64 @@ CATALOG: list[dict[str, Any]] = [
                     "material": "GitHub 레포",
                 },
                 "프론트엔드 주니어 기준으로 GitHub 레포를 바탕으로 다크 테크 무드의 슬라이드 포트폴리오를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "주니어(1~3년)",
+                    "design": "자동",
+                    "material": "기존 포트폴리오",
+                },
+                "백엔드 주니어 기준으로 기존 포트폴리오를 바탕으로 슬라이드 포트폴리오를 새로 만들어줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "미들(4~7년)",
+                    "design": "다크 테크",
+                    "material": "아키텍처·대시보드 이미지",
+                },
+                "백엔드 미들 기준으로 아키텍처와 대시보드 이미지를 바탕으로 다크 테크 무드의 슬라이드 포트폴리오를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "풀스택",
+                    "level": "신입/인턴",
+                    "design": "미니멀",
+                    "material": "이력서+GitHub 레포",
+                },
+                "풀스택 신입 기준으로 이력서와 GitHub 레포를 바탕으로 미니멀 무드의 슬라이드 포트폴리오를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "프론트엔드",
+                    "level": "미들(4~7년)",
+                    "design": "에디토리얼",
+                    "material": "이력서+기존 포트폴리오",
+                },
+                "프론트엔드 미들 기준으로 이력서와 기존 포트폴리오를 바탕으로 에디토리얼 무드의 슬라이드 포트폴리오를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "AI/데이터",
+                    "level": "신입/인턴",
+                    "design": "자동",
+                    "material": "노션/블로그",
+                },
+                "AI/데이터 신입 기준으로 노션과 블로그 글을 바탕으로 슬라이드 포트폴리오를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "신입/인턴",
+                    "design": "미니멀",
+                    "material": "자료 없음",
+                },
+                "백엔드 신입 기준으로 자료 없이 질문에 답하며 미니멀 무드의 슬라이드 포트폴리오를 만들어줘.",
+            ),
+            (
+                {"role": "프론트엔드", "level": "신입/인턴", "design": "자동", "material": "기타"},
+                "프론트엔드 신입 기준으로 내가 가진 자료를 바탕으로 슬라이드 포트폴리오를 만들어줘.",
             ),
         ],
         "brief": {
@@ -1196,7 +1432,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-salary-negotiation-prep",
         "skill_slug": "salary-negotiation-prep",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -1225,6 +1461,33 @@ CATALOG: list[dict[str, Any]] = [
                     "channel": "통화·대면",
                 },
                 "프론트엔드 신입 기준으로 경쟁 오퍼를 보유한 상황의 연봉 협상을 준비해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "신입/인턴",
+                    "situation": "희망 연봉 질문 대응",
+                    "channel": "통화·대면",
+                },
+                "백엔드 신입 기준으로 희망 연봉 질문에 답할 말을 준비해줘.",
+            ),
+            (
+                {
+                    "role": "마케팅",
+                    "level": "미들(4~7년)",
+                    "situation": "기본급 인상 불가",
+                    "channel": "메일",
+                },
+                "마케팅 미들 기준으로 기본급 인상이 어려울 때 다른 보상 항목을 협상하는 방법을 준비해줘.",
+            ),
+            (
+                {
+                    "role": "프론트엔드",
+                    "level": "시니어(8년+)",
+                    "situation": "직전 연봉 기준 제시 요구",
+                    "channel": "메일",
+                },
+                "프론트엔드 시니어 기준으로 직전 연봉을 기준으로 제시하라는 요구에 대응할 말을 준비해줘.",
             ),
         ],
         "brief": {
@@ -1343,7 +1606,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-offer-comparison-analyzer",
         "skill_slug": "offer-comparison-analyzer",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -1372,6 +1635,15 @@ CATALOG: list[dict[str, Any]] = [
                     "priority": "총보상",
                 },
                 "프론트엔드 시니어 기준으로 오퍼 3개 이상을 총보상 우선으로 비교해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "미들(4~7년)",
+                    "count": "현재 회사와 새 오퍼",
+                    "priority": "워라밸",
+                },
+                "백엔드 미들 기준으로 현재 회사와 새 오퍼를 워라밸 우선으로 비교해줘.",
             ),
         ],
         "brief": {
@@ -1438,7 +1710,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-career-changer-translator",
         "skill_slug": "career-changer-translator",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {"role": "백엔드", "change": "비개발 → 개발", "output": "전체"},
@@ -1456,6 +1728,19 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"role": "AI/데이터", "change": "개발 직무 전환", "output": "전환 사유 답변"},
                 "다른 개발 직무에서 AI/데이터로 전환하는 이유를 답하는 면접 답변을 준비해줘.",
+            ),
+            (
+                {"role": "PM/기획", "change": "산업 도메인 전환", "output": "전이 역량·용어 번역"},
+                "다른 산업에서 쌓은 경력을 PM/기획 직무에 맞는 전이 역량과 용어로 번역해줘.",
+            ),
+            (
+                {
+                    "role": "프론트엔드",
+                    "background": "6년 차 회계 담당",
+                    "change": "비개발 → 개발",
+                    "output": "이력서 재구성",
+                },
+                "6년 차 회계 담당 경력을 프론트엔드 개발 지원용 이력서로 재구성해줘.",
             ),
         ],
         "brief": {
@@ -1547,7 +1832,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-linkedin-profile-optimizer",
         "skill_slug": "linkedin-profile-optimizer",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -1579,6 +1864,36 @@ CATALOG: list[dict[str, Any]] = [
                     "goal": "국내 IT 헤드헌팅",
                 },
                 "프론트엔드 시니어 기준으로 국내 IT 헤드헌팅을 겨냥해 링크드인 헤드라인을 최적화해줘.",
+            ),
+            (
+                {
+                    "role": "데이터 분석",
+                    "level": "미들(4~7년)",
+                    "section": "About",
+                    "language": "국문",
+                    "goal": "재직 중 비공개 이직 탐색",
+                },
+                "데이터 분석 미들 기준으로 재직 중 비공개 이직 탐색을 위해 링크드인 About 섹션을 최적화해줘.",
+            ),
+            (
+                {
+                    "role": "QA",
+                    "level": "미들(4~7년)",
+                    "section": "경력",
+                    "language": "국문",
+                    "goal": "국내 IT 헤드헌팅",
+                },
+                "QA 미들 기준으로 국내 IT 헤드헌팅을 겨냥해 링크드인 경력 섹션을 최적화해줘.",
+            ),
+            (
+                {
+                    "role": "프론트엔드",
+                    "level": "주니어(1~3년)",
+                    "section": "스킬·키워드",
+                    "language": "국·영문 병기",
+                    "goal": "국내 IT 헤드헌팅",
+                },
+                "프론트엔드 주니어 기준으로 국내 IT 헤드헌팅을 겨냥해 링크드인 스킬과 키워드를 최적화해줘.",
             ),
         ],
         "brief": {
@@ -1689,7 +2004,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-interview-coach",
         "skill_slug": "interview-coach",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "brief_shots": [
             (
                 {
@@ -1720,6 +2035,66 @@ CATALOG: list[dict[str, Any]] = [
                     "state": "기존 파일 이어서",
                 },
                 "프론트엔드 주니어 기준으로 1차 실무 면접 녹취를 분석해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "주니어(1~3년)",
+                    "command": "kickoff",
+                    "interview_type": "종합",
+                    "state": "처음 시작",
+                },
+                "백엔드 주니어 기준으로 면접 코칭을 시작하고 준비 상태를 진단해줘.",
+            ),
+            (
+                {
+                    "role": "프론트엔드",
+                    "level": "신입/인턴",
+                    "command": "prep",
+                    "interview_type": "1차 실무(기술) 면접",
+                    "state": "처음 시작",
+                },
+                "프론트엔드 신입 기준으로 1차 실무 면접 준비 브리프를 만들어줘.",
+            ),
+            (
+                {
+                    "role": "PM/기획",
+                    "level": "미들(4~7년)",
+                    "command": "stories",
+                    "interview_type": "컬처핏·인성 면접",
+                    "state": "기존 파일 이어서",
+                },
+                "PM/기획 미들 기준으로 면접에서 쓸 경험 스토리뱅크를 정리해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "시니어(8년+)",
+                    "command": "mock",
+                    "interview_type": "임원 면접",
+                    "state": "기존 파일 이어서",
+                },
+                "백엔드 시니어 기준으로 임원 모의면접을 진행해줘.",
+            ),
+            (
+                {
+                    "role": "AI/데이터",
+                    "level": "주니어(1~3년)",
+                    "command": "debrief",
+                    "interview_type": "과제·PT 면접",
+                    "state": "기존 파일 이어서",
+                },
+                "AI/데이터 주니어 기준으로 방금 본 과제 PT 면접을 복기해줘.",
+            ),
+            (
+                {
+                    "role": "풀스택",
+                    "level": "신입/인턴",
+                    "command": "progress",
+                    "interview_type": "종합",
+                    "state": "기존 파일 이어서",
+                },
+                "풀스택 신입 기준으로 지금까지의 면접 준비 진척을 점검해줘.",
             ),
         ],
         "brief": {
@@ -1883,7 +2258,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-technical-job-search",
         "skill_slug": "technical-job-search",
         "skill_kind": "SKILL",
-        "version": "1.5.2",
+        "version": "1.6.0",
         # 요청 문장 few-shot. 작업이 다른 예시와 회사가 있는 예시를 함께 둔다.
         "brief_shots": [
             (
@@ -1914,6 +2289,33 @@ CATALOG: list[dict[str, Any]] = [
                     "language": "영문",
                 },
                 "프론트엔드 주니어 기준으로 면접 후 팔로업 메일을 써줘.",
+            ),
+            (
+                {
+                    "role": "AI/데이터",
+                    "level": "주니어(1~3년)",
+                    "job_task": "이력서 맞춤화",
+                    "language": "영문",
+                },
+                "AI/데이터 주니어 기준으로 지원 공고에 맞춰 영문 이력서를 맞춤화해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "미들(4~7년)",
+                    "job_task": "커버레터",
+                    "language": "영문",
+                },
+                "백엔드 미들 기준으로 영문 커버레터를 써줘.",
+            ),
+            (
+                {
+                    "role": "풀스택",
+                    "level": "시니어(8년+)",
+                    "job_task": "오퍼 평가",
+                    "language": "국문",
+                },
+                "풀스택 시니어 기준으로 받은 오퍼를 평가해줘.",
             ),
         ],
         # SKILL.md 수기 요약. 채팅 AI 에 그대로 붙여 쓰는 자립형 프롬프트로 조립한다(#91).
