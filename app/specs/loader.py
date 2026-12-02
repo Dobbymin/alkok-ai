@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 DEFAULT_SPECS_DIR = Path(__file__).resolve().parents[2] / "specs"
@@ -62,6 +62,21 @@ class FewShot(_CamelModel):
     output: str
 
 
+class BriefSection(_CamelModel):
+    role: str
+    steps: list[str]
+    output: str
+    materials: str
+
+
+class Brief(_CamelModel):
+    """SKILL.md 수기 요약. 있으면 호출형 대신 채팅 AI용 자립형 프롬프트를 조립한다."""
+
+    key_field: str | None = None  # 섹션을 고르는 select 필드. 섹션이 하나면 생략
+    sections: dict[str, BriefSection]
+    source_sha: str
+
+
 class SkillSpec(_CamelModel):
     skill_id: str
     version: str
@@ -75,6 +90,30 @@ class SkillSpec(_CamelModel):
     presets: list[Preset] = Field(default_factory=list)
     system_prompt: str
     few_shots: list[FewShot] = Field(default_factory=list)
+    brief: Brief | None = None
+
+    @model_validator(mode="after")
+    def _check_brief(self) -> "SkillSpec":
+        if self.brief is None:
+            return self
+        key = self.brief.key_field
+        if key is None:
+            if len(self.brief.sections) != 1:
+                raise ValueError("brief.keyField 가 없으면 섹션은 하나여야 합니다.")
+            return self
+        field = next((f for f in self.fields if f.key == key and f.type == "select"), None)
+        if field is None:
+            raise ValueError(f"brief.keyField 에 해당하는 select 필드가 없습니다: {key}")
+        missing = [o for o in field.options or [] if o not in self.brief.sections]
+        if missing:
+            raise ValueError(f"brief 섹션 누락: {', '.join(missing)}")
+        return self
+
+    def _section(self, normalized: dict[str, str]) -> BriefSection:
+        assert self.brief is not None
+        key = self.brief.key_field
+        sections = self.brief.sections
+        return sections[normalized[key]] if key else next(iter(sections.values()))
 
     def public_dict(self) -> dict[str, Any]:
         """클라이언트에 노출 가능한 필드만 반환한다. systemPrompt/fewShots/model 은 제외."""
@@ -108,6 +147,9 @@ class SkillSpec(_CamelModel):
         return dict(sorted(normalized.items()))
 
     def invocation_prefix(self, normalized: dict[str, str]) -> str:
+        if self.brief is not None:
+            # 채팅 AI용: 호출 접두부 대신 역할 문장을 앞에 둔다.
+            return self._section(normalized).role + " "
         if self.skill_kind == "MCP":
             return f"{self.tool_name or self.title} MCP(커넥터)를 사용해서 "
         symbol = _COMMAND_PREFIXES.get(normalized[AGENT_KEY])
@@ -138,7 +180,20 @@ class SkillSpec(_CamelModel):
             for field in self.fields
             if field.key in normalized and field.key != AGENT_KEY
         ]
-        return "\n".join([body.split("\n", 1)[0], "조건:", *lines])
+        request = body.split("\n", 1)[0]
+        if self.brief is None:
+            return "\n".join([request, "조건:", *lines])
+        section = self._section(normalized)
+        steps = [f"{i}. {step}" for i, step in enumerate(section.steps, 1)]
+        return "\n\n".join(
+            [
+                request,
+                "\n".join(["수행 절차:", *steps]),
+                "\n".join(["조건:", *lines]),
+                f"출력 형식: {section.output}",
+                section.materials,
+            ]
+        )
 
     def cache_key(self, normalized: dict[str, str]) -> str:
         payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True)

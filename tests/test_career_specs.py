@@ -190,7 +190,8 @@ def test_few_shots_contract(registry: SpecRegistry) -> None:
 
 def test_every_spec_has_default_agent_and_mcp_tool_name(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
-        assert spec.fields[0] == AGENT_FIELD
+        # brief 스펙은 채팅 AI 전용이라 사용 환경 필드가 없다.
+        assert (spec.fields[0] == AGENT_FIELD) == (spec.brief is None)
         assert all("agent" not in preset.inputs for preset in spec.presets)
         assert (spec.tool_name is not None) == (spec.skill_kind == "MCP")
 
@@ -220,3 +221,61 @@ async def test_generate_helper_statuses(registry: SpecRegistry) -> None:
     assert (await generate(_nim("[OUT_OF_SCOPE]"), spec, ["m"], case))[0] == "rejected"
     status, text, _ = await generate(_nim("[역할 지정] 본문"), spec, ["m"], case)
     assert (status, text) == ("ok", "[역할 지정] 본문")
+
+
+def _job_search(registry: SpecRegistry) -> SkillSpec:
+    spec = registry.get("skill-technical-job-search")
+    assert spec is not None and spec.brief is not None
+    return spec
+
+
+def test_brief_spec_assembles_standalone_prompt(registry: SpecRegistry) -> None:
+    spec = _job_search(registry)
+    normalized = spec.normalize_inputs({"role": "백엔드", "company": "라인"})
+    body = "백엔드 신입 기준으로 라인 채용공고를 분석해줘.\n조건:\n- 지어낸 줄"
+    prompt = spec.invocation_prefix(normalized) + spec.with_conditions(body, normalized)
+    assert prompt == (
+        "너는 개발자 채용 실무에 밝은 커리어 코치야. "
+        "백엔드 신입 기준으로 라인 채용공고를 분석해줘.\n\n"
+        "수행 절차:\n"
+        "1. 필수 요건(명시되거나 반복 언급된 기술, 경력, 도메인 지식)을 뽑는다.\n"
+        "2. 우대 요건을 따로 분리한다. 지원자가 선택 요건 때문에 스스로 포기하지 않게 한다.\n"
+        "3. 이 포지션이 실제로 해결하려는 비즈니스 문제를 2~3문장으로 요약한다.\n"
+        "4. 위험 신호를 짚는다. 범위 없는 멀티 플레이어 요구, 한 역할에 필수 기술 10개 이상, "
+        "팀 규모나 기술 스택이나 결과물 언급 없음.\n\n"
+        "조건:\n- 지원 직무: 백엔드\n- 경력 수준: 신입/인턴\n- 작업: 공고 분석\n"
+        "- 결과 언어: 국문\n- 지원 회사: 라인\n\n"
+        "출력 형식: 필수 요건, 우대 요건, 실제 역할, 위험 신호 4개 제목으로 정리해줘.\n\n"
+        "아래에 채용공고 원문 또는 링크를 붙여 넣을게. "
+        "링크를 열 수 없으면 추측하지 말고 원문을 붙여 달라고 말해줘."
+    )
+
+
+def test_brief_spec_has_no_invocation_prefix_or_placeholders(registry: SpecRegistry) -> None:
+    spec = _job_search(registry)
+    assert "agent" not in {f.key for f in spec.fields}
+    assert "brief" not in spec.public_dict()
+    for task in spec.brief.sections:  # type: ignore[union-attr]
+        normalized = spec.normalize_inputs({"job_task": task})
+        prompt = spec.invocation_prefix(normalized) + spec.with_conditions("요청.", normalized)
+        assert not prompt.startswith(("/", "$")) and "스킬을 사용해서" not in prompt
+        assert "[" not in prompt and "]" not in prompt
+        assert f"- 작업: {task}" in prompt
+
+
+def test_brief_missing_section_fails_compile() -> None:
+    entry = next(e for e in CATALOG if e["slug"] == "skill-technical-job-search")
+    sections = {**entry["brief"]["sections"]}
+    del sections["오퍼 평가"]
+    broken = {**entry, "brief": {**entry["brief"], "sections": sections}}
+    with pytest.raises(ValueError, match="오퍼 평가"):
+        build_spec(broken)
+
+
+def test_non_brief_spec_keeps_invocation_format(registry: SpecRegistry) -> None:
+    spec = registry.get("skill-hiring-prep-interview")
+    assert spec is not None and spec.brief is None
+    normalized = spec.normalize_inputs(spec.presets[0].inputs)
+    body = spec.with_conditions("요청.\n조건:\n- x", normalized)
+    assert spec.invocation_prefix(normalized) == "/hiring-prep-interview "
+    assert body.startswith("요청.\n조건:\n- ") and "수행 절차" not in body

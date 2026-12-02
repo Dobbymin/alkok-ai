@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from app.specs.auto import NO_EXECUTE_RULE, NOTE_PRIORITY_RULE, OUTPUT_CONTRACT
-from app.specs.loader import AGENT_FIELD
+from app.specs.loader import AGENT_FIELD, SkillSpec
 from scripts.career_catalog import CATALOG as CAREER_CATALOG
 from scripts.catalog_dev import CATALOG as DEV_CATALOG
 from scripts.catalog_docs import CATALOG as DOCS_CATALOG
@@ -70,7 +70,10 @@ def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
         "note": note.removeprefix("예: ").removesuffix(" (선택)"),
     }
     tool_name = {"toolName": entry["tool_name"]} if "tool_name" in entry else {}
-    return {
+    # brief 스펙은 채팅 AI 전용이라 사용 환경(agent) 필드가 없다.
+    agent = [] if "brief" in entry else [AGENT_FIELD.model_dump(by_alias=True, exclude_none=True)]
+    brief = {"brief": entry["brief"]} if "brief" in entry else {}
+    spec: dict[str, Any] = {
         "skillId": entry["slug"],
         "version": entry.get("version", SPEC_VERSION),
         "title": entry["title"],
@@ -80,7 +83,7 @@ def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
         **tool_name,
         # primary/fallback 은 비워 두어야 NIM_*_MODEL 환경변수가 적용된다.
         "model": {"temperature": 0.2, "maxTokens": 300},
-        "fields": [AGENT_FIELD.model_dump(by_alias=True, exclude_none=True), *entry["fields"]],
+        "fields": [*agent, *entry["fields"]],
         "presets": [{"label": label, "inputs": inputs} for label, inputs in entry["presets"]],
         "systemPrompt": build_system_prompt(entry),
         "fewShots": [
@@ -101,7 +104,11 @@ def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
                 for attack in ATTACK_NOTES[:2]
             ),
         ],
+        **brief,
     }
+    if brief:
+        SkillSpec.model_validate(spec)  # keyField 옵션마다 섹션이 있는지 검증
+    return spec
 
 
 def render(spec: dict[str, Any]) -> str:
