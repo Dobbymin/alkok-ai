@@ -385,3 +385,27 @@ def test_condition_list_is_built_from_inputs_not_model(make_env) -> None:  # typ
     events = parse_sse(env.client.post(URL, json=BODY).text)
     assert events[-1][1]["prompt"] == PROMPT
     assert parse_sse(env.client.post(URL, json=BODY).text)[0][1]["prompt"] == PROMPT
+
+
+@pytest.mark.parametrize(
+    ("deltas", "events_kind"),
+    [(["요청해줘.\n조건:\n- x"], ["chunk", "complete"]), (["[OUT_OF_SCOPE]"], ["rejected"])],
+)
+def test_brief_spec_attaches_template_only_when_passed(  # type: ignore[no-untyped-def]
+    tmp_path: Path, deltas: list[str], events_kind: list[str]
+) -> None:
+    registry = SpecRegistry.load()
+    spec = registry.get("skill-technical-job-search")
+    assert spec is not None and spec.brief is not None
+    env = Env(tmp_path, registry, lambda model, req: ok(deltas))
+    res = env.client.post(f"/v1/skills/{spec.skill_id}/generate-prompt", json={"inputs": {}})
+    events = parse_sse(res.text)
+    assert [e for e, _ in events] == events_kind
+    if events_kind[0] == "rejected":
+        assert "커리어 코치" not in res.text
+        return
+    role = spec.brief.sections["공고 분석"].role
+    assert events[0][1]["text"] == f"{role} 요청해줘.\n조건:\n- x"
+    prompt = str(events[-1][1]["prompt"])
+    assert prompt.startswith(f"{role} 요청해줘.\n\n수행 절차:\n1. ")
+    assert prompt.endswith("원문을 붙여 달라고 말해줘.")
