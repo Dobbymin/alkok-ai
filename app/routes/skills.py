@@ -210,7 +210,7 @@ async def generate_prompt(
                 return
 
             # 클라이언트는 chunk 로 본 텍스트를 complete 의 prompt 로 교체한다.
-            body_text = trim_output("".join(parts))
+            body_text = trim_output("".join(parts), allow_empty=spec.brief is not None)
             if body_text is None:
                 await log("error", used_model, elapsed_ms())
                 yield sse_event(

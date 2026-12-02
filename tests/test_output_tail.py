@@ -70,3 +70,11 @@ def test_keeps_every_spec_example_output() -> None:
 )
 def test_incomplete_output_is_invalid(text: str) -> None:
     assert trim_output(text) is None
+
+
+def test_allow_empty_keeps_request_with_empty_conditions() -> None:
+    # brief 스펙은 서버가 조건 목록을 다시 만들므로 빈 목록도 통과한다.
+    assert (
+        trim_output("사이트를 점검해줘.\n조건:\n", allow_empty=True) == "사이트를 점검해줘.\n조건:"
+    )
+    assert trim_output("대상 사이트가 없습니다.", allow_empty=True) is None

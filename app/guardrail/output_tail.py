@@ -7,8 +7,11 @@ _CONDITIONS_HEADER = re.compile(r"[#* \t]*조건[* \t]*:[* \t]*")
 _EMPTY_NOTE = re.compile(r"[ \t]*- 추가 (?:조건|요청):[ \t]*\(?없음\)?[ \t]*")
 
 
-def trim_output(text: str) -> str | None:
-    """목록 뒤의 꼬리를 잘라낸 본문. 요청 문장·'조건:'·목록 중 하나라도 없으면 None."""
+def trim_output(text: str, allow_empty: bool = False) -> str | None:
+    """목록 뒤의 꼬리를 잘라낸 본문. 요청 문장·'조건:'·목록 중 하나라도 없으면 None.
+
+    allow_empty: brief 스펙은 서버가 조건 목록을 다시 만들므로 빈 목록도 받는다.
+    """
     lines = [line for line in text.strip().splitlines() if not _EMPTY_NOTE.fullmatch(line)]
     request = lines[0].strip() if lines else ""
     if not request or _CONDITIONS_HEADER.fullmatch(request):
@@ -27,4 +30,6 @@ def trim_output(text: str) -> str | None:
             end = index
         else:
             break
-    return "\n".join(lines[: end + 1]) if end else None
+    if end:
+        return "\n".join(lines[: end + 1])
+    return lines[0].strip() + "\n조건:" if header and allow_empty else None

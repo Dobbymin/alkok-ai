@@ -37,7 +37,11 @@ async def run(slug: str | None, interval: float) -> int:
                         skipped += 1
                         continue
                     status, text, model = await generate(nim, spec, models, normalized)
-                    body = trim_output(text) if status == "ok" else None
+                    body = (
+                        trim_output(text, allow_empty=spec.brief is not None)
+                        if status == "ok"
+                        else None
+                    )
                     if body is not None:
                         prompt = spec.invocation_prefix(normalized) + spec.with_conditions(
                             body, normalized
