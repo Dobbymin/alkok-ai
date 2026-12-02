@@ -298,6 +298,31 @@ def test_brief_few_shots_use_task_specific_plain_requests(registry: SpecRegistry
     assert "라인 채용공고를 분석해줘." in _job_search(registry).few_shots[1].output.split("\n")[0]
 
 
+# keyField 가 없는 스펙에서 작업을 바꾸는 주 select 필드
+_MAIN_FIELD = {
+    "skill-hiring-prep-doc-feedback": "doc",
+    "skill-hiring-prep-interview": "interview_type",
+    "skill-hiring-prep-coding-test": "platform",
+    "skill-hiring-sim-portfolio-review": "focus",
+    "skill-hiring-sim-pipeline": "stages",
+    "skill-hiring-sim-portfolio-redteam": "focus",
+    "skill-hiring-sim-resume-redteam": "focus",
+    "skill-kevin-feedback": "section",
+    "skill-portfolio-build": "material",
+    "skill-offer-comparison-analyzer": "count",
+}
+
+
+def test_brief_few_shots_cover_every_task_option(registry: SpecRegistry) -> None:
+    # 예시 없는 옵션은 소형 모델이 오거부하거나 다른 예시를 베낀다 (#108).
+    for spec in _career_brief_specs(registry):
+        key = spec.brief.key_field or _MAIN_FIELD[spec.skill_id]  # type: ignore[union-attr]
+        options = next(f.options for f in spec.fields if f.key == key)
+        inputs = [s.input for s in spec.few_shots if s.output != OUT_OF_SCOPE]
+        for option in options or []:
+            assert any(f"{key}={option} |" in f"{i} |" for i in inputs), (spec.skill_id, option)
+
+
 def _non_brief(registry: SpecRegistry) -> SkillSpec:
     spec = next((s for s in all_specs(registry) if s.brief is None), None)
     if spec is None:
