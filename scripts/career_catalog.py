@@ -795,7 +795,39 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-technical-job-search",
         "skill_slug": "technical-job-search",
         "skill_kind": "SKILL",
-        "version": "1.5.0",
+        "version": "1.5.1",
+        # 요청 문장 few-shot. 작업이 다른 예시와 회사가 있는 예시를 함께 둔다.
+        "brief_shots": [
+            (
+                {
+                    "role": "백엔드",
+                    "level": "신입/인턴",
+                    "job_task": "공고 분석",
+                    "language": "국문",
+                },
+                "백엔드 신입 기준으로 채용공고를 분석해줘.",
+            ),
+            (
+                {
+                    "role": "백엔드",
+                    "level": "신입/인턴",
+                    "job_task": "공고 분석",
+                    "language": "국문",
+                    "company": "라인",
+                    "note": "공고 원문은 아래에 붙여 넣을게",
+                },
+                "백엔드 신입 기준으로 라인 채용공고를 분석해줘.",
+            ),
+            (
+                {
+                    "role": "프론트엔드",
+                    "level": "주니어(1~3년)",
+                    "job_task": "면접 후 팔로업 메일",
+                    "language": "영문",
+                },
+                "프론트엔드 주니어 기준으로 면접 후 팔로업 메일을 써줘.",
+            ),
+        ],
         # SKILL.md 수기 요약. 채팅 AI 에 그대로 붙여 쓰는 자립형 프롬프트로 조립한다(#91).
         "brief": {
             "keyField": "job_task",

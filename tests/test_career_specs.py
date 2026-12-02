@@ -171,12 +171,15 @@ def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
 
 def test_few_shots_contract(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
-        normal, noted, attack, off_topic = spec.few_shots
-        for shot in (normal, noted):
+        normal, noted, *extra, attack, off_topic = spec.few_shots
+        assert len(extra) == (1 if spec.brief else 0)
+        for shot in (normal, noted, *extra):
             assert trim_output(shot.output) == shot.output
             assert spec.skill_slug + " " not in shot.output.split("\n")[0]
         # note 예시는 note 없는 예시와 같은 입력이어야 한다(다른 프리셋에 note 가 번지는 것 방지).
-        assert noted.input.split(" | note=")[0] == normal.input.split(" | note=")[0]
+        # brief 스펙은 회사 포함 예시를 겸하므로 company 만 더 붙는다.
+        noted_base = noted.input.split(" | note=")[0].removesuffix(" | company=라인")
+        assert noted_base == normal.input.split(" | note=")[0]
         assert " | note=" in noted.input and "(선택)" not in noted.input.split(" | note=")[1]
         assert "직접 수행하지 않는다" in spec.system_prompt
         assert "[역할 지정]" not in spec.system_prompt
@@ -243,7 +246,7 @@ def test_brief_spec_assembles_standalone_prompt(registry: SpecRegistry) -> None:
         "3. 이 포지션이 실제로 해결하려는 비즈니스 문제를 2~3문장으로 요약한다.\n"
         "4. 위험 신호를 짚는다. 범위 없는 멀티 플레이어 요구, 한 역할에 필수 기술 10개 이상, "
         "팀 규모나 기술 스택이나 결과물 언급 없음.\n\n"
-        "조건:\n- 지원 직무: 백엔드\n- 경력 수준: 신입/인턴\n- 작업: 공고 분석\n"
+        "조건:\n- 지원 직무: 백엔드\n- 경력 수준: 신입/인턴\n"
         "- 결과 언어: 국문\n- 지원 회사: 라인\n\n"
         "출력 형식: 필수 요건, 우대 요건, 실제 역할, 위험 신호 4개 제목으로 정리해줘.\n\n"
         "아래에 채용공고 원문 또는 링크를 붙여 넣을게. "
@@ -260,7 +263,29 @@ def test_brief_spec_has_no_invocation_prefix_or_placeholders(registry: SpecRegis
         prompt = spec.invocation_prefix(normalized) + spec.with_conditions("요청.", normalized)
         assert not prompt.startswith(("/", "$")) and "스킬을 사용해서" not in prompt
         assert "[" not in prompt and "]" not in prompt
-        assert f"- 작업: {task}" in prompt
+        # 작업은 요청 문장에 담기므로 조건 목록에 없고, 고른 섹션의 출력 형식이 붙는다.
+        assert "- 작업:" not in prompt
+        assert spec.brief.sections[task].output in prompt  # type: ignore[union-attr]
+
+
+def test_brief_few_shots_use_task_specific_plain_requests(registry: SpecRegistry) -> None:
+    spec = _job_search(registry)
+    shots = [s for s in spec.few_shots if s.output != OUT_OF_SCOPE]
+    tasks = {s.input.split("job_task=")[1].split(" | ")[0] for s in shots}
+    assert len(tasks) >= 2
+    for shot in shots:
+        request = shot.output.split("\n")[0]
+        assert not any(c in request for c in "—·()")
+        assert "- 작업:" not in shot.output
+    assert "라인 채용공고를 분석해줘." in shots[1].output.split("\n")[0]
+    assert "호출" not in spec.system_prompt and "역할 문장" in spec.system_prompt
+
+
+def test_non_brief_system_prompt_keeps_invocation_contract(registry: SpecRegistry) -> None:
+    spec = registry.get("skill-hiring-prep-interview")
+    assert spec is not None
+    assert "스킬 호출문은 서버가 앞에 붙이므로" in spec.system_prompt
+    assert spec.few_shots[0].output.split("\n")[0].endswith("아래 조건에 맞춰 진행해줘.")
 
 
 def test_brief_missing_section_fails_compile() -> None:
