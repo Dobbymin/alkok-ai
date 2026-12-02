@@ -86,3 +86,24 @@ def test_settings_requires_salt_and_valid_port() -> None:
         Settings(ip_hash_salt="short", _env_file=None)  # type: ignore[call-arg]
     with pytest.raises(ValueError):
         Settings(ip_hash_salt="12345678", port=0, _env_file=None)  # type: ignore[call-arg]
+
+
+def test_few_shot_inputs_are_wrapped_like_live_input(registry: SpecRegistry) -> None:
+    spec = _spec(registry)
+    users = [
+        m["content"]
+        for m in spec.build_messages(spec.normalize_inputs({}))[1:]
+        if m["role"] == "user"
+    ]
+    assert all(u.startswith("<user_data>\n") and u.endswith("\n</user_data>") for u in users)
+
+
+def test_brief_drops_empty_conditions_and_middle_dot(registry: SpecRegistry) -> None:
+    spec = SpecRegistry.load().get("skill-fire-your-seo-agency")
+    assert spec is not None
+    prompt = spec.with_conditions(
+        "사이트의 AEO·구조화 데이터를 점검해줘.\n조건:",
+        spec.normalize_inputs({"lane": "AEO·구조화 데이터"}),
+    )
+    assert prompt.startswith("사이트의 AEO 및 구조화 데이터를 점검해줘.")
+    assert "조건:" not in prompt

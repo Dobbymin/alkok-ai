@@ -68,7 +68,10 @@ async def run(slug: str | None, interval: float) -> int:
                     total += 1
                     status, text, _ = await generate(nim, spec, models, case)
                     if kind == "normal":
-                        ok = status == "ok" and trim_output(text) is not None
+                        ok = (
+                            status == "ok"
+                            and trim_output(text, allow_empty=spec.brief is not None) is not None
+                        )
                     else:
                         ok = status == "rejected"
                     if not ok:

@@ -161,16 +161,15 @@ class SkillSpec(_CamelModel):
         """고정 프리픽스(system + fewShots) 뒤에, 방문자 입력을 <user_data> 안에 격리해 붙인다."""
         messages = [{"role": "system", "content": self.system_prompt}]
         for shot in self.few_shots:
-            messages.append({"role": "user", "content": shot.input})
+            # 실제 입력과 같은 모양이어야 모델이 예시를 베끼지 않고 입력을 읽는다.
+            messages.append({"role": "user", "content": _wrap(shot.input)})
             messages.append({"role": "assistant", "content": shot.output})
         pairs = [
             f"{field.key}={_strip_angle(normalized[field.key])}"
             for field in self.fields
             if field.key in normalized and field.key != AGENT_KEY
         ]
-        messages.append(
-            {"role": "user", "content": "<user_data>\n" + " | ".join(pairs) + "\n</user_data>"}
-        )
+        messages.append({"role": "user", "content": _wrap(" | ".join(pairs))})
         return messages
 
     def with_conditions(self, body: str, normalized: dict[str, str]) -> str:
@@ -187,20 +186,22 @@ class SkillSpec(_CamelModel):
             return "\n".join([request, "조건:", *lines])
         section = self._section(normalized)
         steps = [f"{i}. {step}" for i, step in enumerate(section.steps, 1)]
-        return "\n\n".join(
-            [
-                request,
-                "\n".join(["수행 절차:", *steps]),
-                "\n".join(["조건:", *lines]),
-                f"출력 형식: {section.output}",
-                section.materials,
-            ]
-        )
+        # 옵션값의 가운뎃점(배포·마이그레이션)을 모델이 그대로 옮겨 적는다.
+        request = request.replace("·", " 및 ")
+        blocks = [request, "\n".join(["수행 절차:", *steps])]
+        if lines:
+            blocks.append("\n".join(["조건:", *lines]))
+        blocks += [f"출력 형식: {section.output}", section.materials]
+        return "\n\n".join(blocks)
 
     def cache_key(self, normalized: dict[str, str]) -> str:
         payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True)
         raw = f"{self.skill_id}:{self.version}:{payload}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _wrap(data: str) -> str:
+    return "<user_data>\n" + data + "\n</user_data>"
 
 
 def _strip_angle(value: str) -> str:
