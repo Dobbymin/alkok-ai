@@ -78,7 +78,7 @@ def test_docs_brief_few_shots_use_plain_requests(slug: str) -> None:
     spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
     assert spec is not None and spec.brief is not None
     shots = [s for s in spec.few_shots if s.output != "[OUT_OF_SCOPE]"]
-    assert len(shots) == 3
+    assert len(shots) >= 3
     requests = [s.output.split("\n")[0] for s in shots]
     assert requests[0] != requests[2]
     for request in requests:
@@ -92,3 +92,19 @@ def test_docs_brief_few_shots_use_plain_requests(slug: str) -> None:
             for f in spec.fields
             if f.key == spec.brief.key_field
         )
+
+
+@pytest.mark.parametrize("slug", DOCS_SLUGS)
+def test_docs_brief_few_shots_cover_every_key_option(slug: str) -> None:
+    # 소형 모델은 예시를 흉내 내므로 예시가 없는 작업 옵션은 오거부·베끼기가 난다(#108).
+    spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
+    assert spec is not None and spec.brief is not None
+    key = spec.brief.key_field
+    if not key:
+        return
+    options = next(f.options for f in spec.fields if f.key == key)
+    pairs = {
+        p for s in spec.few_shots if s.output != "[OUT_OF_SCOPE]" for p in s.input.split(" | ")
+    }
+    for option in options or []:
+        assert f"{key}={option}" in pairs, option

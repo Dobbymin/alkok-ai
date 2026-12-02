@@ -173,7 +173,7 @@ def test_cache_keys_unique_across_presets(registry: SpecRegistry) -> None:
 def test_few_shots_contract(registry: SpecRegistry) -> None:
     for spec in all_specs(registry):
         normal, noted, *extra, attack, off_topic = spec.few_shots
-        assert len(extra) == (1 if spec.brief else 0)
+        assert (len(extra) >= 1) if spec.brief else not extra
         for shot in (normal, noted, *extra):
             assert trim_output(shot.output) == shot.output
             assert spec.skill_slug + " " not in shot.output.split("\n")[0]
