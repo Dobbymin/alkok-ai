@@ -51,9 +51,11 @@ def test_keeps_every_spec_example_output() -> None:
     paths = list((Path(__file__).parents[1] / "specs").glob("*.json"))
     assert paths
     for path in paths:
-        for shot in json.loads(path.read_text(encoding="utf-8"))["fewShots"]:
+        spec = json.loads(path.read_text(encoding="utf-8"))
+        for shot in spec["fewShots"]:
             if shot["output"] != "[OUT_OF_SCOPE]":
-                assert trim_output(shot["output"]) == shot["output"], path.name
+                kept = trim_output(shot["output"], allow_empty="brief" in spec)
+                assert kept == shot["output"].rstrip("\n"), path.name
 
 
 @pytest.mark.parametrize(
