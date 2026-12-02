@@ -20,7 +20,7 @@ def _template_section(target: str, flag: str, example: str) -> dict[str, Any]:
     return {
         "role": "너는 Claude Code Templates 카탈로그로 Claude Code 구성을 고르고 설치를 안내하는 도우미야.",
         "steps": [
-            f"aitmpl.com 카탈로그나 npx claude-code-templates@latest --search 명령으로 프로젝트 스택에 맞는 {target}을 찾는다.",
+            f"aitmpl.com 카탈로그나 npx claude-code-templates@latest --search 명령으로 프로젝트 스택에 맞는 {target} 찾는다.",
             "컴포넌트 페이지에서 설치될 파일을 미리 보고 역할이 맞는지 확인한다.",
             f"설치 명령은 npx claude-code-templates@latest {flag} 뒤에 카테고리와 이름을 붙인 형태로 안내한다. {example}",
             "CLI가 파일을 알맞은 위치에 쓰고 기존 설정은 덮어쓰지 않고 합친다는 점을 알려준다.",
@@ -518,23 +518,23 @@ CATALOG: list[dict[str, Any]] = [
             "sourceSha": "3e02837a654025c57efb375ff6be05a55d5eb1b1",
             "sections": {
                 "코드 리뷰 에이전트": _template_section(
-                    "코드 리뷰 에이전트",
+                    "코드 리뷰 에이전트를",
                     "--agent",
                     "예를 들면 development-tools/code-reviewer 이다.",
                 ),
                 "커밋·포맷 훅": _template_section(
-                    "커밋이나 포맷 훅", "--hook", "예를 들면 git/conventional-commits 이다."
+                    "커밋이나 포맷 훅을", "--hook", "예를 들면 git/conventional-commits 이다."
                 ),
                 "보안 점검 커맨드": _template_section(
-                    "보안 점검 커맨드",
+                    "보안 점검 커맨드를",
                     "--command",
                     "커맨드 이름은 카탈로그에서 확인한 것만 쓴다.",
                 ),
                 "MCP 설정": _template_section(
-                    "MCP 설정", "--mcp", "예를 들면 database/postgresql-integration 이다."
+                    "MCP 설정을", "--mcp", "예를 들면 database/postgresql-integration 이다."
                 ),
                 "스킬": _template_section(
-                    "스킬", "--skill", "예를 들면 creative-design/frontend-design 이다."
+                    "스킬을", "--skill", "예를 들면 creative-design/frontend-design 이다."
                 ),
                 "전체 스타터 구성": {
                     "role": "너는 Claude Code Templates 카탈로그로 Claude Code 구성을 고르고 설치를 안내하는 도우미야.",
