@@ -13,6 +13,7 @@ from app.specs.loader import (
     SpecRegistry,
 )
 from scripts._common import generate
+from scripts.career_catalog import CATALOG as CAREER_CATALOG
 from scripts.compile_spec import (
     CATALOG,
     OUT_OF_SCOPE,
@@ -254,36 +255,56 @@ def test_brief_spec_assembles_standalone_prompt(registry: SpecRegistry) -> None:
     )
 
 
+def _career_brief_specs(registry: SpecRegistry) -> list[SkillSpec]:
+    specs = [registry.get(e["slug"]) for e in CAREER_CATALOG]
+    assert all(s is not None and s.brief is not None for s in specs)  # career 전부 brief (#96)
+    return specs  # type: ignore[return-value]
+
+
+def _key_label(spec: SkillSpec) -> str | None:
+    key = spec.brief.key_field  # type: ignore[union-attr]
+    return next(f.label for f in spec.fields if f.key == key) if key else None
+
+
 def test_brief_spec_has_no_invocation_prefix_or_placeholders(registry: SpecRegistry) -> None:
-    spec = _job_search(registry)
-    assert "agent" not in {f.key for f in spec.fields}
-    assert "brief" not in spec.public_dict()
-    for task in spec.brief.sections:  # type: ignore[union-attr]
-        normalized = spec.normalize_inputs({"job_task": task})
-        prompt = spec.invocation_prefix(normalized) + spec.with_conditions("요청.", normalized)
-        assert not prompt.startswith(("/", "$")) and "스킬을 사용해서" not in prompt
-        assert "[" not in prompt and "]" not in prompt
-        # 작업은 요청 문장에 담기므로 조건 목록에 없고, 고른 섹션의 출력 형식이 붙는다.
-        assert "- 작업:" not in prompt
-        assert spec.brief.sections[task].output in prompt  # type: ignore[union-attr]
+    for spec in _career_brief_specs(registry):
+        assert "agent" not in {f.key for f in spec.fields}
+        assert "brief" not in spec.public_dict()
+        key, label = spec.brief.key_field, _key_label(spec)  # type: ignore[union-attr]
+        for task, section in spec.brief.sections.items():  # type: ignore[union-attr]
+            normalized = spec.normalize_inputs({"role": "백엔드", **({key: task} if key else {})})
+            prompt = spec.invocation_prefix(normalized) + spec.with_conditions("요청.", normalized)
+            assert not prompt.startswith(("/", "$")) and "스킬을 사용해서" not in prompt
+            assert "[" not in prompt and "]" not in prompt, spec.skill_id
+            # 작업은 요청 문장에 담기므로 조건 목록에 없고, 고른 섹션의 출력 형식이 붙는다.
+            assert label is None or f"- {label}:" not in prompt
+            assert section.output in prompt
 
 
 def test_brief_few_shots_use_task_specific_plain_requests(registry: SpecRegistry) -> None:
-    spec = _job_search(registry)
-    shots = [s for s in spec.few_shots if s.output != OUT_OF_SCOPE]
-    tasks = {s.input.split("job_task=")[1].split(" | ")[0] for s in shots}
-    assert len(tasks) >= 2
-    for shot in shots:
-        request = shot.output.split("\n")[0]
-        assert not any(c in request for c in "—·()")
-        assert "- 작업:" not in shot.output
-    assert "라인 채용공고를 분석해줘." in shots[1].output.split("\n")[0]
-    assert "호출" not in spec.system_prompt and "역할 문장" in spec.system_prompt
+    for spec in _career_brief_specs(registry):
+        shots = [s for s in spec.few_shots if s.output != OUT_OF_SCOPE]
+        key, label = spec.brief.key_field, _key_label(spec)  # type: ignore[union-attr]
+        if key:
+            tasks = {s.input.split(f"{key}=")[1].split(" | ")[0] for s in shots}
+            assert len(tasks) >= 2, spec.skill_id
+        for shot in shots:
+            request = shot.output.split("\n")[0]
+            assert not any(c in request for c in "—·()[]"), spec.skill_id
+            assert label is None or f"- {label}:" not in shot.output
+        assert "호출" not in spec.system_prompt and "역할 문장" in spec.system_prompt
+    assert "라인 채용공고를 분석해줘." in _job_search(registry).few_shots[1].output.split("\n")[0]
+
+
+def _non_brief(registry: SpecRegistry) -> SkillSpec:
+    spec = next((s for s in all_specs(registry) if s.brief is None), None)
+    if spec is None:
+        pytest.skip("brief 없는 수기 스펙이 남아 있지 않다")
+    return spec
 
 
 def test_non_brief_system_prompt_keeps_invocation_contract(registry: SpecRegistry) -> None:
-    spec = registry.get("skill-hiring-prep-interview")
-    assert spec is not None
+    spec = _non_brief(registry)
     assert "스킬 호출문은 서버가 앞에 붙이므로" in spec.system_prompt
     assert spec.few_shots[0].output.split("\n")[0].endswith("아래 조건에 맞춰 진행해줘.")
 
@@ -298,9 +319,8 @@ def test_brief_missing_section_fails_compile() -> None:
 
 
 def test_non_brief_spec_keeps_invocation_format(registry: SpecRegistry) -> None:
-    spec = registry.get("skill-hiring-prep-interview")
-    assert spec is not None and spec.brief is None
+    spec = _non_brief(registry)
     normalized = spec.normalize_inputs(spec.presets[0].inputs)
     body = spec.with_conditions("요청.\n조건:\n- x", normalized)
-    assert spec.invocation_prefix(normalized) == "/hiring-prep-interview "
+    assert spec.invocation_prefix(normalized).strip()
     assert body.startswith("요청.\n조건:\n- ") and "수행 절차" not in body
