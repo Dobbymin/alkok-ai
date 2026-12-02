@@ -175,7 +175,9 @@ def test_few_shots_contract(registry: SpecRegistry) -> None:
         normal, noted, *extra, attack, off_topic = spec.few_shots
         assert (len(extra) >= 1) if spec.brief else not extra
         for shot in (normal, noted, *extra):
-            assert trim_output(shot.output) == shot.output
+            # brief 예시는 선택 입력이 비면 조건 목록이 빈다(서버가 다시 만든다).
+            brief = spec.brief is not None
+            assert trim_output(shot.output, allow_empty=brief) == shot.output.rstrip("\n")
             assert spec.skill_slug + " " not in shot.output.split("\n")[0]
         # note 예시는 note 없는 예시와 같은 입력이어야 한다(다른 프리셋에 note 가 번지는 것 방지).
         # brief 스펙은 회사 포함 예시를 겸하므로 company 만 더 붙는다.

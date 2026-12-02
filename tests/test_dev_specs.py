@@ -78,7 +78,7 @@ def test_dev_brief_few_shots_are_plain_requests(slug: str) -> None:
     spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
     assert spec is not None and spec.brief is not None
     shots = [s for s in spec.few_shots if s.output != "[OUT_OF_SCOPE]"]
-    assert len(shots) == 3
+    assert len(shots) >= 3
     # 세 번째 예시는 다른 작업(또는 다른 프리셋)이라 요청 문장도 달라야 한다.
     assert shots[0].output.split("\n")[0] != shots[2].output.split("\n")[0]
     for shot in shots:
@@ -86,3 +86,24 @@ def test_dev_brief_few_shots_are_plain_requests(slug: str) -> None:
         assert not any(c in request for c in "—·()")
         assert request.endswith("줘.")
     assert "역할 문장" in spec.system_prompt and "호출" not in spec.system_prompt
+
+
+# keyField 가 없는 스펙은 작업을 바꾸는 주 select 필드
+MAIN_FIELDS = {
+    "skill-anthropic-frontend-design": "page",
+    "skill-superpowers-tdd": "goal",
+    "skill-superpowers-systematic-debugging": "symptom",
+    "plugin-firebase-app-backend": "features",
+}
+
+
+@pytest.mark.parametrize("slug", DEV_SLUGS)
+def test_dev_few_shots_cover_every_task_option(slug: str) -> None:
+    # 예시가 없는 옵션은 소형 모델이 오거부하거나 다른 예시를 베낀다(#108).
+    spec = SpecRegistry.load(DEFAULT_SPECS_DIR).get(slug)
+    assert spec is not None and spec.brief is not None
+    key = spec.brief.key_field or MAIN_FIELDS[slug]
+    field = next(f for f in spec.fields if f.key == key)
+    inputs = [s.input.split(" | ") for s in spec.few_shots if s.output != "[OUT_OF_SCOPE]"]
+    for option in field.options or []:
+        assert any(f"{key}={option}" in pairs for pairs in inputs), option
