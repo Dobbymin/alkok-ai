@@ -409,3 +409,88 @@ def test_brief_spec_attaches_template_only_when_passed(  # type: ignore[no-untyp
     prompt = str(events[-1][1]["prompt"])
     assert prompt.startswith(f"{role} 요청해줘.\n\n수행 절차:\n1. ")
     assert prompt.endswith("원문을 붙여 달라고 말해줘.")
+
+
+class _WaitingStream(httpx.AsyncByteStream):
+    def __init__(self) -> None:
+        self.started = asyncio.Event()
+        self.closed = False
+
+    async def __aiter__(self):  # type: ignore[no-untyped-def]
+        self.started.set()
+        await asyncio.sleep(10)
+        yield b""
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+@pytest.mark.parametrize("mode", ["aclose", "cancel"])
+async def test_ttft_wait_abort_closes_upstream_stream(mode: str) -> None:
+    stream = _WaitingStream()
+    http = httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda req: httpx.Response(200, stream=stream))
+    )
+    nim = NimClient(http, "http://nim.test/v1", "key", ttft_timeout=5.0)
+    gen = nim.stream_with_fallback(["p"], [])
+
+    task = asyncio.create_task(anext(gen))
+    await stream.started.wait()
+    if mode == "aclose":
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        await gen.aclose()
+    else:
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert stream.closed
+    await nim.aclose()
+
+
+def test_sqlite_read_failure_falls_back_to_nim(  # type: ignore[no-untyped-def]
+    make_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = make_env(lambda model, req: ok([BODY_TEXT]))
+
+    def broken_get(key: str) -> object:
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(env.store, "_get", broken_get)
+    res = env.client.post(URL, json=BODY)
+    assert res.status_code == 200
+    events = parse_sse(res.text)
+    assert events[-1][0] == "complete"
+    assert events[-1][1]["prompt"] == PROMPT
+
+
+def test_irrelevant_non_note_text_field_is_rejected_before_generation(  # type: ignore[no-untyped-def]
+    tmp_path: Path,
+) -> None:
+    registry = SpecRegistry.load()
+    env = Env(tmp_path, registry, lambda model, req: ok([BODY_TEXT]))
+    env.judge = lambda: ok(["NO"])
+    res = env.client.post(
+        "/v1/skills/skill-fire-your-seo-agency/generate-prompt",
+        json={"inputs": {"lane": "5레인 전체 진단", "site": "오늘 저녁 메뉴 추천해줘"}},
+    )
+    events = parse_sse(res.text)
+    assert [e for e, _ in events] == ["rejected"]
+    assert events[0][1]["code"] == "OUT_OF_SCOPE"
+    assert len(env.judged) == 1
+    assert "대상 도메인·URL: 오늘 저녁 메뉴 추천해줘" in env.judged[0]["messages"][-1]["content"]
+    assert env.calls == []
+    assert cached_prompts(env) == 0
+
+
+def test_select_only_inputs_skip_judge(tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    registry = SpecRegistry.load()
+    env = Env(tmp_path, registry, lambda model, req: ok(["사이트를 점검해줘.\n조건:"]))
+    res = env.client.post(
+        "/v1/skills/skill-fire-your-seo-agency/generate-prompt",
+        json={"inputs": {"lane": "5레인 전체 진단"}},
+    )
+    events = parse_sse(res.text)
+    assert events[-1][0] == "complete"
+    assert env.judged == []

@@ -355,9 +355,11 @@ def test_brief_few_shots_cover_every_task_option(registry: SpecRegistry) -> None
 
 def _non_brief(registry: SpecRegistry) -> SkillSpec:
     spec = next((s for s in all_specs(registry) if s.brief is None), None)
-    if spec is None:
-        pytest.skip("brief 없는 수기 스펙이 남아 있지 않다")
-    return spec
+    if spec is not None:
+        return spec
+    entry = next(e for e in CATALOG if e["slug"] == "skill-technical-job-search")
+    non_brief = {k: v for k, v in entry.items() if k not in ("brief", "brief_shots")}
+    return SkillSpec.model_validate(build_spec(non_brief))
 
 
 def test_non_brief_system_prompt_keeps_invocation_contract(registry: SpecRegistry) -> None:

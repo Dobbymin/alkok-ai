@@ -88,7 +88,7 @@ jobs:
           COMPOSE="docker compose -f docker-compose.prod.yml"
 
           previous_tag="$(grep -E '^AI_IMAGE_TAG=' .env | cut -d= -f2- || true)"
-          previous_tag="${previous_tag:-latest}"
+          [ "$previous_tag" = "latest" ] && previous_tag=""
 
           # .env 값보다 실행 중인 이미지가 우선. :latest 는 build 잡이 이미 새 이미지로 옮겼으므로 쓰지 않는다.
           previous_image="$(docker inspect --format '{{.Config.Image}}' alkok-ai </dev/null 2>/dev/null || true)"
@@ -132,9 +132,14 @@ jobs:
             sleep 2
           done
 
-          echo "health check failed, rolling back to ${previous_tag}" >&2
-          set_tag "$previous_tag"
-          $COMPOSE up -d alkok-ai </dev/null
+          if [ -n "$previous_tag" ]; then
+            echo "health check failed, rolling back to ${previous_tag}" >&2
+            set_tag "$previous_tag"
+            $COMPOSE up -d alkok-ai </dev/null
+          else
+            echo "health check failed, no previous image to roll back to; removing alkok-ai" >&2
+            $COMPOSE rm -sf alkok-ai </dev/null || true
+          fi
           exit 1
           REMOTE
 
