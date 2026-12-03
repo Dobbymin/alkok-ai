@@ -1729,7 +1729,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-career-changer-translator",
         "skill_slug": "career-changer-translator",
         "skill_kind": "SKILL",
-        "version": "1.6.1",
+        "version": "1.6.2",
         "brief_shots": [
             (
                 {
@@ -1753,6 +1753,18 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"role": "영업관리", "change": "산업 전환", "output": "전환 사유 답변"},
                 "영업관리 직무는 유지하면서 다른 산업으로 옮기는 이유를 답하는 면접 답변을 준비해줘.",
+            ),
+            (
+                {"role": "인사 담당", "change": "직무 전환", "output": "전환 사유 답변"},
+                "인사 담당 직무로 전환할 수 있게 전환 사유 답변을 준비해줘.",
+            ),
+            (
+                {
+                    "role": "물류관리",
+                    "change": "직무 전환",
+                    "output": "전이 역량·용어 번역",
+                },
+                "물류관리 직무로 전환할 수 있게 내 경력을 전이 역량과 용어로 번역해줘.",
             ),
             (
                 {
