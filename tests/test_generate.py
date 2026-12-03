@@ -409,3 +409,41 @@ def test_brief_spec_attaches_template_only_when_passed(  # type: ignore[no-untyp
     prompt = str(events[-1][1]["prompt"])
     assert prompt.startswith(f"{role} 요청해줘.\n\n수행 절차:\n1. ")
     assert prompt.endswith("원문을 붙여 달라고 말해줘.")
+
+
+class _WaitingStream(httpx.AsyncByteStream):
+    def __init__(self) -> None:
+        self.started = asyncio.Event()
+        self.closed = False
+
+    async def __aiter__(self):  # type: ignore[no-untyped-def]
+        self.started.set()
+        await asyncio.sleep(10)
+        yield b""
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+@pytest.mark.parametrize("mode", ["aclose", "cancel"])
+async def test_ttft_wait_abort_closes_upstream_stream(mode: str) -> None:
+    stream = _WaitingStream()
+    http = httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda req: httpx.Response(200, stream=stream))
+    )
+    nim = NimClient(http, "http://nim.test/v1", "key", ttft_timeout=5.0)
+    gen = nim.stream_with_fallback(["p"], [])
+
+    task = asyncio.create_task(anext(gen))
+    await stream.started.wait()
+    if mode == "aclose":
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        await gen.aclose()
+    else:
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert stream.closed
+    await nim.aclose()

@@ -66,6 +66,9 @@ class NimClient:
                 logger.warning("NIM model %s failed: %s", model, cause)
                 await stack.aclose()
                 continue
+            except BaseException:
+                await stack.aclose()
+                raise
 
             async with stack:
                 yield model, first
