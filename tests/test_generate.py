@@ -447,3 +447,19 @@ async def test_ttft_wait_abort_closes_upstream_stream(mode: str) -> None:
             await task
     assert stream.closed
     await nim.aclose()
+
+
+def test_sqlite_read_failure_falls_back_to_nim(  # type: ignore[no-untyped-def]
+    make_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = make_env(lambda model, req: ok([BODY_TEXT]))
+
+    def broken_get(key: str) -> object:
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(env.store, "_get", broken_get)
+    res = env.client.post(URL, json=BODY)
+    assert res.status_code == 200
+    events = parse_sse(res.text)
+    assert events[-1][0] == "complete"
+    assert events[-1][1]["prompt"] == PROMPT

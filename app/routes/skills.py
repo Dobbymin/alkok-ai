@@ -115,7 +115,11 @@ async def generate_prompt(
     cache_key = spec.cache_key(normalized)
 
     # 캐시 히트는 Rate Limit 을 차감하지 않는다.
-    cached = await store.get(cache_key)
+    try:
+        cached = await store.get(cache_key)
+    except sqlite3.Error:
+        logger.exception("prompt cache read failed: %s", slug)
+        cached = None
     if cached is not None:
         await log("cache_hit", cached.model, 1)
 
