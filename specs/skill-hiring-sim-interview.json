@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-sim-interview",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "모의 면접 시뮬레이션 프롬프트",
   "description": "직무·면접 유형·강도에 맞춰 루브릭 기반 모의 면접을 진행하는 프롬프트를 생성합니다.",
   "skillSlug": "hiring-sim-interview",
@@ -82,9 +82,9 @@
       }
     },
     {
-      "label": "프론트엔드 주니어 · 인성 면접 엄격",
+      "label": "영업관리 주니어 · 인성 면접 엄격",
       "inputs": {
-        "role": "프론트엔드",
+        "role": "영업관리",
         "level": "주니어(1~3년)",
         "interview_type": "인성 면접",
         "strictness": "엄격"

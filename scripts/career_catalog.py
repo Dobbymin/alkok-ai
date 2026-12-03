@@ -262,7 +262,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-prep-doc-feedback",
         "skill_slug": "hiring-prep-doc-feedback",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"doc": "이력서", "role": "백엔드", "level": "신입/인턴", "tone": "냉정하게"},
@@ -358,10 +358,10 @@ CATALOG: list[dict[str, Any]] = [
                 },
             ),
             (
-                "프론트엔드 신입 자기소개서 · 균형",
+                "마케팅 신입 자기소개서 · 균형",
                 {
                     "doc": "자기소개서",
-                    "role": "프론트엔드",
+                    "role": "마케팅",
                     "level": "신입/인턴",
                     "tone": "균형 있게",
                 },
@@ -372,7 +372,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-prep-interview",
         "skill_slug": "hiring-prep-interview",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "interview_type": "기술 면접"},
@@ -445,9 +445,9 @@ CATALOG: list[dict[str, Any]] = [
                 },
             ),
             (
-                "프론트엔드 주니어 · 종합",
+                "마케팅 주니어 · 종합",
                 {
-                    "role": "프론트엔드",
+                    "role": "마케팅",
                     "level": "주니어(1~3년)",
                     "interview_type": "종합",
                 },
@@ -594,7 +594,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-interview",
         "skill_slug": "hiring-sim-interview",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -702,9 +702,9 @@ CATALOG: list[dict[str, Any]] = [
                 },
             ),
             (
-                "프론트엔드 주니어 · 인성 면접 엄격",
+                "영업관리 주니어 · 인성 면접 엄격",
                 {
-                    "role": "프론트엔드",
+                    "role": "영업관리",
                     "level": "주니어(1~3년)",
                     "interview_type": "인성 면접",
                     "strictness": "엄격",
@@ -1442,7 +1442,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-salary-negotiation-prep",
         "skill_slug": "salary-negotiation-prep",
         "skill_kind": "SKILL",
-        "version": "1.6.2",
+        "version": "1.6.3",
         "brief_shots": [
             (
                 {
@@ -1611,9 +1611,9 @@ CATALOG: list[dict[str, Any]] = [
                 },
             ),
             (
-                "프론트엔드 신입 · 희망 연봉 답변",
+                "영업관리 신입 · 희망 연봉 답변",
                 {
-                    "role": "프론트엔드",
+                    "role": "영업관리",
                     "level": "신입/인턴",
                     "situation": "희망 연봉 질문 대응",
                     "channel": "통화·대면",
@@ -1625,7 +1625,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-offer-comparison-analyzer",
         "skill_slug": "offer-comparison-analyzer",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -1715,9 +1715,9 @@ CATALOG: list[dict[str, Any]] = [
                 },
             ),
             (
-                "프론트엔드 시니어 · 잔류 vs 이직",
+                "인사 시니어 · 잔류 vs 이직",
                 {
-                    "role": "프론트엔드",
+                    "role": "인사",
                     "level": "시니어(8년+)",
                     "count": "현재 회사와 새 오퍼",
                     "priority": "총보상",
@@ -1878,7 +1878,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-linkedin-profile-optimizer",
         "skill_slug": "linkedin-profile-optimizer",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -2035,13 +2035,13 @@ CATALOG: list[dict[str, Any]] = [
                 },
             ),
             (
-                "프론트엔드 시니어 · 헤드헌팅 헤드라인",
+                "마케팅 시니어 · 비공개 이직 헤드라인",
                 {
-                    "role": "프론트엔드",
+                    "role": "마케팅",
                     "level": "시니어(8년+)",
                     "section": "헤드라인",
                     "language": "국·영문 병기",
-                    "goal": "국내 IT 헤드헌팅",
+                    "goal": "재직 중 비공개 이직 탐색",
                 },
             ),
         ],
