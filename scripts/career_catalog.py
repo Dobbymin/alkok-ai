@@ -458,7 +458,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-prep-coding-test",
         "skill_slug": "hiring-prep-coding-test",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -551,7 +551,7 @@ CATALOG: list[dict[str, Any]] = [
             },
         },
         "title": "코딩테스트 준비 프롬프트",
-        "description": "플랫폼·유형·약점에 맞춘 코딩테스트 학습 플랜과 문제 선별 프롬프트를 생성합니다.",
+        "description": "개발 직군용 — 플랫폼·유형·약점에 맞춘 코딩테스트 학습 플랜과 문제 선별 프롬프트를 생성합니다.",
         "task": "코딩테스트 준비 문서 생성",
         "forbidden": "문제 정답 코드 대신 풀어주기 등 무관한 작업 수행",
         "fields": [
@@ -716,7 +716,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-portfolio-review",
         "skill_slug": "hiring-sim-portfolio-review",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -783,7 +783,7 @@ CATALOG: list[dict[str, Any]] = [
             },
         },
         "title": "포트폴리오 리뷰 프롬프트",
-        "description": "프로젝트 품질·기술적 의사결정·수치 정합성을 실전 기준으로 평가하는 프롬프트를 생성합니다.",
+        "description": "개발 직군용 — 프로젝트 품질·기술적 의사결정·수치 정합성을 실전 기준으로 평가하는 프롬프트를 생성합니다.",
         "task": "포트폴리오 평가",
         "forbidden": "포트폴리오 평가와 무관한 작업 수행",
         "fields": [
@@ -837,7 +837,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-coding-test",
         "skill_slug": "hiring-sim-coding-test",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -934,7 +934,7 @@ CATALOG: list[dict[str, Any]] = [
             },
         },
         "title": "모의 코딩테스트 맞춤 프롬프트",
-        "description": "지원 직무·언어·난이도에 맞는 실전 코딩테스트 출제·채점 프롬프트를 생성합니다.",
+        "description": "개발 직군용 — 지원 직무·언어·난이도에 맞는 실전 코딩테스트 출제·채점 프롬프트를 생성합니다.",
         "task": "코딩테스트 시뮬레이션",
         "forbidden": "직접 문제 풀이 요구 등 무관한 작업 수행",
         "fields": [
@@ -1131,7 +1131,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-resume-redteam",
         "skill_slug": "hiring-sim-resume-redteam",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "focus": "전체"},
@@ -1182,7 +1182,7 @@ CATALOG: list[dict[str, Any]] = [
             },
         },
         "title": "이력서 레드팀 리뷰 프롬프트",
-        "description": "이력서 수치의 현실성과 링크 근거, 직군 역량 공백까지 감점 포인트로 적발하는 프롬프트를 생성합니다.",
+        "description": "개발 직군용 — 이력서 수치의 현실성과 링크 근거, 직군 역량 공백까지 감점 포인트로 적발하는 프롬프트를 생성합니다.",
         "task": "이력서 레드팀 리뷰",
         "forbidden": "이력서 감점 분석과 무관한 작업 수행",
         "fields": [
@@ -1211,7 +1211,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-kevin-feedback",
         "skill_slug": "kevin-feedback",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "section": "프로젝트"},
@@ -1261,7 +1261,7 @@ CATALOG: list[dict[str, Any]] = [
             },
         },
         "title": "Kevin 스타일 이력서 피드백 프롬프트",
-        "description": "Kevin의 말투로 이력서를 섹션별로 피드백받는 프롬프트를 생성합니다.",
+        "description": "개발 직군용 — Kevin의 말투로 이력서를 섹션별로 피드백받는 프롬프트를 생성합니다.",
         "task": "Kevin 말투 이력서 피드백",
         "forbidden": "이력서 피드백과 무관한 작업 수행",
         "fields": [
@@ -1290,7 +1290,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-portfolio-build",
         "skill_slug": "portfolio-build",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "design": "미니멀", "material": "이력서"},
@@ -1392,7 +1392,7 @@ CATALOG: list[dict[str, Any]] = [
             },
         },
         "title": "개발자 포트폴리오 제작 프롬프트",
-        "description": "보유 자료와 디자인 무드에 맞춰 슬라이드형 개발자 포트폴리오를 제작하는 프롬프트를 생성합니다.",
+        "description": "개발 직군용 — 보유 자료와 디자인 무드에 맞춰 슬라이드형 개발자 포트폴리오를 제작하는 프롬프트를 생성합니다.",
         "task": "개발자 슬라이드 포트폴리오 제작",
         "forbidden": "포트폴리오 제작과 무관한 작업 수행",
         "fields": [
@@ -1729,34 +1729,44 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-career-changer-translator",
         "skill_slug": "career-changer-translator",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
-                {"role": "백엔드", "change": "비개발 → 개발", "output": "전체"},
-                "비개발 경력에서 백엔드 개발로 전환할 수 있게 내 경력을 전체적으로 정리해줘.",
+                {
+                    "role": "교육 담당",
+                    "background": "간호사 5년",
+                    "change": "직무 전환",
+                    "output": "전체",
+                },
+                "간호사 5년 경력을 교육 담당 직무로 전환할 수 있게 전체적으로 정리해줘.",
             ),
             (
                 {
-                    "role": "백엔드",
-                    "change": "비개발 → 개발",
+                    "role": "교육 담당",
+                    "background": "간호사 5년",
+                    "change": "직무 전환",
                     "output": "전체",
-                    "note": "부트캠프 프로젝트 2개를 강조",
+                    "note": "신규 간호사 교육을 맡았던 경험을 강조",
                 },
-                "비개발 경력에서 백엔드 개발로 전환할 수 있게 내 경력을 전체적으로 정리해줘.",
+                "간호사 5년 경력을 교육 담당 직무로 전환할 수 있게 전체적으로 정리해줘.",
             ),
             (
-                {"role": "AI/데이터", "change": "개발 직무 전환", "output": "전환 사유 답변"},
-                "다른 개발 직무에서 AI/데이터로 전환하는 이유를 답하는 면접 답변을 준비해줘.",
+                {"role": "영업관리", "change": "산업 전환", "output": "전환 사유 답변"},
+                "영업관리 직무는 유지하면서 다른 산업으로 옮기는 이유를 답하는 면접 답변을 준비해줘.",
             ),
             (
-                {"role": "PM/기획", "change": "산업 도메인 전환", "output": "전이 역량·용어 번역"},
-                "다른 산업에서 쌓은 경력을 PM/기획 직무에 맞는 전이 역량과 용어로 번역해줘.",
+                {
+                    "role": "마케팅",
+                    "change": "직무·산업 모두 전환",
+                    "output": "전이 역량·용어 번역",
+                },
+                "직무와 산업을 모두 바꿔 마케팅으로 옮길 수 있게 내 경력을 전이 역량과 용어로 번역해줘.",
             ),
             (
                 {
                     "role": "프론트엔드",
                     "background": "6년 차 회계 담당",
-                    "change": "비개발 → 개발",
+                    "change": "직무 전환",
                     "output": "이력서 재구성",
                 },
                 "6년 차 회계 담당 경력을 프론트엔드 개발 지원용 이력서로 재구성해줘.",
@@ -1820,13 +1830,13 @@ CATALOG: list[dict[str, Any]] = [
         "task": "직무·산업 전환용 전이 역량 재서술",
         "forbidden": "직무 전환 준비와 무관한 요청(일상 질문·잡담 등) 처리, 없는 경력·자격 지어내기",
         "fields": [
-            role_field(["백엔드", "프론트엔드", "AI/데이터", "풀스택", "PM/기획"]),
+            role_field(),
             txt("background", "현재 경력", 100, "예: 제조업 품질관리 3년 (선택)"),
             sel(
                 "change",
                 "전환 유형",
-                ["비개발 → 개발", "개발 직무 전환", "산업 도메인 전환"],
-                "비개발 → 개발",
+                ["직무 전환", "산업 전환", "직무·산업 모두 전환"],
+                "직무 전환",
             ),
             sel(
                 "output",
@@ -1834,16 +1844,21 @@ CATALOG: list[dict[str, Any]] = [
                 ["전체", "전이 역량·용어 번역", "이력서 재구성", "전환 사유 답변"],
                 "전체",
             ),
-            note_field("예: 부트캠프 프로젝트 2개를 강조 (선택)"),
+            note_field("예: 신규 간호사 교육을 맡았던 경험을 강조 (선택)"),
         ],
         "presets": [
             (
-                "비개발 → 백엔드 · 전체",
-                {"role": "백엔드", "change": "비개발 → 개발", "output": "전체"},
+                "간호사 → 교육 담당 · 전체",
+                {
+                    "role": "교육 담당",
+                    "background": "간호사 5년",
+                    "change": "직무 전환",
+                    "output": "전체",
+                },
             ),
             (
-                "AI/데이터 전환 · 전환 사유 답변",
-                {"role": "AI/데이터", "change": "개발 직무 전환", "output": "전환 사유 답변"},
+                "백엔드 전환 · 전환 사유 답변",
+                {"role": "백엔드", "change": "직무 전환", "output": "전환 사유 답변"},
             ),
         ],
     },
@@ -2023,27 +2038,27 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-interview-coach",
         "skill_slug": "interview-coach",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
-                    "role": "백엔드",
+                    "role": "영업관리",
                     "level": "신입/인턴",
                     "command": "practice",
                     "state": "처음 시작",
                 },
-                "백엔드 신입 기준으로 면접 답변 연습 라운드를 진행해줘.",
+                "영업관리 신입 기준으로 면접 답변 연습 라운드를 진행해줘.",
             ),
             (
                 {
-                    "role": "백엔드",
+                    "role": "영업관리",
                     "level": "신입/인턴",
                     "command": "practice",
                     "state": "처음 시작",
                     "company": "라인",
                     "note": "면접이 이틀 남음",
                 },
-                "백엔드 신입 기준으로 라인 면접 답변 연습 라운드를 진행해줘.",
+                "영업관리 신입 기준으로 라인 면접 답변 연습 라운드를 진행해줘.",
             ),
             (
                 {
@@ -2057,13 +2072,13 @@ CATALOG: list[dict[str, Any]] = [
             ),
             (
                 {
-                    "role": "백엔드",
+                    "role": "마케팅",
                     "level": "주니어(1~3년)",
                     "command": "kickoff",
                     "interview_type": "종합",
                     "state": "처음 시작",
                 },
-                "백엔드 주니어 기준으로 면접 코칭을 시작하고 준비 상태를 진단해줘.",
+                "마케팅 주니어 기준으로 면접 코칭을 시작하고 준비 상태를 진단해줘.",
             ),
             (
                 {
@@ -2224,7 +2239,7 @@ CATALOG: list[dict[str, Any]] = [
         "task": "면접 코칭 세션",
         "forbidden": "면접·구직 코칭과 무관한 요청(일상 질문·잡담 등) 처리, 없는 경험으로 답변 지어내기",
         "fields": [
-            role_field(["백엔드", "프론트엔드", "AI/데이터", "풀스택", "PM/기획"]),
+            role_field(),
             level_field(),
             sel(
                 "command",
@@ -2253,11 +2268,12 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "presets": [
             (
-                "백엔드 신입 · 첫 세션 kickoff",
+                "마케팅 주니어 · 첫 세션 kickoff",
                 {
-                    "role": "백엔드",
-                    "level": "신입/인턴",
+                    "role": "마케팅",
+                    "level": "주니어(1~3년)",
                     "command": "kickoff",
+                    "interview_type": "종합",
                     "state": "처음 시작",
                 },
             ),
@@ -2277,7 +2293,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-technical-job-search",
         "skill_slug": "technical-job-search",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         # 요청 문장 few-shot. 작업이 다른 예시와 회사가 있는 예시를 함께 둔다.
         "brief_shots": [
             (
@@ -2403,7 +2419,7 @@ CATALOG: list[dict[str, Any]] = [
             },
         },
         "title": "개발자 구직 실무 프롬프트",
-        "description": "채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
+        "description": "개발 직군용 — 채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
         "task": "개발자 구직 실무(공고 분석·서류·오퍼 평가·팔로업)",
         "forbidden": "진행 중인 구직 활동과 무관한 요청(일상 질문·잡담·일반 진로 상담 등) 처리, 경력 허위 작성",
         "fields": [

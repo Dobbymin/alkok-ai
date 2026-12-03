@@ -1,8 +1,8 @@
 {
   "skillId": "skill-hiring-sim-portfolio-review",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "포트폴리오 리뷰 프롬프트",
-  "description": "프로젝트 품질·기술적 의사결정·수치 정합성을 실전 기준으로 평가하는 프롬프트를 생성합니다.",
+  "description": "개발 직군용 — 프로젝트 품질·기술적 의사결정·수치 정합성을 실전 기준으로 평가하는 프롬프트를 생성합니다.",
   "skillSlug": "hiring-sim-portfolio-review",
   "skillKind": "SKILL",
   "model": {

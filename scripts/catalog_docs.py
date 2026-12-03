@@ -6,7 +6,7 @@ alkok-be seed(skills-seed.ts, skills-catalog-expansion-seed.ts)의 overview·wor
 
 from typing import Any
 
-from scripts.career_catalog import level_field, note_field, sel, txt
+from scripts.career_catalog import level_field, note_field, role_field, sel, txt
 
 # brief 는 각 스킬 원본 SKILL.md(sourceSha 시점)를 채팅 AI용으로 수기 요약한 것이다(#98).
 BRIEF_VERSION = "1.6.0"
@@ -1087,21 +1087,21 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-resume-review",
         "skill_slug": "hiring-sim-resume-review",
         "skill_kind": "SKILL",
-        "version": "1.6.1",
+        "version": "1.6.2",
         "brief_shots": [
             (
-                {"role": "백엔드", "level": "신입/인턴", "posting": "공고 본문 있음"},
-                "백엔드 신입 이력서를 채용공고와 대조해 점검해줘.",
+                {"role": "영업관리", "level": "주니어(1~3년)", "posting": "공고 본문 있음"},
+                "영업관리 주니어 이력서를 채용공고와 대조해 점검해줘.",
             ),
             (
                 {
-                    "role": "백엔드",
-                    "level": "신입/인턴",
+                    "role": "영업관리",
+                    "level": "주니어(1~3년)",
                     "posting": "공고 본문 있음",
                     "company": "라인",
                     "note": "경력 공백 설명이 괜찮은지 봐줘",
                 },
-                "백엔드 신입 이력서를 라인 채용공고와 대조해 점검해줘.",
+                "영업관리 주니어 이력서를 라인 채용공고와 대조해 점검해줘.",
             ),
             (
                 {
@@ -1114,12 +1114,12 @@ CATALOG: list[dict[str, Any]] = [
             (
                 # 공고가 없으면 회사명이 있어도 공고와 대조하지 않는다(#108).
                 {
-                    "role": "백엔드",
+                    "role": "마케팅",
                     "level": "신입/인턴",
                     "posting": "공고 없음(직무 일반 기준)",
                     "company": "카카오",
                 },
-                "카카오 지원을 염두에 두고 백엔드 신입 이력서를 직무 일반 기준으로 점검해줘.",
+                "카카오 지원을 염두에 두고 마케팅 신입 이력서를 직무 일반 기준으로 점검해줘.",
             ),
         ],
         "brief": {
@@ -1131,7 +1131,7 @@ CATALOG: list[dict[str, Any]] = [
                     "steps": [
                         "공고에서 회사 유형을 전통 대기업, 유니콘이나 스케일업, 스타트업, 글로벌 빅테크 중 하나로 판별한다. 불분명하면 유니콘이나 스케일업 기준을 쓴다.",
                         "필수 자격 요건을 하나씩 충족, 미충족, 부분 충족으로 판정한다. 전통 대기업은 필수 요건 전체를, 그 밖의 유형은 기술 스택 핵심 요건만 즉시 탈락 기준으로 본다.",
-                        "기술 스택 매칭 40, 경력 연차 매칭 20, 직무 관련성 25, 학력과 자격증 15 비중으로 ATS 점수를 매기고 70점 이상을 통과로 본다. 경력 연차는 공고 요구보다 조금 부족해도 회사 유형에 따라 허용 범위를 넓게 본다.",
+                        "기술 스택 매칭(비개발 직무는 공고의 필수 도구·역량으로 본다) 40, 경력 연차 매칭 20, 직무 관련성 25, 학력과 자격증 15 비중으로 ATS 점수를 매기고 70점 이상을 통과로 본다. 경력 연차는 공고 요구보다 조금 부족해도 회사 유형에 따라 허용 범위를 넓게 본다.",
                         "리크루터 관점에서 첫인상, 설명 없는 잦은 이직이나 6개월 이상 경력 공백 같은 위험 신호, 경력 궤적, 정량 성과 밀도를 본다.",
                         "항목마다 문제, 해결, 성과 구조인지 보고 기능 나열만 있는 항목은 개선 대상으로 표시한다.",
                         RESUME_HYGIENE_STEP,
@@ -1159,12 +1159,7 @@ CATALOG: list[dict[str, Any]] = [
         "task": "채용 담당자 관점 이력서 점검(ATS·리크루터 시뮬레이션)",
         "forbidden": "이력서 점검과 무관한 작업이나 없는 경력의 대필",
         "fields": [
-            sel(
-                "role",
-                "지원 직무",
-                ["백엔드", "프론트엔드", "AI/데이터", "풀스택", "비개발 직군"],
-                "백엔드",
-            ),
+            role_field(),
             level_field(),
             sel(
                 "posting",
@@ -1177,8 +1172,8 @@ CATALOG: list[dict[str, Any]] = [
         ],
         "presets": [
             (
-                "백엔드 신입 · 공고 대조",
-                {"role": "백엔드", "level": "신입/인턴", "posting": "공고 본문 있음"},
+                "영업관리 주니어 · 공고 대조",
+                {"role": "영업관리", "level": "주니어(1~3년)", "posting": "공고 본문 있음"},
             ),
             (
                 "프론트엔드 주니어 · 직무 일반 기준",
