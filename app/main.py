@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings, get_settings
@@ -53,6 +54,32 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
             logger.exception("shutdown cleanup failed: store")
 
 
+_SECURITY_HEADERS = [
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"strict-origin-when-cross-origin"),
+]
+
+
+class SecurityHeadersMiddleware:
+    """순수 ASGI: BaseHTTPMiddleware 와 달리 SSE 스트리밍을 버퍼링하지 않는다."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message["headers"] = [*message.get("headers", []), *_SECURITY_HEADERS]
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
 def _alkok_be_http() -> httpx.AsyncClient:
     return httpx.AsyncClient(timeout=httpx.Timeout(3.0, connect=2.0))
 
@@ -92,5 +119,6 @@ def create_app(
         allow_headers=["Content-Type"],
         max_age=86400,
     )
+    app.add_middleware(SecurityHeadersMiddleware)
     app.include_router(skills.router)
     return app

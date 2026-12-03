@@ -11,6 +11,13 @@ def test_health(client: TestClient) -> None:
     assert res.json()["cacheReady"] is True
 
 
+def test_security_headers(client: TestClient) -> None:
+    res = client.get("/health")
+    assert res.headers["x-content-type-options"] == "nosniff"
+    assert res.headers["x-frame-options"] == "DENY"
+    assert res.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+
+
 def test_health_db_failure_503(client: TestClient) -> None:
     client.app.state.store.close()  # type: ignore[attr-defined]
     res = client.get("/health")
