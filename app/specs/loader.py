@@ -187,7 +187,8 @@ class SkillSpec(_CamelModel):
         section = self._section(normalized)
         steps = [f"{i}. {step}" for i, step in enumerate(section.steps, 1)]
         # 옵션값의 가운뎃점(배포·마이그레이션)을 모델이 그대로 옮겨 적는다.
-        request = request.replace("·", " 및 ")
+        # 한 글자 묶음(신·구조문대비표, 시·도)은 용어라 남긴다.
+        request = _MIDDLE_DOT.sub(" 및 ", request)
         blocks = [request, "\n".join(["수행 절차:", *steps])]
         if lines:
             blocks.append("\n".join(["조건:", *lines]))
@@ -198,6 +199,9 @@ class SkillSpec(_CamelModel):
         payload = json.dumps(normalized, ensure_ascii=False, sort_keys=True)
         raw = f"{self.skill_id}:{self.version}:{payload}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+_MIDDLE_DOT = re.compile(r"(?<=[^\s·]{2})·(?=[^\s·]{2})")
 
 
 def _wrap(data: str) -> str:

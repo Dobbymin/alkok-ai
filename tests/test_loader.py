@@ -107,3 +107,13 @@ def test_brief_drops_empty_conditions_and_middle_dot(registry: SpecRegistry) -> 
     )
     assert prompt.startswith("사이트의 AEO 및 구조화 데이터를 점검해줘.")
     assert "조건:" not in prompt
+
+
+def test_middle_dot_keeps_one_syllable_terms() -> None:
+    spec = SpecRegistry.load().get("skill-korean-law-search")
+    assert spec is not None
+    normalized = spec.normalize_inputs(spec.presets[0].inputs)
+    body = spec.with_conditions(
+        "개인정보 보호법의 신·구조문대비표와 배포·마이그레이션을 정리해줘.\n조건:", normalized
+    )
+    assert body.startswith("개인정보 보호법의 신·구조문대비표와 배포 및 마이그레이션을 정리해줘.")

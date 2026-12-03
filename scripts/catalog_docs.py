@@ -711,7 +711,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-anthropic-pdf",
         "skill_slug": "pdf",
         "skill_kind": "SKILL",
-        "version": BRIEF_VERSION,
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"task_type": "표 추출", "output": "CSV", "pages": "12~18"},
@@ -741,6 +741,11 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"task_type": "양식(Form) 채우기", "output": "PDF 파일"},
                 "PDF 양식의 입력 칸을 채워줘.",
+            ),
+            (
+                # 출력이 CSV 여도 작업은 추출이 아니라 채우기다(#108).
+                {"task_type": "양식(Form) 채우기", "output": "CSV", "pages": "1~2"},
+                "PDF 1~2쪽 양식의 입력 칸을 채우고 채운 값을 CSV로 정리해줘.",
             ),
         ],
         # 양식 채우기 절차는 SKILL.md 가 가리키는 같은 폴더 FORMS.md 를 요약했다.
@@ -1082,7 +1087,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-hiring-sim-resume-review",
         "skill_slug": "hiring-sim-resume-review",
         "skill_kind": "SKILL",
-        "version": BRIEF_VERSION,
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"role": "백엔드", "level": "신입/인턴", "posting": "공고 본문 있음"},
@@ -1105,6 +1110,16 @@ CATALOG: list[dict[str, Any]] = [
                     "posting": "공고 없음(직무 일반 기준)",
                 },
                 "프론트엔드 주니어 이력서를 직무 일반 기준으로 점검해줘.",
+            ),
+            (
+                # 공고가 없으면 회사명이 있어도 공고와 대조하지 않는다(#108).
+                {
+                    "role": "백엔드",
+                    "level": "신입/인턴",
+                    "posting": "공고 없음(직무 일반 기준)",
+                    "company": "카카오",
+                },
+                "카카오 지원을 염두에 두고 백엔드 신입 이력서를 직무 일반 기준으로 점검해줘.",
             ),
         ],
         "brief": {
