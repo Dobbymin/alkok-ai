@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
+from app.guardrail.note_judge import JUDGE_MAX_TOKENS
 from app.main import create_app
 from app.nim.client import NimClient
 from app.specs.auto import (
@@ -49,7 +50,11 @@ def nim_ok(request: httpx.Request) -> httpx.Response:
 
 def make_client(tmp_path: Path, registry: SpecRegistry, seen: list[Any]) -> TestClient:
     def nim_handler(request: httpx.Request) -> httpx.Response:
-        seen.append(json.loads(request.content)["messages"])
+        body = json.loads(request.content)
+        if body.get("max_tokens") == JUDGE_MAX_TOKENS:
+            payload = json.dumps({"choices": [{"delta": {"content": "YES"}}]})
+            return httpx.Response(200, content=f"data: {payload}\n\ndata: [DONE]\n\n".encode())
+        seen.append(body["messages"])
         return nim_ok(request)
 
     settings = Settings(

@@ -18,7 +18,7 @@ from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
 from app.nim.client import NimClient, UpstreamUnavailableError
 from app.rate_limit.limiter import RateLimitedError, RateLimiter, extract_client_ip, hash_ip
 from app.specs.auto import SkillMetaUnavailableError, SpecResolver
-from app.specs.loader import InvalidInputError, SkillSpec, SpecRegistry
+from app.specs.loader import AGENT_KEY, InvalidInputError, SkillSpec, SpecRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -173,14 +173,23 @@ async def generate_prompt(
         try:
             async with limiter.upstream_slot():
                 # shortcut: 판정 호출은 GLOBAL_RPM 에 안 센다. NIM 429 가 늘면 더 차감한다.
-                if "note" in normalized and not await is_note_relevant(
-                    nim, spec, models, normalized["note"]
-                ):
-                    await log("rejected", used_model, elapsed_ms())
-                    yield sse_event(
-                        "rejected", {"code": "OUT_OF_SCOPE", "message": REJECTED_MESSAGE}
+                text_fields = [
+                    (f.key, f.label, normalized[f.key])
+                    for f in spec.fields
+                    if f.type == "text" and f.key != AGENT_KEY and f.key in normalized
+                ]
+                if text_fields:
+                    judge_input = (
+                        text_fields[0][2]
+                        if len(text_fields) == 1 and text_fields[0][0] == "note"
+                        else "\n".join(f"{label}: {value}" for _, label, value in text_fields)
                     )
-                    return
+                    if not await is_note_relevant(nim, spec, models, judge_input):
+                        await log("rejected", used_model, elapsed_ms())
+                        yield sse_event(
+                            "rejected", {"code": "OUT_OF_SCOPE", "message": REJECTED_MESSAGE}
+                        )
+                        return
                 stream = nim.stream_with_fallback(
                     models,
                     messages,

@@ -463,3 +463,34 @@ def test_sqlite_read_failure_falls_back_to_nim(  # type: ignore[no-untyped-def]
     events = parse_sse(res.text)
     assert events[-1][0] == "complete"
     assert events[-1][1]["prompt"] == PROMPT
+
+
+def test_irrelevant_non_note_text_field_is_rejected_before_generation(  # type: ignore[no-untyped-def]
+    tmp_path: Path,
+) -> None:
+    registry = SpecRegistry.load()
+    env = Env(tmp_path, registry, lambda model, req: ok([BODY_TEXT]))
+    env.judge = lambda: ok(["NO"])
+    res = env.client.post(
+        "/v1/skills/skill-fire-your-seo-agency/generate-prompt",
+        json={"inputs": {"lane": "5레인 전체 진단", "site": "오늘 저녁 메뉴 추천해줘"}},
+    )
+    events = parse_sse(res.text)
+    assert [e for e, _ in events] == ["rejected"]
+    assert events[0][1]["code"] == "OUT_OF_SCOPE"
+    assert len(env.judged) == 1
+    assert "대상 도메인·URL: 오늘 저녁 메뉴 추천해줘" in env.judged[0]["messages"][-1]["content"]
+    assert env.calls == []
+    assert cached_prompts(env) == 0
+
+
+def test_select_only_inputs_skip_judge(tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    registry = SpecRegistry.load()
+    env = Env(tmp_path, registry, lambda model, req: ok(["사이트를 점검해줘.\n조건:"]))
+    res = env.client.post(
+        "/v1/skills/skill-fire-your-seo-agency/generate-prompt",
+        json={"inputs": {"lane": "5레인 전체 진단"}},
+    )
+    events = parse_sse(res.text)
+    assert events[-1][0] == "complete"
+    assert env.judged == []
