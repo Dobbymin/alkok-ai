@@ -123,3 +123,16 @@ def test_compiled_few_shots_have_no_trailing_newline() -> None:
     for spec in SpecRegistry.load().all():
         for shot in spec.few_shots:
             assert not shot.output.endswith("\n"), spec.skill_id
+
+
+def test_middle_dot_preserves_tech_tokens() -> None:
+    spec = SpecRegistry.load().get("skill-fire-your-seo-agency")
+    assert spec is not None
+    normalized = spec.normalize_inputs({"lane": "GEO·llms.txt"})
+    body = spec.with_conditions(
+        "사이트의 SEO·GEO와 GEO·llms.txt를 점검하고 배포·마이그레이션을 진행해줘.\n조건:",
+        normalized,
+    )
+    assert body.startswith(
+        "사이트의 SEO·GEO와 GEO·llms.txt를 점검하고 배포 및 마이그레이션을 진행해줘."
+    )

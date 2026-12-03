@@ -187,8 +187,8 @@ class SkillSpec(_CamelModel):
         section = self._section(normalized)
         steps = [f"{i}. {step}" for i, step in enumerate(section.steps, 1)]
         # 옵션값의 가운뎃점(배포·마이그레이션)을 모델이 그대로 옮겨 적는다.
-        # 한 글자 묶음(신·구조문대비표, 시·도)은 용어라 남긴다.
-        request = _MIDDLE_DOT.sub(" 및 ", request)
+        # 한 글자 묶음(신·구조문대비표, 시·도)과 영문·점 기술 토큰(GEO·llms.txt)은 남긴다.
+        request = _replace_middle_dot(request)
         blocks = [request, "\n".join(["수행 절차:", *steps])]
         if lines:
             blocks.append("\n".join(["조건:", *lines]))
@@ -201,7 +201,26 @@ class SkillSpec(_CamelModel):
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-_MIDDLE_DOT = re.compile(r"(?<=[^\s·]{2})·(?=[^\s·]{2})")
+_MIDDLE_DOT_TOKEN = re.compile(r"[^\s·]+(?:·[^\s·]+)+")
+_TECH_START = re.compile(r"^[A-Za-z0-9]")
+
+
+def _replace_middle_dot(text: str) -> str:
+    def repl(match: re.Match[str]) -> str:
+        parts = match.group(0).split("·")
+        out = [parts[0]]
+        for prev, curr in zip(parts[:-1], parts[1:], strict=True):
+            keep_dot = (
+                len(prev) < 2
+                or len(curr) < 2
+                or "." in prev
+                or "." in curr
+                or (_TECH_START.match(prev) is not None and _TECH_START.match(curr) is not None)
+            )
+            out.append(("·" if keep_dot else " 및 ") + curr)
+        return "".join(out)
+
+    return _MIDDLE_DOT_TOKEN.sub(repl, text)
 
 
 def _wrap(data: str) -> str:
