@@ -1,6 +1,6 @@
 {
   "skillId": "skill-hiring-prep-interview",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "면접 대비 예상 질문 프롬프트",
   "description": "직무·면접 유형에 맞는 예상 질문과 답변 가이드, 역질문을 만드는 프롬프트를 생성합니다.",
   "skillSlug": "hiring-prep-interview",
@@ -71,9 +71,9 @@
       }
     },
     {
-      "label": "프론트엔드 주니어 · 종합",
+      "label": "마케팅 주니어 · 종합",
       "inputs": {
-        "role": "프론트엔드",
+        "role": "마케팅",
         "level": "주니어(1~3년)",
         "interview_type": "종합"
       }
