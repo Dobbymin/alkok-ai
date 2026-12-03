@@ -1,8 +1,8 @@
 {
   "skillId": "skill-technical-job-search",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "개발자 구직 실무 프롬프트",
-  "description": "채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
+  "description": "개발 직군용 — 채용공고 분석·이력서 맞춤화·커버레터·오퍼 평가·면접 후 팔로업 메일 프롬프트를 생성합니다.",
   "skillSlug": "technical-job-search",
   "skillKind": "SKILL",
   "model": {

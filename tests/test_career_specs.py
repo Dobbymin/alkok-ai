@@ -113,13 +113,43 @@ def test_presets_and_defaults_are_valid(registry: SpecRegistry) -> None:
             spec.normalize_inputs(preset.inputs)
 
 
-def test_free_text_role_accepts_non_dev_and_rejects_blank(registry: SpecRegistry) -> None:
-    spec = registry.get("plugin-jobstack")
+@pytest.mark.parametrize(
+    "slug",
+    [
+        "plugin-jobstack",
+        "skill-career-changer-translator",
+        "skill-interview-coach",
+        "skill-hiring-sim-resume-review",
+    ],
+)
+def test_free_text_role_accepts_non_dev_and_rejects_blank(
+    registry: SpecRegistry, slug: str
+) -> None:
+    spec = registry.get(slug)
     assert spec is not None
     assert spec.normalize_inputs({"role": "영업관리"})["role"] == "영업관리"
     for bad in ("   ", "x" * 31):
         with pytest.raises(InvalidInputError):
             spec.normalize_inputs({"role": bad})
+
+
+@pytest.mark.parametrize(
+    "slug",
+    [
+        "skill-hiring-prep-coding-test",
+        "skill-hiring-sim-coding-test",
+        "skill-portfolio-build",
+        "skill-hiring-sim-portfolio-review",
+        "skill-hiring-sim-resume-redteam",
+        "skill-technical-job-search",
+        "skill-kevin-feedback",
+    ],
+)
+def test_dev_only_specs_keep_role_select_and_say_so(registry: SpecRegistry, slug: str) -> None:
+    spec = registry.get(slug)
+    assert spec is not None
+    assert next(f for f in spec.fields if f.key == "role").type == "select"
+    assert spec.description.startswith("개발 직군용 — ")
 
 
 def test_level_and_lang_options_cover_mid_career_and_major_languages(
