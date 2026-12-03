@@ -262,7 +262,7 @@ CATALOG: list[dict[str, Any]] = [
     },
     {
         "slug": "skill-hwp-document-parser",
-        "skill_slug": "hwp-document-parser",
+        "skill_slug": "hwp",
         "skill_kind": "SKILL",
         "version": BRIEF_VERSION,
         "brief_shots": [

@@ -42,6 +42,9 @@ EXPECTED_SLUGS = {
     "skill-linkedin-profile-optimizer",
     "skill-interview-coach",
     "skill-technical-job-search",
+    "plugin-resumeskills",
+    "mcp-workopia",
+    "skill-resume-builder-harvard",
     # 문서·글쓰기 (#25)
     "skill-humanize-korean",
     "skill-korean-spell-check",
