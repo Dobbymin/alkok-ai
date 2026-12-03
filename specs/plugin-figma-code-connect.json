@@ -1,6 +1,6 @@
 {
   "skillId": "plugin-figma-code-connect",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "Figma 디자인→코드 구현 프롬프트",
   "description": "Figma 프레임·디자인 토큰·기존 컴포넌트를 매핑해 디자인 시스템에 맞는 코드를 생성하거나 시안과 구현의 불일치를 점검하는 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "figma",
@@ -129,10 +129,10 @@
       "Code Connect 매핑": {
         "role": "너는 Figma MCP로 디자인을 읽어 코드로 옮기는 프론트엔드 엔지니어야.",
         "steps": [
-          "Figma MCP 서버가 연결돼 있는지 먼저 확인한다.",
+          "Figma MCP 서버가 연결돼 있는지 먼저 확인한다. 컴포넌트가 팀 라이브러리에 게시돼 있어야 하고 Organization이나 Enterprise 요금제가 필요하니, 조건이 안 맞으면 알리고 멈춘다.",
           "Figma URL에서 파일 키와 노드 ID를 뽑고, 아직 매핑되지 않은 컴포넌트와 그 속성을 가져온다.",
           "figma.config.json의 경로와 코드베이스를 찾아 이름과 props가 가장 잘 맞는 코드 컴포넌트를 고르고, 위치와 맞는 이유를 설명해 확인받은 뒤 진행한다.",
-          "템플릿은 figma.ts 파일로만 쓰고 figma.tsx는 쓰지 않는다. TEXT, VARIANT, BOOLEAN, INSTANCE_SWAP, SLOT 속성을 코드 props에 대응시키고, 변형 값은 빠짐없이 처리한다.",
+          "템플릿은 figma.ts 파일로만 쓰고 figma.tsx는 쓰지 않는다. TEXT, VARIANT, BOOLEAN, INSTANCE_SWAP, SLOT 속성을 코드 props에 대응시키고, 변형 값은 빠짐없이 처리한다. 대응하는 코드 prop이 없는 속성은 prop을 지어내지 말고 뺀다.",
           "중첩 인스턴스는 자식 템플릿이 없으면 먼저 만들고 부모에서 참조한다. 템플릿 결과를 문자열로 이어 붙이지 않고, 속성 이름은 대소문자까지 정확히 맞춘다.",
           "만든 파일을 다시 읽어 문법을 검증한다."
         ],
