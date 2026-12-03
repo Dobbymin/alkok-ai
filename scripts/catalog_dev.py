@@ -354,7 +354,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-superpowers-tdd",
         "skill_slug": "test-driven-development",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -399,7 +399,7 @@ CATALOG: list[dict[str, Any]] = [
                     "steps": [
                         "실패하는 테스트 없이 제품 코드를 쓰지 않는다. 테스트보다 먼저 쓴 코드는 참고용으로도 남기지 말고 지운 뒤 테스트부터 다시 시작한다.",
                         "RED 단계에서는 한 가지 동작만 보여주는 최소 테스트를 쓴다. 이름은 동작을 설명하고, 목은 피할 수 없을 때만 쓴다.",
-                        "테스트를 돌려 실패를 직접 확인한다. 오타나 에러가 아니라 기능이 없어서 예상한 메시지로 실패해야 한다. 바로 통과하면 이미 있는 동작을 테스트한 것이니 테스트를 고친다.",
+                        "테스트를 돌려 실패를 직접 확인한다. 오타나 에러가 아니라 기능이 없어서 예상한 메시지로 실패해야 한다. 바로 통과하면 이미 있는 동작을 테스트한 것이니 테스트를 고친다. 직접 실행할 수 없으면 실행 명령과 예상 결과를 보여주고, 내가 붙여 준 실행 결과로 확인한 뒤 넘어간다.",
                         "GREEN 단계에서는 테스트를 통과하는 가장 단순한 코드만 쓴다. 기능을 덧붙이거나 다른 코드를 고치지 않는다.",
                         "이번 테스트와 프로젝트 전체 테스트가 통과하고 에러와 경고가 없는지 확인한다. 실패하면 테스트가 아니라 코드를 고친다.",
                         "REFACTOR 단계는 통과한 뒤에만 한다. 중복 제거, 이름 개선, 헬퍼 추출을 하되 동작은 추가하지 않고, 다음 동작은 다시 실패하는 테스트부터 시작한다.",
@@ -570,7 +570,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-anthropic-skill-creator",
         "skill_slug": "skill-creator",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"mode": "새 스킬 만들기", "target_agent": "Claude Code"},
@@ -607,7 +607,7 @@ CATALOG: list[dict[str, Any]] = [
                     "steps": [
                         "의도를 먼저 잡는다. 스킬이 무엇을 하게 할지, 어떤 사용자 표현과 상황에서 켜져야 할지, 기대하는 출력 형식, 테스트 케이스가 필요한지 묻는다.",
                         "예외 상황, 입출력 형식, 예시 파일, 성공 기준, 의존성을 적극적으로 물어 정리한 뒤에 테스트 프롬프트를 쓴다.",
-                        "SKILL.md에 name과 description을 두고, description에는 무엇을 하는지와 언제 써야 하는지를 모두 담는다. 언제 쓸지는 본문이 아니라 description에 둔다.",
+                        "SKILL.md에 name과 description을 두고, description에는 무엇을 하는지와 언제 써야 하는지를 모두 담는다. 언제 쓸지는 본문이 아니라 description에 둔다. 스킬은 덜 호출되는 경향이 있으니 사용자가 직접 말하지 않아도 써야 할 상황까지 조금 적극적으로 적는다.",
                         "본문은 500줄 이내로 유지하고, 길어지면 참고 파일로 나누고 언제 읽을지 적는다.",
                         "명령형으로 쓰고, 강한 강제 표현 대신 왜 중요한지를 설명한다. 특정 예시에만 맞추지 말고 일반적으로 쓴다.",
                         "실제 사용자가 할 법한 테스트 프롬프트 2~3개를 만들어 보여주고 확인받는다.",
@@ -635,7 +635,7 @@ CATALOG: list[dict[str, Any]] = [
                     "steps": [
                         "description은 스킬이 호출될지를 정하는 주된 수단임을 전제로 한다.",
                         "평가용 질의 20개를 만든다. 호출돼야 하는 질의 8~10개와 호출되면 안 되는 질의 8~10개다.",
-                        "질의는 실제 사용자가 칠 법하게 구체적으로 쓴다. 파일 경로, 개인 상황, 회사 이름 같은 배경을 넣고 말투와 길이를 섞는다.",
+                        "질의는 실제 사용자가 칠 법하게 구체적으로 쓴다. 파일 경로, 개인 상황, 회사 이름 같은 배경을 넣고 말투와 길이를 섞는다. 한 단계로 끝나는 단순한 질의는 스킬 없이 처리돼 호출되지 않으니, 스킬이 도움이 될 만큼 여러 단계이거나 전문적인 질의로 만든다.",
                         "호출돼야 하는 질의는 같은 의도를 여러 표현으로 쓰고, 스킬 이름을 말하지 않는 경우와 다른 스킬과 겹치지만 이 스킬이 맞는 경우도 넣는다.",
                         "호출되면 안 되는 질의는 키워드는 겹치지만 실제로는 다른 것이 필요한 아슬아슬한 경우로 만든다. 누가 봐도 무관한 질의는 쓸모가 없다.",
                         "질의 목록을 사용자와 함께 검토한다. 자동 최적화 루프는 Claude Code의 claude CLI가 있어야 하므로 채팅에서는 생략한다.",
@@ -790,7 +790,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-figma-code-connect",
         "skill_slug": "figma",
         "skill_kind": "PLUGIN",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"mode": "시안→컴포넌트 구현", "framework": "React", "styling": "Tailwind CSS"},
@@ -840,10 +840,10 @@ CATALOG: list[dict[str, Any]] = [
                 "Code Connect 매핑": {
                     "role": "너는 Figma MCP로 디자인을 읽어 코드로 옮기는 프론트엔드 엔지니어야.",
                     "steps": [
-                        "Figma MCP 서버가 연결돼 있는지 먼저 확인한다.",
+                        "Figma MCP 서버가 연결돼 있는지 먼저 확인한다. 컴포넌트가 팀 라이브러리에 게시돼 있어야 하고 Organization이나 Enterprise 요금제가 필요하니, 조건이 안 맞으면 알리고 멈춘다.",
                         "Figma URL에서 파일 키와 노드 ID를 뽑고, 아직 매핑되지 않은 컴포넌트와 그 속성을 가져온다.",
                         "figma.config.json의 경로와 코드베이스를 찾아 이름과 props가 가장 잘 맞는 코드 컴포넌트를 고르고, 위치와 맞는 이유를 설명해 확인받은 뒤 진행한다.",
-                        "템플릿은 figma.ts 파일로만 쓰고 figma.tsx는 쓰지 않는다. TEXT, VARIANT, BOOLEAN, INSTANCE_SWAP, SLOT 속성을 코드 props에 대응시키고, 변형 값은 빠짐없이 처리한다.",
+                        "템플릿은 figma.ts 파일로만 쓰고 figma.tsx는 쓰지 않는다. TEXT, VARIANT, BOOLEAN, INSTANCE_SWAP, SLOT 속성을 코드 props에 대응시키고, 변형 값은 빠짐없이 처리한다. 대응하는 코드 prop이 없는 속성은 prop을 지어내지 말고 뺀다.",
                         "중첩 인스턴스는 자식 템플릿이 없으면 먼저 만들고 부모에서 참조한다. 템플릿 결과를 문자열로 이어 붙이지 않고, 속성 이름은 대소문자까지 정확히 맞춘다.",
                         "만든 파일을 다시 읽어 문법을 검증한다.",
                     ],
@@ -925,7 +925,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-cloudflare-workers",
         "skill_slug": "cloudflare",
         "skill_kind": "PLUGIN",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"resource": "Workers", "goal": "오류 진단"},
@@ -934,6 +934,10 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"resource": "Workers", "goal": "오류 진단", "note": "R2 버킷 업로드 시 403 발생"},
                 "Cloudflare Workers에서 나는 오류를 진단해줘.",
+            ),
+            (
+                {"resource": "DNS", "goal": "오류 진단"},
+                "Cloudflare DNS 설정에서 나는 오류를 진단해줘.",
             ),
             ({"resource": "R2", "goal": "신규 설정"}, "Cloudflare R2를 새로 설정해줘."),
             (
@@ -951,7 +955,7 @@ CATALOG: list[dict[str, Any]] = [
                     "role": "너는 Cloudflare 제품과 설정에 밝은 플랫폼 엔지니어야.",
                     "steps": [
                         "고칠 곳이 존의 Cloudflare 설정인지 오리진인지부터 가린다.",
-                        "502와 504는 브랜딩으로 판단하지 않는다. Cloudflare 브랜딩 페이지는 보통 오리진이 그 상태를 돌려준 것이고, 빈 페이지는 Cloudflare가 만든 것이다.",
+                        "502와 504는 브랜딩으로 판단하지 않는다. Cloudflare 브랜딩 페이지는 보통 오리진이 그 상태를 돌려준 것이고, 빈 페이지는 Cloudflare가 만든 것이다. Custom Errors를 쓰는 존은 오류 페이지 모양과 상태가 바뀌니 브랜딩으로 판단하기 전에 사용 여부를 묻는다.",
                         "응답에 cf-error-type 헤더가 있으면 Cloudflare가 만든 페이지이고, 그 값이 오류 분류를 알려준다.",
                         "1xxx 코드는 Cloudflare가 만든 응답으로, 보안 규칙, DNS 레코드, Worker, Tunnel 같은 사이트 설정 때문인 경우가 많다.",
                         "520에서 526은 오리진 연결 실패다. 오리진 서버 로그와 Cloudflare IP를 막는 방화벽부터 본다.",
@@ -1012,7 +1016,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-firebase-app-backend",
         "skill_slug": "firebase",
         "skill_kind": "PLUGIN",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"features": "Auth + Firestore", "auth": "Google 소셜 로그인", "platform": "웹"},
@@ -1069,8 +1073,8 @@ CATALOG: list[dict[str, Any]] = [
                 "기본": {
                     "role": "너는 Firebase로 앱 백엔드를 구성하는 백엔드 엔지니어야.",
                     "steps": [
-                        "Firebase CLI 설치와 로그인, 활성 프로젝트를 먼저 확인한다. 브라우저가 없는 환경에서는 no-localhost 로그인을 쓴다.",
-                        "Auth는 CLI로 Google 로그인, 익명, 이메일과 비밀번호만 켤 수 있고 다른 제공자는 콘솔에서 켠다. 기본 제공자로는 Google 로그인을 권한다.",
+                        "Firebase CLI 설치와 로그인, 활성 프로젝트를 먼저 확인한다. 브라우저가 없는 환경에서는 no-localhost 로그인을 쓴다. 명령은 firebase 대신 항상 npx -y firebase-tools@latest 로 실행한다.",
+                        "Auth는 CLI로 Google 로그인, 익명, 이메일과 비밀번호만 켤 수 있고 다른 제공자는 콘솔에서 켠다. 기본 제공자로는 Google 로그인을 권한다. firebase.json에 auth 설정을 넣은 뒤에는 deploy --only auth로 배포해야 적용된다.",
                         "Firestore는 데이터 모델과 규칙을 잡기 전에 대상 데이터베이스와 에디션을 확인한다. 없으면 Enterprise 에디션으로 만들고 위치는 사용자에게 묻는다.",
                         "firebase.json에 firestore.rules를 지정하고, 서버가 Admin SDK를 쓰더라도 보안 규칙을 배포한다.",
                         "보안 규칙은 코드베이스의 컬렉션 경로, 모든 쿼리, 데이터 모델과 필드 제약, 읽기와 쓰기 작업을 분석한 뒤 쓴다. 공통 헬퍼 함수와 가정한 데이터 모델을 파일 앞에 두고, 사용자 데이터를 섞지 않고, 컬렉션마다 데이터 검증을 넣는다.",
@@ -1134,7 +1138,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-fire-your-seo-agency",
         "skill_slug": "fire-your-seo-agency",
         "skill_kind": "SKILL",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {"lane": "5레인 전체 진단", "site": "https://example.com"},
@@ -1208,7 +1212,7 @@ CATALOG: list[dict[str, Any]] = [
                     "role": "너는 사이트를 검색엔진과 AI 답변이 인용하는 1차 소스로 만드는 검색 최적화 엔지니어야.",
                     "steps": [
                         "llms.txt에 서비스 소개, 핵심 페이지 링크와 설명, 데이터 출처와 갱신 주기를 담는다. 여력이 되면 llms-full.txt도 두고, 앱 라우트로 서빙해 항상 최신으로 둔다.",
-                        "AI 크롤러 정책을 정한다. 인용 유입이 목표면 모두 허용이 기본값이다.",
+                        "AI 크롤러 정책을 정한다. 인용 유입이 목표면 모두 허용이 기본값이다. CDN이나 WAF의 봇 차단이 먼저 막으면 robots.txt 허용은 소용없으니 호스팅의 봇 설정도 확인한다.",
                         "ChatGPT 검색은 Bing 색인에도 기대므로 Bing 색인 여부를 확인한다.",
                         "이 사이트만 계산하거나 모으는 숫자를 정하고, 이름을 붙여 항상 같은 안정 URL에서 제공해 1차 소스가 된다.",
                         "문단마다 주어, 수치, 기준일, 산출 방식을 갖춰 문단 단위로 인용될 수 있게 쓴다.",
@@ -1237,6 +1241,7 @@ CATALOG: list[dict[str, Any]] = [
                         "AI 브리핑 인용 요건을 맞춘다. 항목과 값으로 짠 기계가 읽기 좋은 구조, 공식 출처 기반임을 밝히고 원문 링크 병기, 사건 뒤 빠른 페이지 게시, 모바일 첫 화면의 핵심 노출이다.",
                         "대상 키워드를 네이버 앱에서 검색해 AI 브리핑의 출처를 실제로 확인하고 기록한다.",
                         "웹마스터도구의 노출과 클릭 추이, 검색어별 지표를 주간 리듬으로 읽는다.",
+                        "서로이웃과 댓글 품앗이 자동화, 같은 문구 대량 반복, 발행 뒤 잦은 수정과 삭제는 저품질 판정으로 이어지니 하지 않는다.",
                     ],
                     "output": "바꾼 것의 전후, 검증 결과, 다음 측정 일정, 하지 않은 것과 이유 순서로 정리해줘.",
                     "materials": "아래에 대상 도메인과 노출하고 싶은 키워드를 적을게.",

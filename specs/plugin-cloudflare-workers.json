@@ -1,6 +1,6 @@
 {
   "skillId": "plugin-cloudflare-workers",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "Cloudflare Workers·R2 운영 프롬프트",
   "description": "Cloudflare Workers·KV·R2·DNS·Pages 상태를 조회해 설정·권한 오류를 진단하고 Wrangler 설정을 안전하게 반영하는 맞춤 프롬프트를 생성합니다.",
   "skillSlug": "cloudflare",
@@ -76,6 +76,10 @@
       "output": "Cloudflare Workers에서 나는 오류를 진단해줘.\n조건:\n- 대상 리소스: Workers\n- 추가 조건: R2 버킷 업로드 시 403 발생"
     },
     {
+      "input": "resource=DNS | goal=오류 진단",
+      "output": "Cloudflare DNS 설정에서 나는 오류를 진단해줘.\n조건:\n- 대상 리소스: DNS"
+    },
+    {
       "input": "resource=R2 | goal=신규 설정",
       "output": "Cloudflare R2를 새로 설정해줘.\n조건:\n- 대상 리소스: R2"
     },
@@ -100,7 +104,7 @@
         "role": "너는 Cloudflare 제품과 설정에 밝은 플랫폼 엔지니어야.",
         "steps": [
           "고칠 곳이 존의 Cloudflare 설정인지 오리진인지부터 가린다.",
-          "502와 504는 브랜딩으로 판단하지 않는다. Cloudflare 브랜딩 페이지는 보통 오리진이 그 상태를 돌려준 것이고, 빈 페이지는 Cloudflare가 만든 것이다.",
+          "502와 504는 브랜딩으로 판단하지 않는다. Cloudflare 브랜딩 페이지는 보통 오리진이 그 상태를 돌려준 것이고, 빈 페이지는 Cloudflare가 만든 것이다. Custom Errors를 쓰는 존은 오류 페이지 모양과 상태가 바뀌니 브랜딩으로 판단하기 전에 사용 여부를 묻는다.",
           "응답에 cf-error-type 헤더가 있으면 Cloudflare가 만든 페이지이고, 그 값이 오류 분류를 알려준다.",
           "1xxx 코드는 Cloudflare가 만든 응답으로, 보안 규칙, DNS 레코드, Worker, Tunnel 같은 사이트 설정 때문인 경우가 많다.",
           "520에서 526은 오리진 연결 실패다. 오리진 서버 로그와 Cloudflare IP를 막는 방화벽부터 본다.",
