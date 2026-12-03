@@ -119,11 +119,14 @@ jobs:
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:18104/health >/dev/null; then
               echo "healthy: ${IMAGE_TAG}"
-              # 이전 이미지는 GHCR 에서 다시 pull 할 수 있다. 정리 실패는 배포 실패가 아니다.
+              # 현재·직전 태그만 남긴다(직전은 수동 롤백용). 정리 실패는 배포 실패가 아니다.
               for image in $(docker images ghcr.io/dobbymin/alkok-ai --filter dangling=false --format '{{.Repository}}:{{.Tag}}' </dev/null); do
-                [ "$image" = "ghcr.io/dobbymin/alkok-ai:${IMAGE_TAG}" ] || docker rmi "$image" </dev/null || true
+                [ "$image" = "ghcr.io/dobbymin/alkok-ai:${IMAGE_TAG}" ] && continue
+                [ -n "$previous_tag" ] && [ "$image" = "ghcr.io/dobbymin/alkok-ai:${previous_tag}" ] && continue
+                docker rmi "$image" </dev/null || true
               done
               docker image prune -f </dev/null || true
+              docker builder prune -f </dev/null || true
               # 스펙 version 이 바뀌면 프리셋 캐시가 비므로 다시 채운다. 실패해도 배포는 성공이다.
               # shortcut: 앱의 35 RPM 한도와 별개 프로세스라 배포 직후 몇 분간 합산 RPM 이 오를 수 있다. 429 가 보이면 --interval 을 늘린다.
               docker exec -d alkok-ai python -m scripts.prewarm_cache </dev/null || true
