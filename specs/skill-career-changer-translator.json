@@ -1,6 +1,6 @@
 {
   "skillId": "skill-career-changer-translator",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "title": "직무 전환 역량 번역 프롬프트",
   "description": "기존 경력을 목표 직무의 언어로 재서술하고 전이 역량·공백·전환 스토리를 정리하는 프롬프트를 생성합니다.",
   "skillSlug": "career-changer-translator",
@@ -92,6 +92,14 @@
     {
       "input": "role=영업관리 | change=산업 전환 | output=전환 사유 답변",
       "output": "영업관리 직무는 유지하면서 다른 산업으로 옮기는 이유를 답하는 면접 답변을 준비해줘.\n조건:\n- 지원 직무: 영업관리\n- 전환 유형: 산업 전환"
+    },
+    {
+      "input": "role=인사 담당 | change=직무 전환 | output=전환 사유 답변",
+      "output": "인사 담당 직무로 전환할 수 있게 전환 사유 답변을 준비해줘.\n조건:\n- 지원 직무: 인사 담당\n- 전환 유형: 직무 전환"
+    },
+    {
+      "input": "role=물류관리 | change=직무 전환 | output=전이 역량·용어 번역",
+      "output": "물류관리 직무로 전환할 수 있게 내 경력을 전이 역량과 용어로 번역해줘.\n조건:\n- 지원 직무: 물류관리\n- 전환 유형: 직무 전환"
     },
     {
       "input": "role=마케팅 | change=직무·산업 모두 전환 | output=전이 역량·용어 번역",
