@@ -54,7 +54,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-jobstack",
         "skill_slug": "jobstack",
         "skill_kind": "PLUGIN",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "brief_shots": [
             (
                 {
@@ -91,7 +91,17 @@ CATALOG: list[dict[str, Any]] = [
                     "stage": "전략 수립",
                     "employer": "외국계",
                 },
-                "마케팅 미들 기준으로 외국계 기업에 들어가기 위한 취업 전략을 세워줘.",
+                "마케팅 미들 기준으로 외국계 기업에 합격하기 위한 지원 전략을 세워줘.",
+            ),
+            (
+                # 같은 직무·일반 기업 조합에서 '마케팅 전략'으로 오해하지 않게 한다(#108).
+                {
+                    "role": "마케팅",
+                    "level": "신입/인턴",
+                    "stage": "전략 수립",
+                    "employer": "일반 기업",
+                },
+                "마케팅 신입으로 일반 기업에 합격하기 위한 지원 전략을 세워줘.",
             ),
             (
                 {

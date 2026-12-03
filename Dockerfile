@@ -13,6 +13,8 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY app ./app
 COPY specs ./specs
+# 배포 직후 프리셋 캐시 선적재(prewarm_cache)를 컨테이너 안에서 돌린다.
+COPY scripts ./scripts
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PORT=8000 \

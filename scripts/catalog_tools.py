@@ -686,7 +686,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "plugin-skills-cli",
         "skill_slug": "skills",
         "skill_kind": "PLUGIN",
-        "version": BRIEF_VERSION,
+        "version": "1.5.2",
         "brief_shots": [
             (
                 {"target_agent": "Claude Code", "action": "새 스킬 탐색·설치"},
@@ -707,6 +707,11 @@ CATALOG: list[dict[str, Any]] = [
             (
                 {"target_agent": "Codex", "action": "프로젝트 vs 전역 설치 정리"},
                 "Codex에 설치된 스킬을 프로젝트 설치와 전역 설치로 나눠 정리하는 방법을 알려줘.",
+            ),
+            (
+                # 작업마다 에이전트가 하나뿐이면 그 에이전트 이름을 베낀다(#108).
+                {"target_agent": "Claude Code", "action": "프로젝트 vs 전역 설치 정리"},
+                "Claude Code에 설치된 스킬을 프로젝트 설치와 전역 설치로 나눠 정리하는 방법을 알려줘.",
             ),
             (
                 {"target_agent": "Cursor", "action": "스킬 삭제·정리"},

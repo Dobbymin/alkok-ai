@@ -124,6 +124,9 @@ jobs:
                 [ "$image" = "ghcr.io/dobbymin/alkok-ai:${IMAGE_TAG}" ] || docker rmi "$image" </dev/null || true
               done
               docker image prune -f </dev/null || true
+              # 스펙 version 이 바뀌면 프리셋 캐시가 비므로 다시 채운다. 실패해도 배포는 성공이다.
+              # shortcut: 앱의 35 RPM 한도와 별개 프로세스라 배포 직후 몇 분간 합산 RPM 이 오를 수 있다. 429 가 보이면 --interval 을 늘린다.
+              docker exec -d alkok-ai python -m scripts.prewarm_cache </dev/null || true
               exit 0
             fi
             sleep 2
