@@ -86,6 +86,9 @@ EXPECTED_SLUGS = {
     "skill-marketingskills-analytics",
     "mcp-stape-google-analytics",
     "mcp-google-analytics-official",
+    # 사용자 플러그인 (#146)
+    "plugin-github-convention",
+    "plugin-dev-principles",
 }
 
 
