@@ -117,3 +117,9 @@ def test_middle_dot_keeps_one_syllable_terms() -> None:
         "개인정보 보호법의 신·구조문대비표와 배포·마이그레이션을 정리해줘.\n조건:", normalized
     )
     assert body.startswith("개인정보 보호법의 신·구조문대비표와 배포 및 마이그레이션을 정리해줘.")
+
+
+def test_compiled_few_shots_have_no_trailing_newline() -> None:
+    for spec in SpecRegistry.load().all():
+        for shot in spec.few_shots:
+            assert not shot.output.endswith("\n"), spec.skill_id

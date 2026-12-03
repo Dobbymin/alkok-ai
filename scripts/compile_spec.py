@@ -76,7 +76,7 @@ def build_example_output(
         if f["key"] in inputs and f["key"] != skip
     )
     request = request or f"{entry['task']} — 아래 조건에 맞춰 진행해줘."
-    return f"{request}\n조건:\n{conditions}"
+    return f"{request}\n조건:\n{conditions}" if conditions else f"{request}\n조건:"
 
 
 def build_spec(entry: dict[str, Any]) -> dict[str, Any]:
