@@ -1442,7 +1442,7 @@ CATALOG: list[dict[str, Any]] = [
         "slug": "skill-salary-negotiation-prep",
         "skill_slug": "salary-negotiation-prep",
         "skill_kind": "SKILL",
-        "version": "1.6.1",
+        "version": "1.6.2",
         "brief_shots": [
             (
                 {
@@ -1474,12 +1474,21 @@ CATALOG: list[dict[str, Any]] = [
             ),
             (
                 {
-                    "role": "백엔드",
+                    "role": "데이터 분석",
                     "level": "신입/인턴",
                     "situation": "희망 연봉 질문 대응",
                     "channel": "통화·대면",
                 },
-                "백엔드 신입 기준으로 희망 연봉 질문에 답할 말을 준비해줘.",
+                "데이터 분석 신입 기준으로 희망 연봉 질문에 답할 말을 준비해줘.",
+            ),
+            (
+                {
+                    "role": "디자인",
+                    "level": "시니어(8년+)",
+                    "situation": "희망 연봉 질문 대응",
+                    "channel": "메일",
+                },
+                "디자인 시니어 기준으로 희망 연봉 질문에 답할 말을 준비해줘.",
             ),
             (
                 {
