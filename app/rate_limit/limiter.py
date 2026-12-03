@@ -27,6 +27,7 @@ class RateLimitedError(Exception):
 
 def extract_client_ip(headers: Mapping[str, str], fallback: str | None) -> str:
     """Nginx 가 설정한 X-Real-IP 우선, 없으면 소켓 주소."""
+    # X-Real-IP 신뢰는 uvicorn 포트가 127.0.0.1 에만 바인딩(Nginx 경유 전용)된다는 전제다.
     real_ip = headers.get("x-real-ip", "").strip()
     return real_ip or fallback or "unknown"
 
