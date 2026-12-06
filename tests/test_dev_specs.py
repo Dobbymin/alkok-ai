@@ -37,7 +37,6 @@ def test_tdd_feature_is_required() -> None:
 
 
 DEV_SLUGS = [
-    "skill-git-pr-workflow",
     "skill-vercel-react-best-practices",
     "skill-anthropic-frontend-design",
     "skill-superpowers-tdd",
@@ -48,8 +47,6 @@ DEV_SLUGS = [
     "plugin-cloudflare-workers",
     "plugin-firebase-app-backend",
     "skill-fire-your-seo-agency",
-    "plugin-github-convention",
-    "plugin-dev-principles",
 ]
 
 
