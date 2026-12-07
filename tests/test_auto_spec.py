@@ -344,7 +344,7 @@ async def test_aclose_cancels_inflight_fetch(registry: SpecRegistry) -> None:
     resolver = gated_resolver(registry, asyncio.Event())  # 응답이 오지 않는 조회
     waiter = asyncio.create_task(resolver.resolve("skill-new"))
     await asyncio.sleep(0.01)
-    task = resolver._inflight["skill-new"]
+    task = resolver._inflight["skill:skill-new"]
     await resolver.aclose()
     assert task.cancelled()
     assert resolver._inflight == {}
