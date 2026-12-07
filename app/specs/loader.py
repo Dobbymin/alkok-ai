@@ -30,7 +30,7 @@ class ModelConfig(_CamelModel):
 class FieldSpec(_CamelModel):
     key: str
     label: str
-    type: Literal["select", "text"]
+    type: Literal["select", "text", "textarea"]
     required: bool = False
     default: str | None = None
     options: list[str] | None = None
@@ -83,7 +83,7 @@ class SkillSpec(_CamelModel):
     title: str
     description: str
     skill_slug: str
-    skill_kind: Literal["SKILL", "PLUGIN", "MCP"]
+    skill_kind: Literal["SKILL", "PLUGIN", "MCP", "GUIDE"]
     tool_name: str | None = None  # MCP 호출 문구의 도구명. 없으면 title
     model: ModelConfig = Field(default_factory=ModelConfig)
     fields: list[FieldSpec]
@@ -132,7 +132,8 @@ class SkillSpec(_CamelModel):
 
         normalized: dict[str, str] = {}
         for field in self.fields:
-            value = _clean(raw.get(field.key))
+            raw_value = raw.get(field.key)
+            value = _clean_multiline(raw_value) if field.type == "textarea" else _clean(raw_value)
             if not value and field.default is not None:
                 value = field.default
             if not value:
@@ -177,7 +178,9 @@ class SkillSpec(_CamelModel):
         # brief 스펙의 작업(keyField)은 요청 문장에 담기므로 조건 목록에서 뺀다.
         skip = self.brief.key_field if self.brief else None
         lines = [
-            f"- {field.label}: {normalized[field.key]}"
+            f"- {field.label}:\n{normalized[field.key]}"
+            if "\n" in normalized[field.key]
+            else f"- {field.label}: {normalized[field.key]}"
             for field in self.fields
             if field.key in normalized and field.key not in (AGENT_KEY, skip)
         ]
@@ -237,6 +240,16 @@ def _clean(value: Any) -> str:
     if not isinstance(value, str):
         raise InvalidInputError("입력 값은 문자열이어야 합니다.")
     return _WHITESPACE.sub(" ", value).strip()
+
+
+def _clean_multiline(value: Any) -> str:
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise InvalidInputError("입력 값은 문자열이어야 합니다.")
+    lines = [line.rstrip() for line in value.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    text = "\n".join(lines).strip()
+    return re.sub(r"\n{3,}", "\n\n", text)
 
 
 class SpecRegistry:

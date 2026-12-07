@@ -94,12 +94,13 @@ def registry() -> SpecRegistry:
 
 
 def all_specs(registry: SpecRegistry) -> list[SkillSpec]:
-    return registry.all()
+    return [s for s in registry.all() if s.skill_kind != "GUIDE"]
 
 
 def test_exactly_the_expected_specs_load(registry: SpecRegistry) -> None:
-    assert {s.skill_id for s in all_specs(registry)} == EXPECTED_SLUGS
-    assert len(registry) == len(EXPECTED_SLUGS)
+    specs = all_specs(registry)
+    assert {s.skill_id for s in specs} == EXPECTED_SLUGS
+    assert len(specs) == len(EXPECTED_SLUGS)
 
 
 def test_checked_in_specs_match_catalog() -> None:
