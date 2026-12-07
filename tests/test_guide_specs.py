@@ -71,9 +71,7 @@ def _make_guide_client(
         httpx.AsyncClient(transport=httpx.MockTransport(nim_handler)), "http://nim/v1", "k"
     )
     registry = SpecRegistry.load(DEFAULT_SPECS_DIR)
-    return TestClient(
-        create_app(settings, registry, SqliteStore(settings.sqlite_db_path), nim)
-    )
+    return TestClient(create_app(settings, registry, SqliteStore(settings.sqlite_db_path), nim))
 
 
 @pytest.mark.parametrize("slug", CURATED_GUIDE_SLUGS)
@@ -88,9 +86,7 @@ def test_curated_guide_specs_are_valid(slug: str) -> None:
     assert all(not shot.output.endswith("\n") for shot in spec.few_shots)
 
 
-def test_guide_spec_curated_and_skill_isolation(
-    tmp_path: Path, alkok_be: AlkokBeStub
-) -> None:
+def test_guide_spec_curated_and_skill_isolation(tmp_path: Path, alkok_be: AlkokBeStub) -> None:
     client = _make_guide_client(tmp_path, [])
     res = client.get("/v1/guides/guide-weekly-report-automation/spec")
     assert res.status_code == 200
@@ -105,9 +101,7 @@ def test_guide_spec_curated_and_skill_isolation(
     assert alkok_be.calls == []
 
 
-def test_guide_auto_spec_from_variables_and_fallback(
-    tmp_path: Path, alkok_be: AlkokBeStub
-) -> None:
+def test_guide_auto_spec_from_variables_and_fallback(tmp_path: Path, alkok_be: AlkokBeStub) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/guide-sample-with-vars"):
             return httpx.Response(200, json={"data": GUIDE_META_WITH_VARS})
