@@ -85,6 +85,11 @@ EXPECTED_SLUGS = {
     "skill-marketingskills-analytics",
     "mcp-stape-google-analytics",
     "mcp-google-analytics-official",
+    # 법률·계약
+    "mcp-korean-law",
+    "skill-legalize-kr",
+    "plugin-legal-kr",
+    "skill-korean-privacy-terms",
 }
 
 
