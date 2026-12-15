@@ -568,7 +568,9 @@ def test_legacy_nim_settings_remain_compatible() -> None:
 
 def test_separate_fallback_provider_needs_key_and_ignores_spec_model() -> None:
     url = "https://generativelanguage.googleapis.com/v1beta/openai"
-    no_key = Settings(_env_file=None, nvidia_api_key="nv", llm_fallback_base_url=url)
+    no_key = Settings(
+        _env_file=None, ip_hash_salt="s", nvidia_api_key="nv", llm_fallback_base_url=url
+    )
     assert no_key.llm_endpoints()[1].api_key == "nv"
     assert "googleapis" not in no_key.llm_endpoints()[1].base_url
 
