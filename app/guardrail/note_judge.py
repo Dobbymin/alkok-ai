@@ -2,7 +2,7 @@
 
 from contextlib import aclosing
 
-from app.nim.client import NimClient
+from app.llm.client import LlmClient, LlmEndpoint
 from app.specs.loader import SkillSpec
 
 JUDGE_MAX_TOKENS = 3
@@ -22,14 +22,16 @@ def _judge_prompt(spec: SkillSpec) -> str:
     )
 
 
-async def is_note_relevant(nim: NimClient, spec: SkillSpec, models: list[str], note: str) -> bool:
+async def is_note_relevant(
+    llm: LlmClient, spec: SkillSpec, endpoints: list[LlmEndpoint], note: str
+) -> bool:
     """YES 로 시작하지 않으면 거부한다. 업스트림 실패는 UpstreamUnavailableError."""
     note = note.replace("<", "").replace(">", "")
     messages = [
         {"role": "system", "content": _judge_prompt(spec)},
         {"role": "user", "content": f"<note>{note}</note>"},
     ]
-    stream = nim.stream_with_fallback(models, messages, 0, JUDGE_MAX_TOKENS)
+    stream = llm.stream_with_fallback(endpoints, messages, 0, JUDGE_MAX_TOKENS)
     async with aclosing(stream):
         answer = "".join([delta async for _, delta in stream])
     return answer.strip().upper().startswith("YES")

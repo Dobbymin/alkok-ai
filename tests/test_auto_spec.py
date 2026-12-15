@@ -11,8 +11,8 @@ from fastapi.testclient import TestClient
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
 from app.guardrail.note_judge import JUDGE_MAX_TOKENS
+from app.llm.client import LlmClient
 from app.main import create_app
-from app.nim.client import NimClient
 from app.specs.auto import (
     OUT_OF_SCOPE,
     SkillMetaUnavailableError,
@@ -62,10 +62,8 @@ def make_client(tmp_path: Path, registry: SpecRegistry, seen: list[Any]) -> Test
         sqlite_db_path=str(tmp_path / "t.db"),
         _env_file=None,  # type: ignore[call-arg]
     )
-    nim = NimClient(
-        httpx.AsyncClient(transport=httpx.MockTransport(nim_handler)), "http://nim/v1", "k"
-    )
-    return TestClient(create_app(settings, registry, SqliteStore(settings.sqlite_db_path), nim))
+    llm = LlmClient(httpx.AsyncClient(transport=httpx.MockTransport(nim_handler)))
+    return TestClient(create_app(settings, registry, SqliteStore(settings.sqlite_db_path), llm))
 
 
 def test_unregistered_slug_spec_from_alkok_be(client: TestClient, alkok_be: AlkokBeStub) -> None:

@@ -5,7 +5,7 @@ import pytest
 
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
-from app.nim.client import NimClient
+from app.llm.client import LlmClient
 from app.specs.loader import SpecRegistry
 from scripts import prewarm_cache
 
@@ -22,10 +22,10 @@ async def test_prewarm_skips_truncated_output(
     body = f"data: {json.dumps({'choices': [choice]})}\n\n".encode()
     transport = httpx.MockTransport(lambda req: httpx.Response(200, content=body))
     http = httpx.AsyncClient(transport=transport)
-    nim = NimClient(http, "http://nim.test/v1", "k")
+    llm = LlmClient(http)
     monkeypatch.setattr(prewarm_cache, "load_settings", lambda: settings)
     monkeypatch.setattr(prewarm_cache, "load_specs", lambda: registry)
-    monkeypatch.setattr(prewarm_cache, "make_client", lambda _: (http, nim))
+    monkeypatch.setattr(prewarm_cache, "make_client", lambda _: (http, llm))
 
     assert await prewarm_cache.run(None, 0) == 1 - cached
 

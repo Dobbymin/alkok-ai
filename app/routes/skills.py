@@ -15,7 +15,7 @@ from app.cache.sqlite_store import CACHE_TTL_SECONDS, SqliteStore
 from app.guardrail.note_judge import is_note_relevant
 from app.guardrail.output_tail import trim_output
 from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
-from app.nim.client import NimClient, UpstreamUnavailableError
+from app.llm.client import LlmClient, UpstreamUnavailableError
 from app.rate_limit.limiter import RateLimitedError, RateLimiter, extract_client_ip, hash_ip
 from app.specs.auto import SkillMetaUnavailableError, SpecKind, SpecResolver
 from app.specs.loader import AGENT_KEY, InvalidInputError, SkillSpec, SpecRegistry
@@ -99,7 +99,7 @@ async def _handle_generate_prompt(
     state = request.app.state
     store: SqliteStore = state.store
     limiter: RateLimiter = state.limiter
-    nim: NimClient = state.nim
+    llm: LlmClient = state.llm
     rejected_message = GUIDE_REJECTED_MESSAGE if kind == "guide" else REJECTED_MESSAGE
 
     spec = await _resolve(request, slug, kind)
@@ -160,10 +160,7 @@ async def _handle_generate_prompt(
         )
 
     settings = state.settings
-    models = [
-        spec.model.primary or settings.nim_primary_model,
-        spec.model.fallback or settings.nim_fallback_model,
-    ]
+    endpoints = settings.llm_endpoints(spec.model.primary, spec.model.fallback)
     messages = spec.build_messages(normalized)
     prefix = spec.invocation_prefix(normalized)
 
@@ -176,11 +173,11 @@ async def _handle_generate_prompt(
         guard = PrefixGuardrail()
         passed = False
         parts: list[str] = []
-        used_model = models[0]
+        used_model = endpoints[0].model
         finish_reasons: list[str] = []
         try:
             async with limiter.upstream_slot():
-                # shortcut: 판정 호출은 GLOBAL_RPM 에 안 센다. NIM 429 가 늘면 더 차감한다.
+                # shortcut: 판정 호출은 GLOBAL_RPM 에 안 센다. 429 가 늘면 더 차감한다.
                 text_fields = [
                     (f.key, f.label, normalized[f.key])
                     for f in spec.fields
@@ -192,14 +189,14 @@ async def _handle_generate_prompt(
                         if len(text_fields) == 1 and text_fields[0][0] == "note"
                         else "\n".join(f"{label}: {value}" for _, label, value in text_fields)
                     )[:600]
-                    if not await is_note_relevant(nim, spec, models, judge_input):
+                    if not await is_note_relevant(llm, spec, endpoints, judge_input):
                         await log("rejected", used_model, elapsed_ms())
                         yield sse_event(
                             "rejected", {"code": "OUT_OF_SCOPE", "message": rejected_message}
                         )
                         return
-                stream = nim.stream_with_fallback(
-                    models,
+                stream = llm.stream_with_fallback(
+                    endpoints,
                     messages,
                     spec.model.temperature,
                     spec.model.max_tokens,

@@ -9,8 +9,8 @@ from fastapi.testclient import TestClient
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
 from app.guardrail.note_judge import JUDGE_MAX_TOKENS
+from app.llm.client import LlmClient
 from app.main import create_app
-from app.nim.client import NimClient
 from app.specs.loader import DEFAULT_SPECS_DIR, SpecRegistry
 from tests.conftest import AlkokBeStub
 
@@ -65,13 +65,11 @@ def _make_guide_client(
     settings = Settings(
         ip_hash_salt="test-salt-1234",
         sqlite_db_path=str(tmp_path / "guides.db"),
-        _env_file=None,  # type: ignore[call-arg]
+        _env_file=None,
     )
-    nim = NimClient(
-        httpx.AsyncClient(transport=httpx.MockTransport(nim_handler)), "http://nim/v1", "k"
-    )
+    llm = LlmClient(httpx.AsyncClient(transport=httpx.MockTransport(nim_handler)))
     registry = SpecRegistry.load(DEFAULT_SPECS_DIR)
-    return TestClient(create_app(settings, registry, SqliteStore(settings.sqlite_db_path), nim))
+    return TestClient(create_app(settings, registry, SqliteStore(settings.sqlite_db_path), llm))
 
 
 @pytest.mark.parametrize("slug", CURATED_GUIDE_SLUGS)

@@ -10,7 +10,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings, get_settings
-from app.nim.client import NimClient
+from app.llm.client import LlmClient
 from app.rate_limit.limiter import RateLimiter
 from app.routes import skills
 from app.specs.auto import SpecResolver
@@ -43,7 +43,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         except asyncio.CancelledError:
             pass
         # 한 단계가 실패해도 나머지 자원은 닫는다.
-        for aclose in (app.state.nim.aclose, app.state.resolver.aclose):
+        for aclose in (app.state.llm.aclose, app.state.resolver.aclose):
             try:
                 await aclose()
             except Exception:
@@ -88,7 +88,7 @@ def create_app(
     settings: Settings | None = None,
     registry: SpecRegistry | None = None,
     store: SqliteStore | None = None,
-    nim: NimClient | None = None,
+    llm: LlmClient | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     # 외부에 그대로 프록시되는 서버라 API 문서 경로는 열지 않는다.
@@ -105,14 +105,10 @@ def create_app(
     )
     app.state.store = store if store is not None else SqliteStore(settings.sqlite_db_path)
     app.state.limiter = RateLimiter()
-    app.state.nim = (
-        nim
-        if nim is not None
-        else NimClient(
-            httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0)),
-            settings.nim_base_url,
-            settings.nvidia_api_key,
-        )
+    app.state.llm = (
+        llm
+        if llm is not None
+        else LlmClient(httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0)))
     )
 
     app.add_middleware(
