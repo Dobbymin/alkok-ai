@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
+from app.llm.client import LlmClient
 from app.main import create_app
-from app.nim.client import NimClient
 from app.specs.loader import SpecRegistry
 
 
@@ -44,7 +44,7 @@ def test_lifespan_purges_periodically_and_closes_resources(
     clock = FakeClock()
     store = SqliteStore(str(tmp_path / "c.db"), clock=clock)
     http = httpx.AsyncClient()
-    app = create_app(settings, registry, store, NimClient(http, "http://nim", "k"))
+    app = create_app(settings, registry, store, LlmClient(http))
 
     store._set("startup", "s", "1", "p", "m", ttl_seconds=10)
     clock.now += 50
@@ -62,12 +62,12 @@ def test_lifespan_purges_periodically_and_closes_resources(
 def test_shutdown_failure_does_not_skip_remaining_cleanup(
     settings: Settings, registry: SpecRegistry, tmp_path: Path
 ) -> None:
-    class BrokenNim(NimClient):
+    class BrokenLlm(LlmClient):
         async def aclose(self) -> None:
             raise RuntimeError("boom")
 
     store = SqliteStore(str(tmp_path / "c.db"))
-    app = create_app(settings, registry, store, BrokenNim(httpx.AsyncClient(), "http://nim", "k"))
+    app = create_app(settings, registry, store, BrokenLlm(httpx.AsyncClient()))
     with TestClient(app):
         pass
 

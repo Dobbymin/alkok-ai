@@ -11,32 +11,32 @@ from app.cache.sqlite_store import CACHE_TTL_SECONDS, SqliteStore
 from app.guardrail.output_tail import trim_output
 from scripts._common import (
     DEFAULT_INTERVAL_SECONDS,
+    endpoints_for,
     generate,
     load_settings,
     load_specs,
     make_client,
-    models_for,
 )
 
 
 async def run(slug: str | None, interval: float) -> int:
     settings = load_settings()
     store = SqliteStore(settings.sqlite_db_path)
-    http, nim = make_client(settings)
+    http, llm = make_client(settings)
     warmed = skipped = failed = 0
     try:
         async with http:
             for spec in load_specs().all():
                 if slug not in (None, spec.skill_id):
                     continue
-                models = models_for(spec, settings)
+                endpoints = endpoints_for(spec, settings)
                 for preset in spec.presets:
                     normalized = spec.normalize_inputs(preset.inputs)
                     key = spec.cache_key(normalized)
                     if await store.get(key) is not None:
                         skipped += 1
                         continue
-                    status, text, model = await generate(nim, spec, models, normalized)
+                    status, text, model = await generate(llm, spec, endpoints, normalized)
                     body = (
                         trim_output(text, allow_empty=spec.brief is not None)
                         if status == "ok"
@@ -66,8 +66,9 @@ def main() -> int:
     parser.add_argument("--require-key", action="store_true")
     parser.add_argument("--interval", type=float, default=DEFAULT_INTERVAL_SECONDS)
     args = parser.parse_args()
-    if not load_settings().nvidia_api_key:
-        print("NVIDIA_API_KEY not set - skipping prewarm", file=sys.stderr)
+    settings = load_settings()
+    if not (settings.llm_primary_api_key or settings.nvidia_api_key):
+        print("LLM_PRIMARY_API_KEY / NVIDIA_API_KEY not set - skipping prewarm", file=sys.stderr)
         return 1 if args.require_key else 0
     return asyncio.run(run(args.slug, args.interval))
 

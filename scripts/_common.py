@@ -6,7 +6,7 @@ import httpx
 from app.config import Settings
 from app.guardrail.note_judge import is_note_relevant
 from app.guardrail.prefix_filter import PrefixGuardrail, Verdict
-from app.nim.client import NimClient, UpstreamUnavailableError
+from app.llm.client import LlmClient, LlmEndpoint, UpstreamUnavailableError
 from app.specs.loader import SkillSpec, SpecRegistry
 
 # NIM 무료 한도(약 40 RPM)보다 낮게 유지: 35 RPM ≈ 1.72초 간격
@@ -22,33 +22,30 @@ def load_specs() -> SpecRegistry:
     return SpecRegistry.load()
 
 
-def models_for(spec: SkillSpec, settings: Settings) -> list[str]:
-    return [
-        spec.model.primary or settings.nim_primary_model,
-        spec.model.fallback or settings.nim_fallback_model,
-    ]
+def endpoints_for(spec: SkillSpec, settings: Settings) -> list[LlmEndpoint]:
+    return settings.llm_endpoints(spec.model.primary, spec.model.fallback)
 
 
-def make_client(settings: Settings) -> tuple[httpx.AsyncClient, NimClient]:
+def make_client(settings: Settings) -> tuple[httpx.AsyncClient, LlmClient]:
     http = httpx.AsyncClient(timeout=httpx.Timeout(60.0, connect=5.0))
-    return http, NimClient(http, settings.nim_base_url, settings.nvidia_api_key)
+    return http, LlmClient(http)
 
 
 async def generate(
-    nim: NimClient, spec: SkillSpec, models: list[str], normalized: dict[str, str]
+    llm: LlmClient, spec: SkillSpec, endpoints: list[LlmEndpoint], normalized: dict[str, str]
 ) -> tuple[str, str, str]:
     """(status, text, model) 반환. status: ok | truncated | rejected | empty | unavailable."""
     guard = PrefixGuardrail()
     parts: list[str] = []
-    used = models[0]
+    used = endpoints[0].model
     finish_reasons: list[str] = []
     try:
         if "note" in normalized and not await is_note_relevant(
-            nim, spec, models, normalized["note"]
+            llm, spec, endpoints, normalized["note"]
         ):
             return "rejected", "", used
-        stream = nim.stream_with_fallback(
-            models,
+        stream = llm.stream_with_fallback(
+            endpoints,
             spec.build_messages(normalized),
             spec.model.temperature,
             spec.model.max_tokens,

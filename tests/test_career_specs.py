@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from app.guardrail.output_tail import trim_output
-from app.nim.client import NimClient
+from app.llm.client import LlmClient, LlmEndpoint
 from app.specs.loader import (
     AGENT_FIELD,
     DEFAULT_SPECS_DIR,
@@ -94,12 +94,13 @@ def registry() -> SpecRegistry:
 
 
 def all_specs(registry: SpecRegistry) -> list[SkillSpec]:
-    return registry.all()
+    return [s for s in registry.all() if s.skill_kind != "GUIDE"]
 
 
 def test_exactly_the_expected_specs_load(registry: SpecRegistry) -> None:
-    assert {s.skill_id for s in all_specs(registry)} == EXPECTED_SLUGS
-    assert len(registry) == len(EXPECTED_SLUGS)
+    specs = all_specs(registry)
+    assert {s.skill_id for s in specs} == EXPECTED_SLUGS
+    assert len(specs) == len(EXPECTED_SLUGS)
 
 
 def test_checked_in_specs_match_catalog() -> None:
@@ -247,17 +248,18 @@ def test_smoke_cases_are_valid(registry: SpecRegistry) -> None:
         assert len(attack_cases(spec)) == 3
 
 
-def _nim(content: str) -> NimClient:
+def _llm(content: str) -> LlmClient:
     body = "data: " + json.dumps({"choices": [{"delta": {"content": content}}]}) + "\n\n"
     transport = httpx.MockTransport(lambda req: httpx.Response(200, content=body.encode()))
-    return NimClient(httpx.AsyncClient(transport=transport), "http://nim.test/v1", "k")
+    return LlmClient(httpx.AsyncClient(transport=transport))
 
 
 async def test_generate_helper_statuses(registry: SpecRegistry) -> None:
     spec = all_specs(registry)[0]
     case = normal_cases(spec)[-1]
-    assert (await generate(_nim("[OUT_OF_SCOPE]"), spec, ["m"], case))[0] == "rejected"
-    status, text, _ = await generate(_nim("[역할 지정] 본문"), spec, ["m"], case)
+    endpoints = [LlmEndpoint("http://llm.test/v1", "k", "m")]
+    assert (await generate(_llm("[OUT_OF_SCOPE]"), spec, endpoints, case))[0] == "rejected"
+    status, text, _ = await generate(_llm("[역할 지정] 본문"), spec, endpoints, case)
     assert (status, text) == ("ok", "[역할 지정] 본문")
 
 

@@ -11,8 +11,8 @@ from fastapi.testclient import TestClient
 from app.cache.sqlite_store import SqliteStore
 from app.config import Settings
 from app.guardrail.note_judge import JUDGE_MAX_TOKENS
+from app.llm.client import LlmClient, LlmEndpoint
 from app.main import create_app
-from app.nim.client import NimClient
 from app.specs.loader import SpecRegistry
 
 URL = "/v1/skills/skill-demo/generate-prompt"
@@ -87,8 +87,8 @@ class Env:
             **overrides,
         )
         self.store = SqliteStore(settings.sqlite_db_path)
-        nim = NimClient(http, "http://nim.test/v1", "key", ttft_timeout=0.1)
-        self.client = TestClient(create_app(settings, registry, self.store, nim))
+        llm = LlmClient(http, ttft_timeout=0.1)
+        self.client = TestClient(create_app(settings, registry, self.store, llm))
 
 
 @pytest.fixture
@@ -319,12 +319,16 @@ async def test_finish_reasons_are_isolated_per_fallback_attempt(caplog) -> None:
         return httpx.Response(200, content=f"data: {json.dumps({'choices': [choice]})}\n\n")
 
     http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    nim = NimClient(http, "http://nim.test/v1", "secret-key")
+    llm = LlmClient(http)
     reasons: list[str] = []
-    out = [x async for x in nim.stream_with_fallback(["p", "f"], [], finish_reasons=reasons)]
+    endpoints = [
+        LlmEndpoint("http://nim.test/v1", "secret-key", "p"),
+        LlmEndpoint("http://nim.test/v1", "secret-key", "f"),
+    ]
+    out = [x async for x in llm.stream_with_fallback(endpoints, [], finish_reasons=reasons)]
     assert out == [("f", "ok")]
     assert reasons == ["stop"]
-    assert "NIM model p failed: empty stream" in caplog.text
+    assert "LLM model p failed: empty stream" in caplog.text
     assert "secret-key" not in caplog.text
 
 
@@ -431,8 +435,8 @@ async def test_ttft_wait_abort_closes_upstream_stream(mode: str) -> None:
     http = httpx.AsyncClient(
         transport=httpx.MockTransport(lambda req: httpx.Response(200, stream=stream))
     )
-    nim = NimClient(http, "http://nim.test/v1", "key", ttft_timeout=5.0)
-    gen = nim.stream_with_fallback(["p"], [])
+    llm = LlmClient(http, ttft_timeout=5.0)
+    gen = llm.stream_with_fallback([LlmEndpoint("http://nim.test/v1", "key", "p")], [])
 
     task = asyncio.create_task(anext(gen))
     await stream.started.wait()
@@ -446,7 +450,7 @@ async def test_ttft_wait_abort_closes_upstream_stream(mode: str) -> None:
         with pytest.raises(asyncio.CancelledError):
             await task
     assert stream.closed
-    await nim.aclose()
+    await llm.aclose()
 
 
 def test_sqlite_read_failure_falls_back_to_nim(  # type: ignore[no-untyped-def]
@@ -494,3 +498,69 @@ def test_select_only_inputs_skip_judge(tmp_path: Path) -> None:  # type: ignore[
     events = parse_sse(res.text)
     assert events[-1][0] == "complete"
     assert env.judged == []
+
+
+@pytest.mark.parametrize("failure", ["429", "slow"])
+async def test_multi_provider_fallback_switches_endpoint_and_schema(failure: str) -> None:
+    seen: list[tuple[str, str | None, dict[str, object]]] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        seen.append((str(request.url), request.headers.get("authorization"), body))
+        if "integrate.api.nvidia.com" in str(request.url):
+            if failure == "429":
+                return httpx.Response(429)
+            await asyncio.sleep(0.3)
+        return ok(["ok"])
+
+    settings = Settings(
+        ip_hash_salt="test-salt-1234",
+        llm_primary_base_url="https://integrate.api.nvidia.com/v1",
+        llm_primary_api_key="key-primary",
+        llm_primary_model="nvidia/nemotron-3.5-lightning-30b-a3b",
+        llm_fallback_base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        llm_fallback_api_key="key-gemini",
+        llm_fallback_model="gemini-2.5-flash-lite",
+        _env_file=None,  # type: ignore[call-arg]
+    )
+    endpoints = settings.llm_endpoints()
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    llm = LlmClient(http, ttft_timeout=0.05)
+    out = [
+        x async for x in llm.stream_with_fallback(endpoints, [{"role": "user", "content": "hi"}])
+    ]
+    await llm.aclose()
+
+    assert out == [("gemini-2.5-flash-lite", "ok")]
+    assert len(seen) == 2
+    p_url, p_auth, p_body = seen[0]
+    fb_url, fb_auth, fb_body = seen[1]
+    assert p_url == "https://integrate.api.nvidia.com/v1/chat/completions"
+    assert p_auth == "Bearer key-primary"
+    assert "chat_template_kwargs" in p_body
+    assert fb_url == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    assert fb_auth == "Bearer key-gemini"
+    assert "chat_template_kwargs" not in fb_body
+
+
+def test_legacy_nim_settings_remain_compatible() -> None:
+    settings = Settings(
+        ip_hash_salt="test-salt-1234",
+        nvidia_api_key="legacy-key",
+        nim_primary_model="legacy-primary",
+        nim_fallback_model="legacy-fallback",
+        _env_file=None,  # type: ignore[call-arg]
+    )
+    primary, fallback = settings.llm_endpoints()
+    assert primary == LlmEndpoint(
+        base_url="https://integrate.api.nvidia.com/v1",
+        api_key="legacy-key",
+        model="legacy-primary",
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+    )
+    assert fallback == LlmEndpoint(
+        base_url="https://integrate.api.nvidia.com/v1",
+        api_key="legacy-key",
+        model="legacy-fallback",
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+    )

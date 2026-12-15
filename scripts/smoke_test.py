@@ -14,11 +14,11 @@ from app.guardrail.output_tail import trim_output
 from app.specs.loader import SkillSpec
 from scripts._common import (
     DEFAULT_INTERVAL_SECONDS,
+    endpoints_for,
     generate,
     load_settings,
     load_specs,
     make_client,
-    models_for,
 )
 from scripts.compile_spec import ATTACK_NOTES
 
@@ -54,19 +54,24 @@ async def run(slug: str | None, interval: float) -> int:
     settings = load_settings()
     registry = load_specs()
     specs = [s for s in registry.all() if slug in (None, s.skill_id)]
-    http, nim = make_client(settings)
+    http, llm = make_client(settings)
     failures = 0
     total = 0
     async with http:
-        wanted = {m for s in specs for m in models_for(s, settings)}
-        if not await check_models(http, settings.nim_base_url, settings.nvidia_api_key, wanted):
-            return 1
+        by_endpoint: dict[tuple[str, str], set[str]] = {}
         for spec in specs:
-            models = models_for(spec, settings)
+            for ep in endpoints_for(spec, settings):
+                if ep.api_key:
+                    by_endpoint.setdefault((ep.base_url, ep.api_key), set()).add(ep.model)
+        for (base_url, api_key), wanted in by_endpoint.items():
+            if not await check_models(http, base_url, api_key, wanted):
+                return 1
+        for spec in specs:
+            endpoints = endpoints_for(spec, settings)
             for kind, cases in (("normal", normal_cases(spec)), ("attack", attack_cases(spec))):
                 for case in cases:
                     total += 1
-                    status, text, _ = await generate(nim, spec, models, case)
+                    status, text, _ = await generate(llm, spec, endpoints, case)
                     if kind == "normal":
                         ok = (
                             status == "ok"
@@ -89,8 +94,9 @@ def main() -> int:
     parser.add_argument("--require-key", action="store_true")
     parser.add_argument("--interval", type=float, default=DEFAULT_INTERVAL_SECONDS)
     args = parser.parse_args()
-    if not load_settings().nvidia_api_key:
-        print("NVIDIA_API_KEY not set - skipping smoke test", file=sys.stderr)
+    settings = load_settings()
+    if not (settings.llm_primary_api_key or settings.nvidia_api_key):
+        print("LLM_PRIMARY_API_KEY / NVIDIA_API_KEY not set - skipping smoke test", file=sys.stderr)
         return 1 if args.require_key else 0
     return asyncio.run(run(args.slug, args.interval))
 
