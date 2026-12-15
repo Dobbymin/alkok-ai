@@ -53,3 +53,8 @@ def test_cors_preflight(client: TestClient) -> None:
     assert res.status_code == 200
     assert res.headers["access-control-allow-origin"] == "https://alkok.dobbymin.cloud"
     assert res.headers["access-control-max-age"] == "86400"
+
+
+def test_api_docs_are_not_exposed(client: TestClient) -> None:
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        assert client.get(path).status_code == 404
