@@ -169,20 +169,14 @@ def build_auto_spec(slug: str, meta: dict[str, Any]) -> SkillSpec:
 
 
 def _is_multiline_var(name: str, example: str) -> bool:
-    return (
-        any(kw in name for kw in _MULTILINE_KEYWORDS)
-        or len(example) >= 50
-        or "\n" in example
-    )
+    return any(kw in name for kw in _MULTILINE_KEYWORDS) or len(example) >= 50 or "\n" in example
 
 
 def _guide_fields_and_presets(
     slug: str, title: str, summary: str, raw_prompts: Any
 ) -> tuple[list[FieldSpec], list[Preset], dict[str, Any]]:
     valid_prompts = (
-        [p for p in raw_prompts if isinstance(p, dict)]
-        if isinstance(raw_prompts, list)
-        else []
+        [p for p in raw_prompts if isinstance(p, dict)] if isinstance(raw_prompts, list) else []
     )
     var_names: list[str] = []
     examples: dict[str, str] = {}

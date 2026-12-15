@@ -91,7 +91,10 @@ def create_app(
     llm: LlmClient | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
-    app = FastAPI(title="alkok-ai", lifespan=_lifespan)
+    # 외부에 그대로 프록시되는 서버라 API 문서 경로는 열지 않는다.
+    app = FastAPI(
+        title="alkok-ai", lifespan=_lifespan, docs_url=None, redoc_url=None, openapi_url=None
+    )
     app.state.settings = settings
     app.state.registry = registry if registry is not None else SpecRegistry.load()
     app.state.resolver = SpecResolver(

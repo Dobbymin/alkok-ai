@@ -62,9 +62,7 @@ def make_client(tmp_path: Path, registry: SpecRegistry, seen: list[Any]) -> Test
         sqlite_db_path=str(tmp_path / "t.db"),
         _env_file=None,  # type: ignore[call-arg]
     )
-    llm = LlmClient(
-        httpx.AsyncClient(transport=httpx.MockTransport(nim_handler))
-    )
+    llm = LlmClient(httpx.AsyncClient(transport=httpx.MockTransport(nim_handler)))
     return TestClient(create_app(settings, registry, SqliteStore(settings.sqlite_db_path), llm))
 
 

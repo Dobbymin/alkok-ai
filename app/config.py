@@ -67,10 +67,12 @@ class Settings(BaseSettings):
             {"chat_template_kwargs": {"enable_thinking": False}} if "nvidia.com" in p_base else {}
         )
 
-        if self.llm_fallback_base_url:
+        # 키 없는 별도 제공자는 401만 내므로 1순위 제공자 폴백을 유지한다.
+        if self.llm_fallback_base_url and self.llm_fallback_api_key:
             fb_base = self.llm_fallback_base_url
             fb_key = self.llm_fallback_api_key
-            fb_model = fallback_model or self.llm_fallback_model or "gemini-2.5-flash-lite"
+            # 스펙의 모델명은 1순위 제공자 기준이라 별도 제공자에는 넘기지 않는다.
+            fb_model = self.llm_fallback_model or "gemini-2.5-flash-lite"
         else:
             fb_base = p_base
             fb_key = p_key
